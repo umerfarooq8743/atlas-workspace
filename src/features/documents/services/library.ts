@@ -1,0 +1,296 @@
+import { z } from "zod";
+import { bannerRepository, referencedAssetIds, type BannerDesign } from "@/features/banners/schemas/banner";
+import { deleteImageAssets, listImageAssets, putImageAsset, type ImageAsset } from "@/features/banners/services/assets";
+import { noteDisplayTitle, noteRepository, type Note } from "@/features/notes/schemas/note";
+import type { ResumeDocument } from "@/features/resume/schemas/resume";
+import { resumeRepository } from "@/features/resume/services/resume-repository";
+import { blobToDataUrl, dataUrlToBlob } from "@/lib/export/download";
+import type { DocumentKind } from "@/lib/storage/repository";
+import { snippetRepository, type Snippet } from "./snippets";
+
+/* ------------------------------ Unified listing ------------------------------ */
+
+export interface LibraryItem {
+  id: string;
+  kind: DocumentKind;
+  title: string;
+  updatedAt: number;
+  createdAt: number;
+  href: string;
+  subtitle: string;
+  thumbnail?: string;
+  trashed?: boolean;
+}
+
+export const KIND_LABELS: Record<DocumentKind, string> = {
+  resume: "Resume",
+  note: "Note",
+  banner: "Banner",
+  snippet: "Snippet",
+};
+
+export function resumeToItem(r: ResumeDocument): LibraryItem {
+  return {
+    id: r.id,
+    kind: "resume",
+    title: r.title,
+    updatedAt: r.updatedAt,
+    createdAt: r.createdAt,
+    href: `/resume/edit/?id=${encodeURIComponent(r.id)}`,
+    subtitle: [r.profile.fullName, r.profile.headline].filter(Boolean).join(" · ") || "Empty resume",
+  };
+}
+
+export function noteToItem(n: Note): LibraryItem {
+  return {
+    id: n.id,
+    kind: "note",
+    title: noteDisplayTitle(n),
+    updatedAt: n.updatedAt,
+    createdAt: n.createdAt,
+    href: `/notes/?id=${encodeURIComponent(n.id)}`,
+    subtitle: n.tags.length ? n.tags.map((t) => `#${t}`).join(" ") : `${n.content.length.toLocaleString()} characters`,
+    trashed: n.trashedAt !== null,
+  };
+}
+
+export function bannerToItem(b: BannerDesign): LibraryItem {
+  return {
+    id: b.id,
+    kind: "banner",
+    title: b.title,
+    updatedAt: b.updatedAt,
+    createdAt: b.createdAt,
+    href: `/banners/edit/?id=${encodeURIComponent(b.id)}`,
+    subtitle: `${b.width} × ${b.height}px · ${b.elements.length} layers`,
+    thumbnail: b.thumbnail || undefined,
+  };
+}
+
+export function snippetToItem(s: Snippet, toolHref: (slug: string) => string | null): LibraryItem {
+  const href = toolHref(s.toolSlug);
+  return {
+    id: s.id,
+    kind: "snippet",
+    title: s.title,
+    updatedAt: s.updatedAt,
+    createdAt: s.createdAt,
+    href: href ? `${href}?snippet=${encodeURIComponent(s.id)}` : "/documents/",
+    subtitle: `${s.toolSlug} · ${s.input.length.toLocaleString()} characters`,
+  };
+}
+
+/* ---------------------------------- Backup ----------------------------------- */
+
+export const BACKUP_FORMAT = "atlas-workspace-backup";
+export const BACKUP_VERSION = 1;
+
+interface SerializedAsset extends Omit<ImageAsset, "blob"> {
+  dataUrl: string;
+}
+
+export interface WorkspaceBackup {
+  format: typeof BACKUP_FORMAT;
+  version: number;
+  app: string;
+  exportedAt: string;
+  documents: {
+    resumes: unknown[];
+    notes: unknown[];
+    banners: unknown[];
+    snippets: unknown[];
+  };
+  assets: SerializedAsset[];
+}
+
+export interface BackupSelection {
+  resumes?: ResumeDocument[];
+  notes?: Note[];
+  banners?: BannerDesign[];
+  snippets?: Snippet[];
+}
+
+/** Builds a portable JSON backup. Images used by banners are embedded as data URLs. */
+export async function buildBackup(selection?: BackupSelection): Promise<WorkspaceBackup> {
+  const resumes = selection ? (selection.resumes ?? []) : await resumeRepository.list();
+  const notes = selection ? (selection.notes ?? []) : await noteRepository.list();
+  const banners = selection ? (selection.banners ?? []) : await bannerRepository.list();
+  const snippets = selection ? (selection.snippets ?? []) : await snippetRepository.list();
+  const needed = new Set(banners.flatMap(referencedAssetIds));
+  const assets: SerializedAsset[] = [];
+  if (needed.size) {
+    for (const asset of await listImageAssets()) {
+      if (!needed.has(asset.id)) continue;
+      const { blob, ...rest } = asset;
+      assets.push({ ...rest, dataUrl: await blobToDataUrl(blob) });
+    }
+  }
+  return {
+    format: BACKUP_FORMAT,
+    version: BACKUP_VERSION,
+    app: "Atlas Workspace",
+    exportedAt: new Date().toISOString(),
+    documents: { resumes, notes, banners, snippets },
+    assets,
+  };
+}
+
+const backupEnvelopeSchema = z.object({
+  format: z.literal(BACKUP_FORMAT),
+  version: z.number().int().min(1),
+  documents: z.object({
+    resumes: z.array(z.unknown()).default([]),
+    notes: z.array(z.unknown()).default([]),
+    banners: z.array(z.unknown()).default([]),
+    snippets: z.array(z.unknown()).default([]),
+  }),
+  assets: z
+    .array(
+      z.object({
+        id: z.string(),
+        name: z.string().default("image"),
+        mime: z.string(),
+        size: z.number().default(0),
+        width: z.number().default(0),
+        height: z.number().default(0),
+        createdAt: z.number().default(0),
+        dataUrl: z.string().startsWith("data:image/"),
+      }),
+    )
+    .default([]),
+});
+
+export interface ParsedImport {
+  resumes: ResumeDocument[];
+  notes: Note[];
+  banners: BannerDesign[];
+  snippets: Snippet[];
+  assets: Array<z.infer<typeof backupEnvelopeSchema>["assets"][number]>;
+  invalid: Array<{ kind: DocumentKind | "file"; title: string; reason: string }>;
+}
+
+export function emptyImport(): ParsedImport {
+  return { resumes: [], notes: [], banners: [], snippets: [], assets: [], invalid: [] };
+}
+
+function titleOf(raw: unknown): string {
+  if (raw && typeof raw === "object" && typeof (raw as { title?: unknown }).title === "string") return (raw as { title: string }).title || "Untitled";
+  return "Untitled";
+}
+
+/**
+ * Parses an imported file. Accepts:
+ * - a full workspace backup,
+ * - a single document (resume/note/banner/snippet) or an Atlas resume export,
+ * - Markdown / plain text, imported as a note.
+ * Every document is validated; invalid ones are reported, never imported.
+ */
+export function parseImport(text: string, fileName = "import"): ParsedImport {
+  const result = emptyImport();
+  const lower = fileName.toLowerCase();
+  if (lower.endsWith(".md") || lower.endsWith(".markdown") || lower.endsWith(".txt")) {
+    const now = Date.now();
+    const title = fileName.replace(/\.(md|markdown|txt)$/i, "");
+    const outcome = noteRepository.validate({
+      id: `note_import_${now}`,
+      kind: "note",
+      schemaVersion: 1,
+      title,
+      content: text,
+      createdAt: now,
+      updatedAt: now,
+    });
+    if (outcome.ok && outcome.value) result.notes.push(outcome.value);
+    return result;
+  }
+
+  let data: unknown;
+  try {
+    data = JSON.parse(text);
+  } catch (error) {
+    result.invalid.push({ kind: "file", title: fileName, reason: `Not valid JSON: ${error instanceof Error ? error.message : String(error)}` });
+    return result;
+  }
+
+  const envelope = backupEnvelopeSchema.safeParse(data);
+  const add = <K extends "resumes" | "notes" | "banners" | "snippets">(key: K, raw: unknown) => {
+    const repo = { resumes: resumeRepository, notes: noteRepository, banners: bannerRepository, snippets: snippetRepository }[key];
+    const outcome = repo.validate(raw);
+    if (outcome.ok && outcome.value) (result[key] as unknown[]).push(outcome.value);
+    else result.invalid.push({ kind: repo.kind, title: titleOf(raw), reason: outcome.reason ?? "Invalid document" });
+  };
+
+  if (envelope.success) {
+    envelope.data.documents.resumes.forEach((r) => add("resumes", r));
+    envelope.data.documents.notes.forEach((r) => add("notes", r));
+    envelope.data.documents.banners.forEach((r) => add("banners", r));
+    envelope.data.documents.snippets.forEach((r) => add("snippets", r));
+    result.assets = envelope.data.assets;
+    return result;
+  }
+
+  if (data && typeof data === "object" && (data as { format?: unknown }).format === BACKUP_FORMAT) {
+    result.invalid.push({ kind: "file", title: fileName, reason: "The backup file is damaged or incomplete." });
+    return result;
+  }
+
+  // Single-document files.
+  const doc = data && typeof data === "object" && "document" in data && typeof (data as { format?: unknown }).format === "string" ? (data as { document: unknown }).document : data;
+  const kind = doc && typeof doc === "object" ? (doc as { kind?: unknown }).kind : undefined;
+  if (kind === "resume") add("resumes", doc);
+  else if (kind === "note") add("notes", doc);
+  else if (kind === "banner") {
+    add("banners", doc);
+    const assets = (data as { assets?: unknown }).assets;
+    if (Array.isArray(assets)) {
+      const parsed = backupEnvelopeSchema.shape.assets.safeParse(assets);
+      if (parsed.success) result.assets = parsed.data;
+    }
+  } else if (kind === "snippet") add("snippets", doc);
+  else result.invalid.push({ kind: "file", title: fileName, reason: "This file isn't an Atlas Workspace backup or document." });
+  return result;
+}
+
+export function importCounts(parsed: ParsedImport) {
+  return {
+    resumes: parsed.resumes.length,
+    notes: parsed.notes.length,
+    banners: parsed.banners.length,
+    snippets: parsed.snippets.length,
+    total: parsed.resumes.length + parsed.notes.length + parsed.banners.length + parsed.snippets.length,
+    invalid: parsed.invalid.length,
+  };
+}
+
+export type ImportStrategy = "keep-both" | "replace" | "skip";
+
+export async function applyImport(parsed: ParsedImport, strategy: ImportStrategy = "keep-both") {
+  // Assets first so banners never reference missing images.
+  for (const a of parsed.assets) {
+    const blob = await dataUrlToBlob(a.dataUrl);
+    await putImageAsset({ id: a.id, name: a.name, mime: a.mime, size: a.size || blob.size, width: a.width, height: a.height, createdAt: a.createdAt || Date.now(), blob });
+  }
+  const [resumes, notes, banners, snippets] = await Promise.all([
+    resumeRepository.importMany(parsed.resumes, strategy),
+    noteRepository.importMany(parsed.notes, strategy),
+    bannerRepository.importMany(parsed.banners, strategy),
+    snippetRepository.importMany(parsed.snippets, strategy),
+  ]);
+  return { resumes, notes, banners, snippets };
+}
+
+/** Deletes a banner and any images no other design uses. */
+export async function deleteBannerWithAssets(id: string) {
+  const design = await bannerRepository.get(id).catch(() => undefined);
+  await bannerRepository.delete(id);
+  if (!design) return;
+  const others = await bannerRepository.list();
+  const stillUsed = new Set(others.flatMap(referencedAssetIds));
+  await deleteImageAssets(referencedAssetIds(design).filter((a) => !stillUsed.has(a)));
+}
+
+export async function clearAllData() {
+  await Promise.all([resumeRepository.clear(), noteRepository.clear(), bannerRepository.clear(), snippetRepository.clear()]);
+  const assets = await listImageAssets();
+  await deleteImageAssets(assets.map((a) => a.id));
+}

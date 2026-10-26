@@ -1,0 +1,63 @@
+import type { LucideIcon } from "lucide-react";
+import { FileUser, FolderOpen, HelpCircle, LayoutTemplate, NotebookPen, PenTool, Settings, ShieldCheck, Wrench } from "lucide-react";
+import { TOOL_CATEGORIES, categoryHref } from "./tool-registry";
+
+export interface NavItem {
+  label: string;
+  href: string;
+  icon: LucideIcon;
+  description?: string;
+  /** Path prefixes that mark this item active. */
+  match?: string[];
+}
+
+export interface NavGroup {
+  label: string;
+  items: NavItem[];
+}
+
+export const NAV_GROUPS: NavGroup[] = [
+  {
+    label: "Workspace",
+    items: [
+      { label: "My Documents", href: "/documents/", icon: FolderOpen, description: "Everything saved in this browser" },
+      { label: "Resume Builder", href: "/resume/", icon: FileUser, description: "Create and export resumes", match: ["/resume/edit"] },
+      { label: "Resume Templates", href: "/resume/templates/", icon: LayoutTemplate, description: "Browse 8 professional designs" },
+      { label: "Notepad", href: "/notes/", icon: NotebookPen, description: "Markdown notes with tags" },
+      { label: "Banner Studio", href: "/banners/", icon: PenTool, description: "Design social banners", match: ["/banners/edit"] },
+    ],
+  },
+  {
+    label: "Tools",
+    items: [
+      { label: "All tools", href: "/tools/", icon: Wrench, description: "Browse every utility", match: [] },
+      ...TOOL_CATEGORIES.map((c) => ({ label: c.name, href: categoryHref(c.id), icon: c.icon, description: c.description })),
+    ],
+  },
+  {
+    label: "More",
+    items: [
+      { label: "Settings", href: "/settings/", icon: Settings },
+      { label: "Help & shortcuts", href: "/help/", icon: HelpCircle },
+      { label: "Privacy", href: "/privacy/", icon: ShieldCheck },
+    ],
+  },
+];
+
+export const MARKETING_LINKS: NavItem[] = [
+  { label: "Resume Builder", href: "/resume/", icon: FileUser },
+  { label: "Templates", href: "/resume/templates/", icon: LayoutTemplate },
+  { label: "Tools", href: "/tools/", icon: Wrench },
+  { label: "Notepad", href: "/notes/", icon: NotebookPen },
+  { label: "Banner Studio", href: "/banners/", icon: PenTool },
+];
+
+export function isNavActive(pathname: string, item: NavItem): boolean {
+  const normalized = pathname.endsWith("/") ? pathname : `${pathname}/`;
+  if (item.href === "/tools/") return normalized === "/tools/";
+  if (normalized === item.href) return true;
+  if (item.match?.some((m) => normalized.startsWith(m))) return true;
+  // Category pages are active for their tools too.
+  if (item.href.startsWith("/tools/") && normalized.startsWith(item.href)) return true;
+  return false;
+}

@@ -15,6 +15,19 @@ export const preferencesSchema = z.object({
   sidebarCollapsed: z.boolean().catch(false),
   dismissedStorageNotice: z.boolean().catch(false),
   recentTools: z.array(z.string()).max(12).catch([]),
+  favoriteTemplates: z.array(z.string()).max(100).catch([]),
+  /** Notes open as tabs in the notepad, in order. */
+  openNoteTabs: z.array(z.string()).max(20).catch([]),
+  /** Notepad code-mode view options. */
+  notepad: z
+    .object({
+      wrap: z.boolean().catch(false),
+      whitespace: z.boolean().catch(false),
+      tabSize: z.number().int().min(1).max(8).catch(4),
+      fontSize: z.number().int().min(10).max(28).catch(14),
+      hideTips: z.boolean().catch(false),
+    })
+    .catch({ wrap: false, whitespace: false, tabSize: 4, fontSize: 14, hideTips: false }),
 });
 
 export type Preferences = z.infer<typeof preferencesSchema>;
@@ -28,6 +41,9 @@ export const DEFAULT_PREFERENCES: Preferences = {
   sidebarCollapsed: false,
   dismissedStorageNotice: false,
   recentTools: [],
+  favoriteTemplates: [],
+  openNoteTabs: [],
+  notepad: { wrap: false, whitespace: false, tabSize: 4, fontSize: 14, hideTips: false },
 };
 
 /* ------------------------------ Safe localStorage ----------------------------- */

@@ -43,6 +43,7 @@ import type { QualityIssue } from "../services/quality";
 import { resumeRepository, serializeResume } from "../services/resume-repository";
 import { DesignPanel } from "./design-panel";
 import { ExportPdfDialog } from "./export-dialog";
+import { PhotoField } from "./photo-field";
 import { ProfileForm } from "./profile-form";
 import { ResumePreview } from "./resume-preview";
 import { ReviewPanel } from "./review-panel";
@@ -379,6 +380,7 @@ export function ResumeEditor({ id }: { id: string }) {
                   <h2 className="text-lg font-semibold tracking-tight">Personal details</h2>
                   <p className="text-sm text-muted-foreground">How recruiters will recognise and contact you.</p>
                 </div>
+                <PhotoField doc={doc} onChange={(photo) => profileOnChange({ photo }, "profile.photo")} />
                 <ProfileForm profile={doc.profile} onChange={profileOnChange} />
               </div>
             )}

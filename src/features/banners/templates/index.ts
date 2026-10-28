@@ -1,6 +1,7 @@
 import type { BannerPreset } from "@/config/banner-presets";
 import { createEllipse, createLine, createRect, createText } from "../canvas/elements";
 import type { BannerBackground, BannerElement } from "../schemas/banner";
+import { CATALOG_TEMPLATES } from "./catalog";
 
 /*
  * Banner templates. Each one lays out elements proportionally to the
@@ -16,10 +17,26 @@ export interface BannerContent {
   contacts: string[];
 }
 
+export const BANNER_CATEGORIES = [
+  { id: "personal", label: "Personal branding" },
+  { id: "business", label: "Business" },
+  { id: "creator", label: "Creators" },
+  { id: "marketing", label: "Marketing" },
+  { id: "event", label: "Events" },
+  { id: "minimal", label: "Minimal & abstract" },
+] as const;
+
+export type BannerCategory = (typeof BANNER_CATEGORIES)[number]["id"];
+
 export interface BannerTemplate {
   id: string;
   name: string;
   description: string;
+  category: BannerCategory | "blank";
+  /** Size the template was designed for; it still adapts to any size. */
+  presetId?: string;
+  /** Example content for templates that aren't about a person. */
+  sample?: BannerContent;
   build: (size: { width: number; height: number }, content: BannerContent, preset?: BannerPreset) => { background: BannerBackground; elements: BannerElement[] };
 }
 
@@ -67,9 +84,11 @@ function chips(skills: string[], x: number, y: number, fontSize: number, colors:
   return out;
 }
 
-export const BANNER_TEMPLATES: BannerTemplate[] = [
+const BASE_TEMPLATES: BannerTemplate[] = [
   {
     id: "professional",
+    category: "personal",
+    presetId: "linkedin-profile",
     name: "Professional",
     description: "Deep navy gradient with clear hierarchy and skill chips.",
     build: ({ width: w, height: h }, c, preset) => {
@@ -92,6 +111,8 @@ export const BANNER_TEMPLATES: BannerTemplate[] = [
   },
   {
     id: "minimal",
+    category: "minimal",
+    presetId: "linkedin-profile",
     name: "Minimal Light",
     description: "Warm paper background, serif name and a single accent bar.",
     build: ({ width: w, height: h }, c, preset) => {
@@ -114,6 +135,8 @@ export const BANNER_TEMPLATES: BannerTemplate[] = [
   },
   {
     id: "gradient",
+    category: "creator",
+    presetId: "youtube-banner",
     name: "Bold Gradient",
     description: "Vibrant gradient with oversized, centred type.",
     build: ({ width: w, height: h }, c, preset) => {
@@ -134,6 +157,8 @@ export const BANNER_TEMPLATES: BannerTemplate[] = [
   },
   {
     id: "developer",
+    category: "personal",
+    presetId: "x-header",
     name: "Developer",
     description: "Dark terminal aesthetic with monospace type and tags.",
     build: ({ width: w, height: h }, c, preset) => {
@@ -156,6 +181,8 @@ export const BANNER_TEMPLATES: BannerTemplate[] = [
   },
   {
     id: "promo",
+    category: "event",
+    presetId: "og-image",
     name: "Event / Promo",
     description: "Headline, supporting line and a call-to-action button.",
     build: ({ width: w, height: h }, c, preset) => {
@@ -181,10 +208,18 @@ export const BANNER_TEMPLATES: BannerTemplate[] = [
   },
 ];
 
+export const BANNER_TEMPLATES: BannerTemplate[] = [...BASE_TEMPLATES, ...CATALOG_TEMPLATES];
+
+/** Content shown in previews and new designs when no resume is used. */
+export function contentFor(template: BannerTemplate): BannerContent {
+  return template.sample ?? DEFAULT_CONTENT;
+}
+
 export const BLANK_TEMPLATE: BannerTemplate = {
   id: "blank",
   name: "Blank",
   description: "Start from an empty canvas.",
+  category: "blank",
   build: () => ({ background: { type: "solid", color: "#ffffff" }, elements: [] }),
 };
 

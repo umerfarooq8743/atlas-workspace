@@ -4,7 +4,7 @@ import { Logo } from "@/components/common/logo";
 import { ThemeToggle } from "@/components/common/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { MARKETING_LINKS } from "@/config/navigation";
-import { TOOL_CATEGORIES, categoryHref } from "@/config/tool-registry";
+import { TOOL_CATEGORIES, TOOLS, categoryHref } from "@/config/tool-registry";
 import { APP_CONFIG } from "@/config/app-config";
 import { MobileMarketingNav } from "@/components/navigation/mobile-marketing-nav";
 
@@ -17,9 +17,9 @@ export default function MarketingLayout({ children }: LayoutProps<"/">) {
       <header className="sticky top-0 z-[var(--z-header)] border-b border-border/70 bg-background/80 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-7xl items-center gap-6 px-4 sm:px-6 lg:px-8">
           <Logo />
-          <nav aria-label="Primary" className="hidden items-center gap-1 md:flex">
+          <nav aria-label="Primary" className="hidden items-center gap-0.5 lg:flex">
             {MARKETING_LINKS.map((l) => (
-              <Link key={l.href} href={l.href} className="rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground">
+              <Link key={l.href} href={l.href} className="rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground">
                 {l.label}
               </Link>
             ))}
@@ -44,6 +44,7 @@ export default function MarketingLayout({ children }: LayoutProps<"/">) {
             <Logo />
             <p className="mt-4 max-w-xs text-sm text-muted-foreground text-pretty">{APP_CONFIG.tagline}</p>
             <p className="mt-4 text-xs text-muted-foreground">No account. No uploads. Your documents stay in your browser.</p>
+            <p className="mt-2 text-xs text-muted-foreground">{TOOLS.length} tools · {TOOL_CATEGORIES.length} categories</p>
           </div>
           <nav aria-label="Product">
             <h2 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Product</h2>

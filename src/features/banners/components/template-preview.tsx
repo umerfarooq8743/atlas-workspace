@@ -9,16 +9,25 @@ import type { BannerContent, BannerTemplate } from "../templates";
 export function TemplatePreview({ template, size, content, preset }: { template: BannerTemplate; size: { width: number; height: number }; content: BannerContent; preset?: BannerPreset }) {
   const ref = useRef<HTMLCanvasElement>(null);
 
+  const { width, height } = size;
+  // Keep the latest preset/content in refs so the effect only re-runs when
+  // something that changes the picture changes (not on every parent render).
+  const presetRef = useRef(preset);
+  const contentKey = JSON.stringify(content);
+  useEffect(() => {
+    presetRef.current = preset;
+  });
+
   useEffect(() => {
     const canvas = ref.current;
-    if (!canvas || size.width <= 0 || size.height <= 0) return;
+    if (!canvas || width <= 0 || height <= 0) return;
     let cancelled = false;
-    const design = { width: size.width, height: size.height, ...template.build(size, content, preset) };
-    const scale = Math.min(1, 480 / size.width, 270 / size.height);
+    const design = { width, height, ...template.build({ width, height }, JSON.parse(contentKey) as BannerContent, presetRef.current) };
+    const scale = Math.min(1, 480 / width, 270 / height);
     const draw = () => {
       if (cancelled) return;
-      canvas.width = Math.round(size.width * scale);
-      canvas.height = Math.round(size.height * scale);
+      canvas.width = Math.round(width * scale);
+      canvas.height = Math.round(height * scale);
       const ctx = canvas.getContext("2d");
       if (ctx) renderDesign(ctx, design, { scale, images: new Map() });
     };
@@ -27,7 +36,7 @@ export function TemplatePreview({ template, size, content, preset }: { template:
     return () => {
       cancelled = true;
     };
-  }, [template, size, content, preset]);
+  }, [template, width, height, contentKey, preset?.id]);
 
   return (
     <div className="checkerboard flex aspect-video items-center justify-center p-2">

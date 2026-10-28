@@ -1,5 +1,5 @@
 import type { LucideIcon } from "lucide-react";
-import { FileUser, FolderOpen, HelpCircle, LayoutTemplate, NotebookPen, PenTool, Settings, ShieldCheck, Wrench } from "lucide-react";
+import { FileStack, FileUser, FolderOpen, HelpCircle, LayoutTemplate, NotebookPen, PenTool, Settings, ShieldCheck, Wrench } from "lucide-react";
 import { TOOL_CATEGORIES, categoryHref } from "./tool-registry";
 
 export interface NavItem {
@@ -22,8 +22,8 @@ export const NAV_GROUPS: NavGroup[] = [
     items: [
       { label: "My Documents", href: "/documents/", icon: FolderOpen, description: "Everything saved in this browser" },
       { label: "Resume Builder", href: "/resume/", icon: FileUser, description: "Create and export resumes", match: ["/resume/edit"] },
-      { label: "Resume Templates", href: "/resume/templates/", icon: LayoutTemplate, description: "Browse 8 professional designs" },
-      { label: "Notepad", href: "/notes/", icon: NotebookPen, description: "Markdown notes with tags" },
+      { label: "Resume Templates", href: "/resume/templates/", icon: LayoutTemplate, description: "Browse 40+ original designs" },
+      { label: "Notepad & Code", href: "/notes/", icon: NotebookPen, description: "Markdown notes and a Notepad++-style code editor" },
       { label: "Banner Studio", href: "/banners/", icon: PenTool, description: "Design social banners", match: ["/banners/edit"] },
     ],
   },
@@ -45,11 +45,12 @@ export const NAV_GROUPS: NavGroup[] = [
 ];
 
 export const MARKETING_LINKS: NavItem[] = [
-  { label: "Resume Builder", href: "/resume/", icon: FileUser },
+  { label: "All tools", href: "/tools/", icon: Wrench },
+  { label: "Resume", href: "/resume/", icon: FileUser },
   { label: "Templates", href: "/resume/templates/", icon: LayoutTemplate },
-  { label: "Tools", href: "/tools/", icon: Wrench },
-  { label: "Notepad", href: "/notes/", icon: NotebookPen },
+  { label: "PDF", href: "/tools/pdf/", icon: FileStack },
   { label: "Banner Studio", href: "/banners/", icon: PenTool },
+  { label: "Notepad", href: "/notes/", icon: NotebookPen },
 ];
 
 export function isNavActive(pathname: string, item: NavItem): boolean {

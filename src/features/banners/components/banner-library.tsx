@@ -139,7 +139,7 @@ export function BannerLibrary() {
           ))}
         </ul>
       </section>
-      <NewBannerDialog key={dialog ?? "closed"} open={dialog !== null} fromResume={dialog === "resume"} onOpenChange={(o) => !o && setDialog(null)} />
+      <NewBannerDialog key={dialog ?? "closed"} open={dialog !== null} fromResume={dialog === "resume"} initialPreset={urlDialog && !localDialog ? (params.get("preset") ?? undefined) : undefined} onOpenChange={(o) => !o && setDialog(null)} />
       <RenameDialog
         open={Boolean(renaming)}
         onOpenChange={(o) => !o && setRenaming(null)}

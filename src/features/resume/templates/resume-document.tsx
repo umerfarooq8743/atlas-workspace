@@ -51,7 +51,7 @@ function PageFrame({
   className?: string;
   measuring?: boolean;
 }) {
-  const { layout } = view.template;
+  const { layout, look } = view.template;
   const twoColumn = layout.kind === "two-column";
   const first = pageIndex === 0;
   const style = {
@@ -70,6 +70,15 @@ function PageFrame({
     <div
       className={`rt-page ${className ?? ""}`}
       data-template={view.template.id}
+      data-head={look?.header}
+      data-name={look?.name}
+      data-heading={look?.heading}
+      data-bullet={look?.bullet}
+      data-deco={look?.deco}
+      data-sidebar={look?.sidebar}
+      data-contacts={look?.contacts}
+      data-subtitle={look?.subtitle}
+      data-dates={look?.dates}
       data-first={first || undefined}
       data-measuring={measuring || undefined}
       data-page={pageIndex + 1}

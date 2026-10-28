@@ -86,13 +86,13 @@ describe("notepad", () => {
     const { rerender } = render(<NotesApp />, { wrapper: Wrapper });
     expect(await screen.findByText("Groceries")).toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: "New" }));
+    await user.click(screen.getAllByRole("button", { name: "New note" })[0]!);
     await waitFor(() => expect(router.replace).toHaveBeenCalledWith(expect.stringContaining("/notes/?id="), expect.anything()));
     const newId = decodeURIComponent(String(router.replace.mock.calls.at(-1)?.[0]).split("id=")[1]);
     setSearchParams(`id=${newId}`);
     rerender(<NotesApp />);
 
-    await user.type(await screen.findByLabelText("Title"), "Roadmap");
+    await user.type(await screen.findByLabelText("Title", { exact: true }), "Roadmap");
     await user.type(screen.getByLabelText("Note content (Markdown)"), "Ship the **beta**");
     await waitFor(async () => expect(await noteRepository.get(newId)).toMatchObject({ title: "Roadmap", content: "Ship the **beta**" }), { timeout: 3000 });
 

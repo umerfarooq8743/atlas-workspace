@@ -36,6 +36,7 @@ import { decodeUrl, encodeUrl } from "../transformations/dev";
 import { formatXml, minifyXml } from "../transformations/dev";
 import { minifyCss, minifyHtml } from "../transformations/web";
 import { formatBytes } from "@/lib/utils";
+import { cleanText, htmlToMarkdown, jsonToTypeScript, markdownToPlainText, slugToText } from "../transformations/parsers";
 
 /* -------------------------------- Definition types -------------------------- */
 
@@ -530,6 +531,96 @@ export const TRANSFORM_DEFINITIONS: TransformDefinition[] = [
     ],
     run: (input, o) => formatSql(input, { dialect: opt.str(o, "dialect"), tabWidth: opt.num(o, "tabWidth"), keywordCase: opt.str(o, "keywordCase") as "upper" }),
     download: { filename: "query", format: "sql" },
+  },
+  {
+    slug: "json-to-typescript",
+    inputLanguage: "json",
+    outputLanguage: "typescript",
+    inputLabel: "JSON sample",
+    outputLabel: "TypeScript",
+    sample: SAMPLE_ROWS,
+    upload: ".json,application/json",
+    options: [
+      { type: "text", key: "rootName", label: "Root name", default: "Root", width: "8rem" },
+      { type: "segmented", key: "kind", label: "Declare as", default: "interface", options: [{ value: "interface", label: "interface" }, { value: "type", label: "type" }] },
+      { type: "boolean", key: "optionalNulls", label: "null → optional", default: false },
+      { type: "boolean", key: "readonly", label: "readonly", default: false },
+    ],
+    run: (input, o) => {
+      const r = jsonToTypeScript(input, { rootName: opt.str(o, "rootName"), useType: opt.str(o, "kind") === "type", optionalNulls: opt.bool(o, "optionalNulls"), readonly: opt.bool(o, "readonly") });
+      if (r.error) return { output: "", error: { message: r.error } };
+      const count = (r.output.match(/^export /gm) ?? []).length;
+      return { output: r.output, info: `${count} declaration${count === 1 ? "" : "s"} inferred from the sample` };
+    },
+    download: { filename: "types", format: "ts" },
+  },
+  {
+    slug: "html-to-markdown",
+    inputLanguage: "html",
+    outputLanguage: "markdown",
+    sample: [
+      "<h1>Release notes</h1>",
+      '<p>Atlas now converts <strong>HTML</strong> to <em>Markdown</em> locally. Read the <a href="https://example.com/docs" title="Docs">docs</a>.</p>',
+      "<ul><li>Headings &amp; lists</li><li>Links and <code>inline code</code><ul><li>Nested items</li></ul></li></ul>",
+      '<pre><code class="language-js">const ok = true;</code></pre>',
+      "<table><tr><th>Format</th><th>Supported</th></tr><tr><td>Tables</td><td>Yes</td></tr></table>",
+    ].join("\n"),
+    upload: ".html,.htm,text/html",
+    run: (input) => {
+      if (!input.trim()) return { output: "" };
+      return { output: htmlToMarkdown(input), info: "Scripts, styles and javascript: links are dropped" };
+    },
+    download: { filename: "converted", format: "md" },
+  },
+  {
+    slug: "markdown-to-html",
+    inputLanguage: "markdown",
+    outputLanguage: "html",
+    sample: ["# Weekly update", "", "Shipped **three** features and fixed _two_ bugs.", "", "- [x] Resume templates", "- [ ] Banner exports", "", "| Area | Status |", "| --- | --- |", "| Tools | Done |", "", "```ts", 'const greeting = "hello";', "```", ""].join("\n"),
+    upload: ".md,.markdown,text/markdown,text/plain",
+    options: [{ type: "boolean", key: "sanitize", label: "Sanitise output (DOMPurify)", default: true }],
+    run: async (input, o) => {
+      const { marked } = await import("marked");
+      let html = await marked.parse(input, { gfm: true, async: true });
+      if (opt.bool(o, "sanitize")) {
+        const { default: DOMPurify } = await import("dompurify");
+        html = DOMPurify.sanitize(html);
+      }
+      return { output: `${html.trim()}\n` };
+    },
+    download: { filename: "document", format: "html" },
+  },
+  {
+    slug: "markdown-to-text",
+    inputLanguage: "markdown",
+    sample: ["## Meeting notes", "", "**Decision:** ship the _new_ homepage.", "", "1. Review [the draft](https://example.com)", "2. Run `npm test`", "", "> Remember to back up your workspace.", ""].join("\n"),
+    upload: ".md,.markdown,text/markdown,text/plain",
+    run: (input) => ({ output: markdownToPlainText(input) }),
+    download: { filename: "plain", format: "txt" },
+  },
+  {
+    slug: "text-cleaner",
+    inputLanguage: "plain",
+    sample: "“Smart quotes”, en–dashes and em—dashes…\nNon breaking spaces and zero​width characters copied from a PDF.",
+    options: [
+      { type: "boolean", key: "smartQuotes", label: "Straighten quotes", default: true },
+      { type: "boolean", key: "dashes", label: "Dashes → hyphen", default: true },
+      { type: "boolean", key: "ellipsis", label: "… → ...", default: true },
+      { type: "boolean", key: "nbsp", label: "Special spaces → space", default: true },
+      { type: "boolean", key: "invisible", label: "Remove invisible characters", default: true },
+      { type: "boolean", key: "normalize", label: "Unicode NFC", default: true },
+    ],
+    run: (input, o) => {
+      const r = cleanText(input, { smartQuotes: opt.bool(o, "smartQuotes"), dashes: opt.bool(o, "dashes"), ellipsis: opt.bool(o, "ellipsis"), nbsp: opt.bool(o, "nbsp"), invisible: opt.bool(o, "invisible"), normalize: opt.bool(o, "normalize") });
+      return { output: r.output, info: `${r.changes} change${r.changes === 1 ? "" : "s"}` };
+    },
+  },
+  {
+    slug: "slug-to-text",
+    inputLanguage: "plain",
+    sample: "my-first-blog-post\nuser_profile_settings\ngetUserById\nannual-report-2026.pdf",
+    options: [{ type: "segmented", key: "mode", label: "Case", default: "sentence", options: [{ value: "sentence", label: "Sentence" }, { value: "title", label: "Title" }, { value: "lower", label: "lower" }] }],
+    run: (input, o) => ({ output: slugToText(input, opt.str(o, "mode") as "title") }),
   },
 ];
 

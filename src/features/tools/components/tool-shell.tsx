@@ -11,7 +11,7 @@ import { Badge, Callout } from "@/components/ui/display";
 import { Dialog, DialogBody, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { categoryHref, getCategory, TOOL_BY_SLUG, toolHref, toolsInCategory } from "@/config/tool-registry";
+import { categoryHref, getCategory, isNewTool, relatedTools, TOOL_BY_SLUG, toolHref } from "@/config/tool-registry";
 import { createSnippet, snippetRepository } from "@/features/documents/services/snippets";
 import { usePreferences } from "@/hooks/use-preferences";
 import { describeStorageError } from "@/lib/storage/errors";
@@ -101,20 +101,23 @@ export function ToolShell({ slug, children, saveable = true }: { slug: string; c
 
   if (!tool) return null;
   const category = getCategory(tool.category);
-  const related = toolsInCategory(tool.category).filter((t) => t.slug !== slug).slice(0, 4);
+  const related = relatedTools(slug, 4);
   const Icon = tool.icon;
 
   return (
     <ToolProvider slug={slug}>
-      <div className="mx-auto w-full max-w-[1500px] px-4 py-6 sm:px-6 lg:px-8">
+      <div className="mx-auto w-full max-w-[1500px] px-4 py-6 sm:px-6 lg:px-8" data-tone={category.tone}>
         <Breadcrumbs items={[{ label: "Tools", href: "/tools/" }, { label: category.name, href: categoryHref(category.id) }, { label: tool.name }]} />
         <div className="mt-4 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div className="flex min-w-0 items-start gap-3">
-            <div className="flex size-10 shrink-0 items-center justify-center rounded-lg border border-border bg-surface text-primary shadow-xs">
+            <div className="tone-icon size-10 shrink-0 shadow-xs">
               <Icon className="size-5" aria-hidden />
             </div>
             <div className="min-w-0">
-              <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">{tool.name}</h1>
+              <h1 className="flex flex-wrap items-center gap-2 text-xl font-semibold tracking-tight sm:text-2xl">
+                {tool.name}
+                {isNewTool(tool) && <Badge tone="primary">New</Badge>}
+              </h1>
               <p className="mt-1 max-w-3xl text-sm text-muted-foreground text-pretty">{tool.description}</p>
             </div>
           </div>
@@ -134,13 +137,13 @@ export function ToolShell({ slug, children, saveable = true }: { slug: string; c
         {related.length > 0 && (
           <aside aria-labelledby="related-tools" className="mt-12 border-t border-border pt-8">
             <h2 id="related-tools" className="text-sm font-semibold">
-              More {category.name.toLowerCase()}
+              Related tools
             </h2>
             <ul className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
               {related.map((t) => (
                 <li key={t.slug}>
-                  <Link href={toolHref(t)} className="group flex h-full items-start gap-3 rounded-lg border border-border bg-surface p-3 transition-colors hover:border-border-strong hover:bg-accent">
-                    <t.icon className="mt-0.5 size-4 shrink-0 text-muted-foreground group-hover:text-primary" aria-hidden />
+                  <Link href={toolHref(t)} data-tone={getCategory(t.category).tone} className="tone-border group flex h-full items-start gap-3 rounded-lg border border-border bg-surface p-3 transition-colors hover:bg-accent">
+                    <t.icon className="tone-text mt-0.5 size-4 shrink-0" aria-hidden />
                     <span>
                       <span className="block text-sm font-medium">{t.name}</span>
                       <span className="line-clamp-2 text-xs text-muted-foreground">{t.description}</span>

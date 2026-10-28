@@ -49,7 +49,7 @@ describe("navigation", () => {
     const items = NAV_GROUPS.flatMap((g) => g.items);
     const find = (label: string) => items.find((i) => i.label === label)!;
     expect(isNavActive("/resume/edit/", find("Resume Builder"))).toBe(true);
-    expect(isNavActive("/tools/json/json-formatter/", find("JSON Tools"))).toBe(true);
+    expect(isNavActive("/tools/json/json-formatter/", find("JSON & Data"))).toBe(true);
     expect(isNavActive("/tools/json/json-formatter/", find("All tools"))).toBe(false);
     expect(isNavActive("/tools", find("All tools"))).toBe(true);
   });

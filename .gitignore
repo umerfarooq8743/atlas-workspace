@@ -55,3 +55,7 @@ desktop.ini
 
 # misc
 *.pem
+
+# Mutation testing (Stryker)
+/.stryker-tmp/
+/reports/

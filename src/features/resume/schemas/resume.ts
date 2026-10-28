@@ -2,6 +2,9 @@ import { z } from "zod";
 
 export const RESUME_SCHEMA_VERSION = 1;
 
+/** ~400 KB of base64: generous for a 480px JPEG, small enough for IndexedDB and backups. */
+export const MAX_PHOTO_DATA_URL_LENGTH = 550_000;
+
 export const SECTION_TYPES = [
   "summary",
   "experience",
@@ -28,6 +31,42 @@ export const TEMPLATE_IDS = [
   "technical",
   "editorial",
   "contemporary",
+  // Added in 2026.10. IDs are stored in documents: never rename or remove one.
+  "aurora",
+  "nordic",
+  "zen",
+  "horizon",
+  "metro",
+  "meridian",
+  "keystone",
+  "summit",
+  "slate",
+  "ledger",
+  "boardroom",
+  "consultant",
+  "kernel",
+  "terminal",
+  "quant",
+  "vector",
+  "atelier",
+  "canvas",
+  "folio",
+  "pulse",
+  "sienna",
+  "monarch",
+  "linen",
+  "ivy",
+  "scholar",
+  "researcher",
+  "graduate",
+  "campus",
+  "intern",
+  "dense",
+  "brief",
+  "continental",
+  "globe",
+  "harbor",
+  "corner",
 ] as const;
 export type TemplateId = (typeof TEMPLATE_IDS)[number];
 
@@ -84,6 +123,16 @@ export const profileSchema = z.object({
   linkedin: z.string().default(""),
   github: z.string().default(""),
   portfolio: z.string().default(""),
+  /**
+   * Optional profile photo as a small JPEG/PNG/WebP data URL (resized on
+   * upload). Only templates with a photo treatment display it.
+   */
+  photo: z
+    .string()
+    .max(MAX_PHOTO_DATA_URL_LENGTH)
+    .refine((v) => v === "" || /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(v), "Photo must be a PNG, JPEG or WebP data URL")
+    .catch("")
+    .default(""),
 });
 export type ResumeProfile = z.infer<typeof profileSchema>;
 

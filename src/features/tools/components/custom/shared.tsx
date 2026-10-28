@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useId, type ReactNode } from "react";
 import { Check, Copy } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useCopy } from "@/hooks/use-browser";
@@ -37,11 +37,16 @@ export function CopyField({ label, value, mono = true, className }: { label: str
 }
 
 export function Panel({ title, children, actions, className }: { title?: ReactNode; children: ReactNode; actions?: ReactNode; className?: string }) {
+  const id = useId();
   return (
-    <section className={cn("rounded-xl border border-border bg-surface shadow-xs", className)}>
+    <section className={cn("rounded-xl border border-border bg-surface shadow-xs", className)} aria-labelledby={title ? `${id}-title` : undefined}>
       {(title || actions) && (
         <header className="flex min-h-11 items-center justify-between gap-2 border-b border-border px-4 py-2">
-          {title && <h2 className="text-[13px] font-semibold">{title}</h2>}
+          {title && (
+            <h2 id={`${id}-title`} className="text-[13px] font-semibold">
+              {title}
+            </h2>
+          )}
           {actions && <div className="flex items-center gap-1">{actions}</div>}
         </header>
       )}

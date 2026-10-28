@@ -49,6 +49,7 @@ export const SAMPLE_RESUME: ResumeDocument = {
     linkedin: "linkedin.com/in/zoemarchetti",
     github: "",
     portfolio: "",
+    photo: "",
   },
   sections: [
     section("s-summary", {
@@ -143,6 +144,7 @@ export const SAMPLE_DEVELOPER_RESUME: ResumeDocument = {
     linkedin: "linkedin.com/in/kenjitakahashi",
     github: "github.com/kenjit",
     portfolio: "kenji.dev",
+    photo: "",
   },
   sections: [
     section("d-summary", {

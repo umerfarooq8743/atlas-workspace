@@ -1,11 +1,11 @@
 # Atlas Workspace
 
-A private, local-first workspace for career documents and everyday tools, built with Next.js. It combines:
+**One workspace. Dozens of powerful tools. Endless possibilities.** A private, local-first productivity platform built with Next.js. It combines:
 
-- **Resume Builder**: structured editing, live paginated preview, 8 templates and PDF export with selectable text.
-- **Text, JSON, HTML/CSS, developer and image tools**: 61 utilities that run entirely in the browser.
-- **Notepad**: Markdown notes with tags, pinning, search, trash and backups.
-- **Banner Studio**: a canvas editor for LinkedIn, YouTube, X, Instagram and web graphics, including banners generated from your resume.
+- **Resume Builder**: structured editing, live paginated preview, **43 original templates** (searchable gallery with categories and favourites, optional photo) and PDF export with selectable text.
+- **101 browser-based tools** in seven categories: Text & Writing, JSON & Data, HTML & CSS, Developer, **PDF & Files**, Image & Design and **Everyday Calculators**.
+- **Notepad & Code**: Markdown notes, plus a **Notepad++-style code editor** (line numbers, syntax highlighting, find & replace, go to line, multi-cursor, line operations, tabs, LF/CRLF).
+- **Banner Studio**: a canvas editor with **29 editable templates** for LinkedIn, YouTube, X, Facebook, Instagram and the web, including banners generated from your resume.
 - **My Documents**: one library for everything, with full backup and validated import.
 
 There is **no database, no backend and no account**. Every document is processed and stored in the user's browser.
@@ -78,7 +78,8 @@ After the first deploy: add the site in [Google Search Console](https://search.g
 - Three-pane editor: section navigation, forms and a live preview. On small screens it switches between Edit and Preview tabs.
 - Sections: contact details, summary, experience, education, skills, projects, certifications, languages, awards, volunteering, publications, courses, references and any number of custom sections. Each can be added, renamed, reordered, hidden or deleted, and so can every entry inside it.
 - Autosave with a visible status, undo/redo (Ctrl+Z / Ctrl+Shift+Z), duplicate, rename and delete with confirmation.
-- Templates: Classic Professional, Modern Minimal, Executive, Compact, Creative, Technical, Elegant Editorial and Contemporary Two-Column. Each has its own layout and type system. Switching templates never changes your content.
+- **43 templates** across 15 categories (professional, modern, executive, minimal, ATS-friendly, tech, creative, elegant, academic, graduate, corporate, two-column, compact, international CV, with photo). Each is defined in `src/features/resume/templates/registry.ts` by its layout, structural features and a set of visual "look" traits (header, name, headings, bullets, decoration, sidebar, contacts, photo) styled in `templates.css`, so one renderer and paginator serves every design. Switching templates never changes your content. The gallery (`/resume/templates/`) has search, category filters, sorting and favourites; previews render lazily as you scroll.
+- Optional profile photo (resized and cropped locally, stored in the resume document) for templates with a photo treatment; others show initials or nothing.
 - Design settings: accent colour, font pairing, text size, line spacing, margins, A4 or US Letter, and date format.
 - **Review & tips**: local, rule-based checks (completeness, contact details, date order, consistency, bullet style, repeated words) plus achievement and ATS guidance. It is explicitly *not* AI and makes no guarantees.
 - Import and export of resume JSON (versioned, validated).
@@ -92,14 +93,22 @@ Every tool is listed once in `src/config/tool-registry.ts` (metadata, category, 
 - **JSON**: formatter, minifier, validator (line and column errors), viewer, tree explorer, JSON↔CSV, JSON↔YAML, JSONPath (safe, no `eval`), structural diff, JSON Schema (Ajv), escape/unescape, array↔object.
 - **HTML & CSS**: HTML/CSS formatters (Prettier), minifiers, sandboxed HTML preview, DOMPurify sanitizer preview, colour converter with WCAG contrast, gradient, box-shadow and flex/grid playgrounds, unit converter, HTML/CSS snippet playground.
 - **Developer**: JS/TS formatter, URL, Base64 (UTF-8 safe, files), JWT decoder (decode only, never verifies), UUID v4/v7, hashes (SHA-1/256/384/512, HMAC, legacy MD5), Unix timestamps, time zones, regex tester (Web Worker with a timeout against catastrophic backtracking), Markdown preview, XML, SQL formatter, QR codes.
-- **Image**: converter (PNG/JPEG/WebP), resizer, image→Base64, palette extractor.
+- **Image & Design**: converter (PNG/JPEG/WebP), compressor, cropper (fixed ratios), resizer, favicon set generator (ICO + PNG), SVG optimiser, SVG → PNG, image→Base64, palette extractor, QR codes, social media size guide that opens Banner Studio at the right size.
+- **PDF & Files** (pdf-lib, all local): merge, split/extract/reorder pages, rotate, page numbers, watermark, images → PDF, text → PDF, metadata viewer/editor, CSV viewer & cleaner. Password-protected PDFs are rejected with a clear message; there is no OCR or compression.
+- **Everyday Calculators**: percentage, discount (stacked + tax), tip & split, loan with amortisation, dates (difference, business days, add/subtract, age), unit and file-size converters, world clock & meeting planner, Pomodoro, stopwatch & countdown, random numbers & picker.
+- **Added developer tools**: JSON → TypeScript, password & passphrase generator (unbiased CSPRNG), ULID/Nano ID, cron explainer with next runs, SemVer compare & ranges, URL & query-string editor, HTTP header inspector, `.env` parser, `.gitignore` generator; text tools for HTML ↔ Markdown, Markdown → text, text cleaner and slug → text.
 
 Heavy dependencies (CodeMirror, Prettier, sql-formatter, Ajv, DOMPurify, marked, qrcode) are loaded only on the pages that use them. Any tool's input can be saved as a snippet and reopened later from My Documents.
 
-### Notepad (`/notes/`)
-Markdown editor with edit, split and preview modes, formatting toolbar, tags, categories, pin, favourite, search, sort, duplicate, a trash with restore, word and character counts, Markdown/TXT download, notes backup and import of `.md`/`.txt` files. Shortcuts: Alt+N (new note), / (search), Ctrl+E (toggle preview), Ctrl+B / Ctrl+I.
+### Notepad & Code (`/notes/`)
+Two editors in one notepad; any note can switch between them.
+
+- **Markdown note**: edit, split and preview modes, formatting toolbar, tags, categories, pin, favourite, search, sort, duplicate, trash with restore, word counts, Markdown/TXT download. Shortcuts: Alt+N, /, Ctrl+E, Ctrl+B / Ctrl+I.
+- **Code file (Notepad++ style)**: CodeMirror with line numbers, folding, syntax highlighting (JS, TS, JSON, HTML, CSS, XML, SQL, Markdown), bracket matching, find & replace with regex (Ctrl+F / Ctrl+H), go to line (Ctrl+G), multi-cursor (Ctrl+click) and column selection (Alt+drag), duplicate/delete/move line (Ctrl+D, Ctrl+L, Ctrl+Shift+↑↓), toggle comment (Ctrl+Q), 17 line operations (sort, dedupe, trim, case, join, number…), word wrap, visible whitespace, tab size, zoom, open local files, "Save as" with the right extension and LF/CRLF/CR line endings, and a status bar (Ln, Col, selection, lines, EOL, UTF-8).
+- Open notes stay in **tabs**; notes backup and import of `.md`/`.txt` files.
 
 ### Banner Studio (`/banners/`)
+- **29 templates** in six categories (personal branding, business, creators, marketing, events, minimal), each built from real editable elements and laid out proportionally so it adapts to every preset and custom size. Previews show each template at its recommended size.
 - 11 presets with labelled safe-area overlays (e.g. the LinkedIn profile-photo area, the YouTube banner area visible on every device), plus custom sizes.
 - Text with full typography controls, rectangles, circles, lines and local images with crop, zoom and focal point. Borders, shadows, opacity, layers (reorder, hide, lock), alignment, snapping guides, keyboard nudging, duplicate, copy/paste and undo/redo.
 - One renderer draws the editor canvas, the thumbnails and the exports, so the export matches what you see. Export to PNG, JPEG or WebP at 0.5–3×.
@@ -146,13 +155,16 @@ Key decisions:
 ## Testing
 
 ```
-npm test           # 210 unit + integration tests
-npm run build && npm run test:e2e
+npm test                # 308 unit + integration tests
+npm run build && npm run test:e2e   # 29 Playwright journeys
+npm run test:mutation   # Stryker mutation testing (see below)
 ```
 
 - **Unit**: every text transformation (Unicode, punctuation, acronyms), JSON parsing with line/column errors, CSV/YAML round-trips, JSONPath, JSON diff, colours, hashes against known vectors, JWT, UUID, time zones, XML, minifiers; repository CRUD on IndexedDB and the in-memory adapter, migrations, quarantine, import strategies and quota errors; resume operations, template switching without data loss, malformed import rejection, date formatting, filenames, quality checks and the paginator; banner text layout, hit-testing, snapping, resizing, cropping, templates for every preset, and resume→banner mapping; full backup round-trips including images.
 - **Integration**: transform tools, snippets, the notepad lifecycle (create → autosave → search → trash → restore), form validation, live collections, theming, the command palette and confirm dialogs.
-- **E2E**: the 12 journeys from discovery to PDF export, notes, banners, backup import, mobile layout, invalid imports and running without IndexedDB.
+- **E2E**: discovery to PDF export, notes, banners, backup import, mobile layout, invalid imports and running without IndexedDB; plus homepage category navigation, homepage search → working tool, PDF merge with real files, password and unit tools, template gallery filters/favourites, switching between new templates, banners from catalog templates with export, the social-size → Banner Studio hand-off, theme persistence, the Notepad++ code mode and phone-width layouts.
+- **New unit coverage**: generators (rejection sampling, ULID round-trips), calculators (amortisation, date maths with month clamping, time-zone offsets), parsers (cron, SemVer precedence and ranges, HTTP headers, `.env`, HTML ↔ Markdown, SVG sanitising), CSV, ICO encoding, every PDF operation on real documents, the template registries (≥40 distinct resume templates that keep all content, ≥25 banner templates valid at every preset), notepad line operations and schema migrations.
+- **Mutation testing**: `stryker.config.json` uses the Vitest runner; with this repository's Vitest 5 setup that runner did not activate mutants, so `stryker.command.config.json` (command runner, `npx stryker run stryker.command.config.json`) is the configuration that produces real scores. See the report in `reports/mutation/` after a run.
 
 ## Privacy and storage limitations
 

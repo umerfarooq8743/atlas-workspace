@@ -8,6 +8,9 @@ import { ToolShell } from "@/features/tools/components/tool-shell";
 
 export const dynamicParams = false;
 
+/* Tools from the first release whose output isn't text worth saving as a snippet. */
+const LEGACY_NO_SNIPPETS = new Set(["uuid-generator", "lorem-ipsum", "image-converter", "image-resizer", "image-to-base64", "palette-extractor", "gradient-generator", "box-shadow-generator", "flex-grid-helper", "css-unit-converter", "color-converter", "qr-generator", "timestamp-converter", "datetime-converter"]);
+
 export function generateStaticParams() {
   return TOOLS.map((t) => ({ category: t.category, tool: t.slug }));
 }
@@ -36,7 +39,7 @@ export default async function ToolPage({ params }: PageProps<"/tools/[category]/
     <>
       <JsonLd
         data={graph(
-          webApplicationJsonLd({ name: tool.name, description: tool.description, path: toolHref(tool), category: tool.category === "developer" || tool.category === "json" || tool.category === "web" ? "DeveloperApplication" : "UtilitiesApplication" }),
+          webApplicationJsonLd({ name: tool.name, description: tool.description, path: toolHref(tool), category: ["developer", "json", "web"].includes(tool.category) ? "DeveloperApplication" : tool.category === "productivity" ? "BusinessApplication" : tool.category === "image" ? "DesignApplication" : "UtilitiesApplication" }),
           breadcrumbJsonLd([
             { name: "Home", path: "/" },
             { name: "Tools", path: "/tools/" },
@@ -46,7 +49,7 @@ export default async function ToolPage({ params }: PageProps<"/tools/[category]/
         )}
       />
       <Suspense>
-      <ToolShell slug={slug} saveable={!["uuid-generator", "lorem-ipsum", "image-converter", "image-resizer", "image-to-base64", "palette-extractor", "gradient-generator", "box-shadow-generator", "flex-grid-helper", "css-unit-converter", "color-converter", "qr-generator", "timestamp-converter", "datetime-converter"].includes(slug)}>
+      <ToolShell slug={slug} saveable={!tool.noSnippets && !LEGACY_NO_SNIPPETS.has(slug)}>
         <ToolRenderer slug={slug} />
         </ToolShell>
       </Suspense>

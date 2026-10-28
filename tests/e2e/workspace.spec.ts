@@ -6,7 +6,7 @@ test.describe("notes, banners and documents", () => {
   test("8. create a note, search it and export Markdown", async ({ page }) => {
     await page.goto("/notes/?new=1");
     await page.waitForURL(/id=/);
-    await page.getByLabel("Title").fill("Interview prep");
+    await page.getByLabel("Title", { exact: true }).fill("Interview prep");
     await page.getByLabel("Note content (Markdown)").fill("## Questions\n- Why this team?\n- Biggest *impact*");
     await expect(page.getByRole("status").filter({ hasText: /Saved (just now|.*ago)/ }).first()).toBeVisible({ timeout: 8000 });
     await page.getByLabel("Search notes").fill("impact");
@@ -86,7 +86,7 @@ test.describe("notes, banners and documents", () => {
     });
     await page.goto("/notes/?new=1");
     await expect(page.getByRole("alert").filter({ hasText: "Storage unavailable" })).toBeVisible();
-    await page.getByLabel("Title").fill("Temporary");
+    await page.getByLabel("Title", { exact: true }).fill("Temporary");
     await expect(page.getByText("Memory only: export to keep").first()).toBeVisible();
   });
 });

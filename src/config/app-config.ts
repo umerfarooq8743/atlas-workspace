@@ -21,9 +21,9 @@ function resolveSiteUrl(): string {
 export const APP_CONFIG = {
   name: "Atlas Workspace",
   shortName: "Atlas",
-  tagline: "Your private, local-first workspace for resumes, writing and developer tools.",
+  tagline: "One workspace. Dozens of powerful tools. Endless possibilities.",
   description:
-    "Free resume builder with PDF export, Markdown notepad, social banner designer and 60+ text, JSON and developer tools. Everything runs in your browser: no sign-up, nothing uploaded.",
+    "Free all-in-one workspace: resume builder with 40+ templates, PDF tools, banner designer, Markdown notes and 100+ developer, text, image and everyday tools. Everything runs in your browser: no sign-up, nothing uploaded.",
   keywords: [
     "resume builder",
     "free resume builder",
@@ -33,6 +33,12 @@ export const APP_CONFIG = {
     "LinkedIn banner maker",
     "YouTube banner maker",
     "markdown notepad",
+    "merge PDF",
+    "PDF tools",
+    "image compressor",
+    "password generator",
+    "unit converter",
+    "online calculators",
     "JSON formatter",
     "case converter",
     "developer tools",

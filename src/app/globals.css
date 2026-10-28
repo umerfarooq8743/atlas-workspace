@@ -96,6 +96,30 @@
   --sidebar-collapsed-width: 4rem;
   --tool-pane-min: 16rem;
 
+
+  /*
+   * Category accents. Each product area gets one coherent hue so cards,
+   * icons and showcases are recognisable at a glance. "-soft" is a tinted
+   * surface, "-fg" is readable text/icon colour on that surface.
+   */
+  --cat-career: oklch(0.52 0.19 285);
+  --cat-career-soft: oklch(0.955 0.03 285);
+  --cat-dev: oklch(0.52 0.13 235);
+  --cat-dev-soft: oklch(0.955 0.025 235);
+  --cat-writing: oklch(0.52 0.12 160);
+  --cat-writing-soft: oklch(0.955 0.03 160);
+  --cat-design: oklch(0.56 0.19 350);
+  --cat-design-soft: oklch(0.96 0.025 350);
+  --cat-files: oklch(0.58 0.15 50);
+  --cat-files-soft: oklch(0.965 0.03 60);
+  --cat-productivity: oklch(0.5 0.105 196);
+  --cat-productivity-soft: oklch(0.95 0.03 196);
+
+  /* Containers & breakpoints (mirrors Tailwind's defaults for reference in CSS) */
+  --container-prose: 42rem;
+  --container-page: 80rem;
+  --duration-reveal: 600ms;
+
   /* Layers */
   --z-sticky: 20;
   --z-header: 30;
@@ -160,6 +184,20 @@
   --syntax-punct: oklch(0.7 0.02 255);
   --syntax-bool: oklch(0.78 0.11 195);
 
+
+  --cat-career: oklch(0.76 0.13 285);
+  --cat-career-soft: oklch(0.28 0.06 285);
+  --cat-dev: oklch(0.76 0.11 230);
+  --cat-dev-soft: oklch(0.27 0.05 235);
+  --cat-writing: oklch(0.77 0.12 160);
+  --cat-writing-soft: oklch(0.27 0.045 160);
+  --cat-design: oklch(0.76 0.14 350);
+  --cat-design-soft: oklch(0.28 0.06 350);
+  --cat-files: oklch(0.8 0.12 60);
+  --cat-files-soft: oklch(0.29 0.05 55);
+  --cat-productivity: oklch(0.74 0.11 192);
+  --cat-productivity-soft: oklch(0.29 0.05 196);
+
   --shadow-xs: 0 1px 2px oklch(0 0 0 / 0.3);
   --shadow-sm: 0 1px 2px oklch(0 0 0 / 0.35), 0 1px 3px oklch(0 0 0 / 0.25);
   --shadow-md: 0 2px 4px oklch(0 0 0 / 0.25), 0 8px 20px -4px oklch(0 0 0 / 0.45);
@@ -207,6 +245,19 @@
   --color-code-bg: var(--code-bg);
   --color-code-gutter: var(--code-gutter);
 
+  --color-cat-career: var(--cat-career);
+  --color-cat-career-soft: var(--cat-career-soft);
+  --color-cat-dev: var(--cat-dev);
+  --color-cat-dev-soft: var(--cat-dev-soft);
+  --color-cat-writing: var(--cat-writing);
+  --color-cat-writing-soft: var(--cat-writing-soft);
+  --color-cat-design: var(--cat-design);
+  --color-cat-design-soft: var(--cat-design-soft);
+  --color-cat-files: var(--cat-files);
+  --color-cat-files-soft: var(--cat-files-soft);
+  --color-cat-productivity: var(--cat-productivity);
+  --color-cat-productivity-soft: var(--cat-productivity-soft);
+
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, "SFMono-Regular", Consolas, monospace;
   --font-display: var(--font-instrument-serif), ui-serif, Georgia, serif;
@@ -231,6 +282,7 @@
   --animate-scale-in: scale-in var(--duration-base) var(--ease-out);
   --animate-slide-up: slide-up var(--duration-slow) var(--ease-out);
   --animate-shimmer: shimmer 1.6s linear infinite;
+  --animate-float: float 7s var(--ease-in-out) infinite;
 }
 
 @keyframes fade-in {
@@ -243,6 +295,14 @@
 }
 @keyframes slide-up {
   from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+@keyframes reveal {
+  from { opacity: 0; transform: translateY(18px); }
   to { opacity: 1; transform: translateY(0); }
 }
 @keyframes shimmer {
@@ -260,6 +320,28 @@
   html {
     -webkit-text-size-adjust: 100%;
     text-rendering: optimizeLegibility;
+  }
+
+  /*
+   * Native <select> dropdown lists. Browsers draw the open list with their own
+   * (often white) background but inherit the select's text colour, which made
+   * options unreadable in dark mode. Give options explicit, theme-aware colours
+   * so the list always matches the current theme.
+   */
+  select {
+    color-scheme: inherit;
+  }
+  select option,
+  select optgroup {
+    background-color: var(--popover);
+    color: var(--popover-foreground);
+  }
+  select option:checked {
+    background-color: var(--primary-soft);
+    color: var(--primary-soft-foreground);
+  }
+  select option:disabled {
+    color: var(--muted-foreground);
   }
 
   body {
@@ -304,6 +386,63 @@
 }
 
 @layer components {
+
+  /*
+   * Scroll reveal. Uses scroll-driven animations where supported (no JS, no
+   * scroll listeners); other browsers simply show the content. Disabled for
+   * reduced motion.
+   */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      :root:not([data-reduce-motion="true"]) .reveal {
+        animation: reveal linear both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 55%;
+      }
+    }
+  }
+
+  /* Staggered entrance for hero content (once, on load). */
+  .enter {
+    animation: slide-up var(--duration-reveal) var(--ease-out) both;
+    animation-delay: calc(var(--i, 0) * 80ms);
+  }
+
+  /* Category-tinted card: set --tone / --tone-soft via the data-tone attribute. */
+  [data-tone="career"] { --tone: var(--cat-career); --tone-soft: var(--cat-career-soft); }
+  [data-tone="dev"] { --tone: var(--cat-dev); --tone-soft: var(--cat-dev-soft); }
+  [data-tone="writing"] { --tone: var(--cat-writing); --tone-soft: var(--cat-writing-soft); }
+  [data-tone="design"] { --tone: var(--cat-design); --tone-soft: var(--cat-design-soft); }
+  [data-tone="files"] { --tone: var(--cat-files); --tone-soft: var(--cat-files-soft); }
+  [data-tone="productivity"] { --tone: var(--cat-productivity); --tone-soft: var(--cat-productivity-soft); }
+  .tone-icon {
+    display: inline-grid;
+    place-items: center;
+    border-radius: var(--radius-lg);
+    background: var(--tone-soft, var(--primary-soft));
+    color: var(--tone, var(--primary));
+  }
+  .tone-text { color: var(--tone, var(--primary)); }
+  .tone-border:hover { border-color: color-mix(in oklch, var(--tone, var(--primary)) 45%, var(--border)); }
+
+  /* Multi-hue gradient text used for the hero highlight. */
+  .text-gradient {
+    background-image: linear-gradient(100deg, var(--cat-career), var(--cat-dev) 55%, var(--cat-design));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+    padding-right: 0.06em;
+  }
+
+  /* Soft atmospheric background for hero areas. */
+  .bg-aurora {
+    background:
+      radial-gradient(40rem 22rem at 15% 0%, color-mix(in oklch, var(--cat-career) 16%, transparent), transparent 70%),
+      radial-gradient(36rem 20rem at 85% 5%, color-mix(in oklch, var(--cat-dev) 14%, transparent), transparent 70%),
+      radial-gradient(30rem 18rem at 50% 100%, color-mix(in oklch, var(--cat-files) 10%, transparent), transparent 70%);
+  }
+
   .text-balance { text-wrap: balance; }
   .text-pretty { text-wrap: pretty; }
 

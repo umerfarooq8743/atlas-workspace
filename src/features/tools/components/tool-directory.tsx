@@ -2,10 +2,10 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { ArrowUpRight, Search, Star } from "lucide-react";
+import { ArrowUpRight, Search, Sparkles, Star } from "lucide-react";
 import { Badge, EmptyState } from "@/components/ui/display";
 import { Input } from "@/components/ui/input";
-import { categoryHref, getCategory, searchTools, TOOL_BY_SLUG, TOOL_CATEGORIES, toolHref, toolsInCategory, type ToolCategoryId, type ToolMeta } from "@/config/tool-registry";
+import { categoryHref, getCategory, isNewTool, searchTools, TOOL_BY_SLUG, TOOL_CATEGORIES, toolHref, toolsInCategory, type ToolCategoryId, type ToolMeta } from "@/config/tool-registry";
 import { usePreferences } from "@/hooks/use-preferences";
 import { useHydrated } from "@/hooks/use-browser";
 import { cn } from "@/lib/utils";
@@ -17,13 +17,20 @@ export function ToolCard({ slug, compact = false }: { slug: string; compact?: bo
   return (
     <Link
       href={toolHref(tool)}
-      className="group relative flex h-full flex-col rounded-xl border border-border bg-card p-4 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-border-strong hover:shadow-md"
+      data-tone={getCategory(tool.category).tone}
+      className="tone-border group relative flex h-full flex-col rounded-xl border border-border bg-card p-4 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md"
     >
       <div className="flex items-start justify-between gap-3">
-        <div className="flex size-9 items-center justify-center rounded-lg bg-primary-soft text-primary-soft-foreground transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
+        <div className="tone-icon size-9 transition-transform duration-200 group-hover:scale-105">
           <tool.icon className="size-4.5" aria-hidden />
         </div>
-        <ArrowUpRight className="size-4 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100" aria-hidden />
+        {isNewTool(tool) ? (
+          <Badge tone="primary">
+            <Sparkles /> New
+          </Badge>
+        ) : (
+          <ArrowUpRight className="size-4 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100" aria-hidden />
+        )}
       </div>
       <h3 className="mt-3 text-sm font-semibold tracking-tight">{tool.name}</h3>
       {!compact && <p className="mt-1 line-clamp-2 text-[13px] text-muted-foreground text-pretty">{tool.description}</p>}
@@ -94,7 +101,8 @@ export function ToolDirectory({ category }: { category?: ToolCategoryId }) {
             <div className="mb-4 flex items-end justify-between gap-4">
               <div>
                 <h2 id={`cat-${c.id}`} className="flex items-center gap-2 text-lg font-semibold tracking-tight">
-                  <c.icon className="size-4.5 text-primary" aria-hidden /> {c.name}
+                  <span data-tone={c.tone} className="tone-icon size-7"><c.icon className="size-4" aria-hidden /></span> {c.name}
+                  <span className="text-sm font-normal text-muted-foreground">{toolsInCategory(c.id).length}</span>
                 </h2>
                 <p className="mt-1 text-sm text-muted-foreground">{c.description}</p>
               </div>

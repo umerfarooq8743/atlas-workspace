@@ -11,7 +11,7 @@ export function MobileMarketingNav() {
   const [open, setOpen] = useState(false);
   return (
     <>
-      <Button size="icon-sm" variant="ghost" className="md:hidden" aria-label="Open menu" onClick={() => setOpen(true)}>
+      <Button size="icon-sm" variant="ghost" className="lg:hidden" aria-label="Open menu" onClick={() => setOpen(true)}>
         <Menu />
       </Button>
       <Dialog open={open} onOpenChange={setOpen}>

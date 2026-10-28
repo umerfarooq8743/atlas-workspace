@@ -3,8 +3,8 @@ import { expect, test } from "@playwright/test";
 test.describe("discovery and tools", () => {
   test("1. discover a tool from the home page", async ({ page }) => {
     await page.goto("/");
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("private workspace");
-    await page.getByRole("link", { name: "Explore tools" }).click();
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("get things done");
+    await page.getByRole("link", { name: "Explore all tools" }).first().click();
     await expect(page).toHaveURL(/\/tools\/$/);
     await page.getByLabel("Search tools").fill("camel");
     await page.getByRole("link", { name: /Case Converter/ }).first().click();
@@ -50,7 +50,7 @@ test.describe("discovery and tools", () => {
     await page.goto("/tools/developer/regex-tester/");
     await expect(page.locator("mark").first()).toBeVisible();
     await page.locator("#rx-pattern").fill("(a+)+$");
-    await page.getByLabel("Test string").fill(`${"a".repeat(40)}b`);
+    await page.getByRole("textbox", { name: "Test string" }).fill(`${"a".repeat(40)}b`);
     await expect(page.getByText(/took longer than/)).toBeVisible();
     expect(await page.evaluate(() => 21 * 2)).toBe(42);
   });

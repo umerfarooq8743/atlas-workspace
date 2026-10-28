@@ -68,6 +68,7 @@ export const EMPTY_PROFILE: ResumeProfile = {
   linkedin: "",
   github: "",
   portfolio: "",
+  photo: "",
 };
 
 export function createResume(input: { title?: string; settings?: Partial<ResumeSettings>; profile?: Partial<ResumeProfile> } = {}): ResumeDocument {

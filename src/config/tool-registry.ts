@@ -54,45 +54,108 @@ import {
   ShieldCheck,
   SquareCode,
   Layers,
+  AppWindow,
+  Calculator,
+  CalendarDays,
+  Combine,
+  Crop,
+  Dices,
+  FileImage,
+  FileLock2,
+  FileOutput,
+  FileSpreadsheet,
+  FileStack,
+  GitBranch,
+  Globe,
+  HardDrive,
+  Info as InfoIcon,
+  KeySquare,
+  Landmark,
+  ListChecks,
+  Network,
+  Percent,
+  Receipt,
+  RotateCw,
+  Scaling,
+  ScrollText,
+  Shapes,
+  Shrink,
+  SlidersHorizontal,
+  Stamp,
+  Tag,
+  Tags,
+  Timer,
+  TimerReset,
+  Variable,
+  Wand2,
+  Workflow,
 } from "lucide-react";
 
+/**
+ * Tool categories. `tone` links each category to a product-area accent
+ * colour defined in globals.css (`data-tone`). IDs are part of public URLs,
+ * so never rename them.
+ */
 export const TOOL_CATEGORIES = [
   {
     id: "text",
-    name: "Text Converters",
+    name: "Text & Writing",
     short: "Text",
-    description: "Change case, clean up lines, count words, compare text and more, all instantly in your browser.",
+    description: "Change case, clean up pasted text, count words, compare drafts and convert Markdown, instantly in your browser.",
     icon: Type,
+    tone: "writing",
   },
   {
     id: "json",
-    name: "JSON Tools",
+    name: "JSON & Data",
     short: "JSON",
-    description: "Format, validate, explore, query, diff and convert JSON to and from CSV and YAML.",
+    description: "Format, validate, explore, query, diff and convert JSON to and from CSV, YAML and TypeScript.",
     icon: Braces,
+    tone: "dev",
   },
   {
     id: "web",
-    name: "HTML & CSS Tools",
+    name: "HTML & CSS",
     short: "HTML & CSS",
     description: "Format and minify markup and styles, preview snippets safely, and generate gradients and shadows.",
     icon: Code2,
+    tone: "dev",
   },
   {
     id: "developer",
     name: "Developer Tools",
     short: "Developer",
-    description: "Encoders, decoders, generators and formatters for everyday engineering work.",
+    description: "Encoders, decoders, generators, parsers and formatters for everyday engineering work.",
     icon: SquareCode,
+    tone: "dev",
+  },
+  {
+    id: "pdf",
+    name: "PDF & Files",
+    short: "PDF",
+    description: "Merge, split, rotate, number and watermark PDFs, turn images or text into PDFs, and clean up CSV files.",
+    icon: FileStack,
+    tone: "files",
   },
   {
     id: "image",
-    name: "Image & Export Tools",
+    name: "Image & Design",
     short: "Image",
-    description: "Convert, resize and inspect images locally, and generate QR codes and colour palettes.",
+    description: "Compress, crop, resize and convert images, make favicons and QR codes, and look up social image sizes.",
     icon: ImageIcon,
+    tone: "design",
+  },
+  {
+    id: "productivity",
+    name: "Everyday Calculators",
+    short: "Everyday",
+    description: "Percentages, discounts, loans, dates, units, world clocks, timers and random pickers for daily tasks.",
+    icon: Calculator,
+    tone: "productivity",
   },
 ] as const;
+
+export type ToolTone = "career" | "dev" | "writing" | "design" | "files" | "productivity";
 
 export type ToolCategoryId = (typeof TOOL_CATEGORIES)[number]["id"];
 
@@ -108,7 +171,14 @@ export interface ToolMeta {
   popular?: boolean;
   /** Notes rendered on the tool page (limitations, security caveats). */
   note?: string;
+  /** Release in which the tool was added; drives the "New" label. */
+  added?: string;
+  /** The tool has no text input worth saving as a snippet. */
+  noSnippets?: boolean;
 }
+
+/** Tools added in this release show a "New" badge. */
+export const CURRENT_RELEASE = "2026.10";
 
 export const TOOLS: ToolMeta[] = [
   /* --------------------------------- Text --------------------------------- */
@@ -181,6 +251,51 @@ export const TOOLS: ToolMeta[] = [
   { slug: "image-resizer", name: "Image Resizer", category: "image", icon: ScanLine, description: "Resize images by pixels or percentage while keeping the aspect ratio.", keywords: ["resize", "scale", "dimensions", "image"] },
   { slug: "image-to-base64", name: "Image to Base64", category: "image", alsoIn: ["developer"], icon: Copy, description: "Encode images as Base64 data URIs for CSS or HTML.", keywords: ["base64", "data uri", "inline", "image"] },
   { slug: "palette-extractor", name: "Colour Palette Extractor", category: "image", icon: Palette, description: "Extract the dominant colours from an image.", keywords: ["palette", "colors", "dominant", "extract"] },
+
+  /* ------------------------------ Added 2026.10 ---------------------------- */
+  { slug: "json-to-typescript", name: "JSON to TypeScript", category: "json", alsoIn: ["developer"], icon: FileCode2, added: "2026.10", description: "Generate TypeScript interfaces or types from a JSON sample, with optional and nullable fields inferred.", keywords: ["typescript", "interface", "types", "ts", "json"] },
+  { slug: "html-to-markdown", name: "HTML to Markdown", category: "text", alsoIn: ["web"], icon: ScrollText, added: "2026.10", description: "Convert HTML into clean Markdown: headings, lists, links, tables and code blocks.", keywords: ["html", "markdown", "convert", "md"] },
+  { slug: "markdown-to-html", name: "Markdown to HTML", category: "text", alsoIn: ["web"], icon: FileCode2, added: "2026.10", description: "Convert GitHub-flavoured Markdown to sanitised HTML you can paste anywhere.", keywords: ["markdown", "html", "convert", "gfm"] },
+  { slug: "markdown-to-text", name: "Markdown to Plain Text", category: "text", icon: Pilcrow, added: "2026.10", description: "Strip Markdown formatting and keep readable plain text.", keywords: ["markdown", "plain text", "strip", "remove formatting"] },
+  { slug: "text-cleaner", name: "Text Cleaner", category: "text", icon: Wand2, added: "2026.10", description: "Fix text pasted from PDFs and Word: straighten quotes, normalise dashes and spaces, remove invisible characters.", keywords: ["clean", "smart quotes", "zero width", "nbsp", "paste", "normalize"] },
+  { slug: "slug-to-text", name: "Slug to Text", category: "text", icon: Tag, added: "2026.10", description: "Turn slugs, file names and camelCase identifiers back into readable words.", keywords: ["slug", "unslugify", "words", "camelcase", "title"] },
+  { slug: "password-generator", name: "Password Generator", category: "developer", icon: KeySquare, popular: true, added: "2026.10", noSnippets: true, description: "Create strong passwords and passphrases with a secure random generator and see their entropy.", keywords: ["password", "passphrase", "random", "secure", "strong", "diceware"] },
+  { slug: "id-generator", name: "ULID & Nano ID Generator", category: "developer", icon: Hash, added: "2026.10", noSnippets: true, description: "Generate sortable ULIDs or compact Nano IDs with custom alphabets, and decode ULID timestamps.", keywords: ["ulid", "nanoid", "id", "unique", "identifier"] },
+  { slug: "cron-helper", name: "Cron Expression Helper", category: "developer", icon: Workflow, added: "2026.10", noSnippets: true, description: "Explain a cron expression in plain English and preview its next run times.", keywords: ["cron", "crontab", "schedule", "job", "next run"] },
+  { slug: "semver-compare", name: "Semantic Version Compare", category: "developer", icon: GitBranch, added: "2026.10", noSnippets: true, description: "Compare and sort semantic versions and test them against ranges like ^1.2.0.", keywords: ["semver", "version", "compare", "range", "npm"] },
+  { slug: "url-parser", name: "URL & Query String Parser", category: "developer", alsoIn: ["web"], icon: Network, added: "2026.10", noSnippets: true, description: "Break a URL into its parts and edit query parameters in a table.", keywords: ["url", "query string", "params", "parse", "search params"] },
+  { slug: "http-headers", name: "HTTP Header Inspector", category: "developer", alsoIn: ["web"], icon: InfoIcon, added: "2026.10", noSnippets: true, description: "Paste request or response headers to read them, explain them and spot missing security headers.", keywords: ["http", "headers", "security", "cors", "hsts", "csp"], note: "Atlas only analyses the text you paste. It never sends a request to any server." },
+  { slug: "env-parser", name: ".env Parser", category: "developer", icon: Variable, added: "2026.10", noSnippets: true, description: "Validate dotenv files, find duplicate keys and convert them to JSON, with secrets masked.", keywords: ["env", "dotenv", "environment variables", "config"] },
+  { slug: "gitignore-generator", name: ".gitignore Generator", category: "developer", icon: ListChecks, added: "2026.10", noSnippets: true, description: "Build a .gitignore from templates for languages, frameworks, editors and operating systems.", keywords: ["gitignore", "git", "ignore", "node", "python"] },
+  { slug: "svg-optimizer", name: "SVG Optimizer", category: "image", alsoIn: ["web"], icon: Shapes, added: "2026.10", noSnippets: true, description: "Shrink SVG files by removing editor metadata, comments and scripts, with a safe preview.", keywords: ["svg", "optimize", "minify", "clean"] },
+
+  { slug: "pdf-merge", name: "Merge PDFs", category: "pdf", icon: Combine, popular: true, added: "2026.10", noSnippets: true, description: "Combine several PDFs into one file in the order you choose.", keywords: ["merge", "combine", "join", "pdf"], note: "Password-protected PDFs cannot be processed. Very large files may exceed browser memory." },
+  { slug: "pdf-split", name: "Split & Extract PDF Pages", category: "pdf", icon: FileOutput, added: "2026.10", noSnippets: true, description: "Extract or reorder page ranges into a new PDF, or split a document every N pages.", keywords: ["split", "extract", "pages", "pdf", "reorder"], note: "Password-protected PDFs cannot be processed." },
+  { slug: "pdf-rotate", name: "Rotate PDF Pages", category: "pdf", icon: RotateCw, added: "2026.10", noSnippets: true, description: "Rotate all or selected PDF pages by 90 or 180 degrees.", keywords: ["rotate", "pdf", "orientation", "landscape"] },
+  { slug: "pdf-page-numbers", name: "Add Page Numbers to PDF", category: "pdf", icon: ListOrdered, added: "2026.10", noSnippets: true, description: "Stamp page numbers like “Page 3 of 10” in any corner of a PDF.", keywords: ["page numbers", "pdf", "number pages", "footer"] },
+  { slug: "pdf-watermark", name: "PDF Watermark", category: "pdf", icon: Stamp, added: "2026.10", noSnippets: true, description: "Add a diagonal text watermark such as DRAFT or CONFIDENTIAL to every page.", keywords: ["watermark", "stamp", "pdf", "confidential", "draft"] },
+  { slug: "image-to-pdf", name: "Images to PDF", category: "pdf", alsoIn: ["image"], icon: FileImage, popular: true, added: "2026.10", noSnippets: true, description: "Turn photos and screenshots into a single PDF, one image per page.", keywords: ["image to pdf", "jpg to pdf", "png to pdf", "photos", "scan"] },
+  { slug: "pdf-metadata", name: "PDF Metadata Viewer & Editor", category: "pdf", icon: FileLock2, added: "2026.10", noSnippets: true, description: "Inspect page sizes and document properties, and edit a PDF's title, author and keywords.", keywords: ["metadata", "properties", "title", "author", "pdf info"] },
+  { slug: "text-to-pdf", name: "Text to PDF", category: "pdf", alsoIn: ["text"], icon: FileText, added: "2026.10", noSnippets: true, description: "Create a clean, paginated PDF from plain text.", keywords: ["text to pdf", "txt", "convert", "notes"] },
+  { slug: "csv-viewer", name: "CSV Viewer & Cleaner", category: "pdf", alsoIn: ["json"], icon: FileSpreadsheet, added: "2026.10", noSnippets: true, description: "View CSV as a sortable, filterable table, validate it and remove empty or duplicate rows.", keywords: ["csv", "viewer", "table", "clean", "validate", "spreadsheet", "tsv"] },
+
+  { slug: "image-compressor", name: "Image Compressor", category: "image", icon: Shrink, popular: true, added: "2026.10", noSnippets: true, description: "Reduce image file size with a quality slider and side-by-side comparison.", keywords: ["compress", "optimize", "reduce size", "jpeg", "webp", "image"] },
+  { slug: "image-cropper", name: "Image Cropper", category: "image", icon: Crop, added: "2026.10", noSnippets: true, description: "Crop images freely or to fixed ratios such as 1:1, 16:9 and 4:5.", keywords: ["crop", "trim", "aspect ratio", "image", "square"] },
+  { slug: "favicon-generator", name: "Favicon Generator", category: "image", alsoIn: ["web"], icon: AppWindow, added: "2026.10", noSnippets: true, description: "Create favicon.ico, Apple touch and manifest icons from one image.", keywords: ["favicon", "ico", "icon", "apple touch", "manifest"] },
+  { slug: "svg-to-png", name: "SVG to PNG", category: "image", icon: Scaling, added: "2026.10", noSnippets: true, description: "Render SVG code or files to PNG, JPEG or WebP at any scale.", keywords: ["svg", "png", "rasterize", "convert", "export"] },
+  { slug: "social-image-sizes", name: "Social Media Image Sizes", category: "image", icon: Tags, added: "2026.10", noSnippets: true, description: "Reference sizes for LinkedIn, YouTube, X, Facebook and Instagram, with one-click designs in Banner Studio.", keywords: ["social media", "sizes", "dimensions", "banner", "cover", "thumbnail"] },
+
+  { slug: "percentage-calculator", name: "Percentage Calculator", category: "productivity", icon: Percent, popular: true, added: "2026.10", noSnippets: true, description: "Work out X% of Y, what percent one number is of another, and percentage change.", keywords: ["percent", "percentage", "change", "increase", "decrease"] },
+  { slug: "discount-calculator", name: "Discount Calculator", category: "productivity", icon: Receipt, added: "2026.10", noSnippets: true, description: "Find the sale price and savings, including stacked discounts and sales tax.", keywords: ["discount", "sale", "price", "savings", "tax", "vat"] },
+  { slug: "tip-calculator", name: "Tip & Split Bill Calculator", category: "productivity", icon: Calculator, added: "2026.10", noSnippets: true, description: "Calculate the tip and split a bill evenly between people.", keywords: ["tip", "split bill", "restaurant", "share", "gratuity"] },
+  { slug: "loan-calculator", name: "Loan Calculator", category: "productivity", icon: Landmark, added: "2026.10", noSnippets: true, description: "Monthly payment, total interest and amortisation schedule for a fixed-rate loan.", keywords: ["loan", "mortgage", "emi", "interest", "amortization", "payment"] },
+  { slug: "date-calculator", name: "Date Calculator", category: "productivity", icon: CalendarDays, added: "2026.10", noSnippets: true, description: "Days between dates, business days, adding or subtracting time, and exact age.", keywords: ["date", "days between", "age", "add days", "business days"] },
+  { slug: "unit-converter", name: "Unit Converter", category: "productivity", icon: SlidersHorizontal, popular: true, added: "2026.10", noSnippets: true, description: "Convert length, weight, temperature, volume, area, speed, time and data units.", keywords: ["convert", "units", "metric", "imperial", "km", "miles", "kg", "celsius"] },
+  { slug: "data-size-converter", name: "File Size Converter", category: "productivity", alsoIn: ["developer"], icon: HardDrive, added: "2026.10", noSnippets: true, description: "Convert between bytes, KB, MB, GB and their binary KiB, MiB and GiB equivalents.", keywords: ["bytes", "kb", "mb", "gb", "mib", "file size", "storage"] },
+  { slug: "world-clock", name: "World Clock & Time Zone Planner", category: "productivity", alsoIn: ["developer"], icon: Globe, added: "2026.10", noSnippets: true, description: "See the time across cities and plan meetings with working-hours hints.", keywords: ["world clock", "time zone", "meeting planner", "utc"] },
+  { slug: "pomodoro-timer", name: "Pomodoro Timer", category: "productivity", icon: Timer, added: "2026.10", noSnippets: true, description: "Focus sessions and breaks with configurable durations and an audible alert.", keywords: ["pomodoro", "focus", "timer", "productivity", "break"] },
+  { slug: "stopwatch-timer", name: "Stopwatch & Countdown", category: "productivity", icon: TimerReset, added: "2026.10", noSnippets: true, description: "A precise stopwatch with laps and a countdown timer with an alert.", keywords: ["stopwatch", "countdown", "timer", "lap"] },
+  { slug: "random-picker", name: "Random Number & Picker", category: "productivity", icon: Dices, added: "2026.10", noSnippets: true, description: "Generate random numbers without repeats or pick winners from a list fairly.", keywords: ["random", "number", "picker", "raffle", "lottery", "shuffle"] },
 ];
 
 export const TOOL_BY_SLUG = new Map(TOOLS.map((t) => [t.slug, t]));
@@ -195,6 +310,23 @@ export function toolsInCategory(id: ToolCategoryId): ToolMeta[] {
 
 export function toolHref(tool: Pick<ToolMeta, "slug" | "category">): string {
   return `/tools/${tool.category}/${tool.slug}/`;
+}
+
+export function isNewTool(tool: Pick<ToolMeta, "added">): boolean {
+  return tool.added === CURRENT_RELEASE;
+}
+
+/** Tools that share a category, ranked by keyword overlap, for "related tools". */
+export function relatedTools(slug: string, limit = 4): ToolMeta[] {
+  const tool = TOOL_BY_SLUG.get(slug);
+  if (!tool) return [];
+  const cats = new Set<ToolCategoryId>([tool.category, ...(tool.alsoIn ?? [])]);
+  const words = new Set(tool.keywords);
+  return TOOLS.filter((t) => t.slug !== slug && (cats.has(t.category) || t.alsoIn?.some((c) => cats.has(c))))
+    .map((t) => ({ t, score: t.keywords.filter((k) => words.has(k)).length * 3 + (t.category === tool.category ? 2 : 0) + (t.popular ? 1 : 0) }))
+    .sort((x, y) => y.score - x.score)
+    .slice(0, limit)
+    .map((x) => x.t);
 }
 
 export function categoryHref(id: ToolCategoryId): string {

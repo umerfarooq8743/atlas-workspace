@@ -1,14 +1,15 @@
 "use client";
 
-import { Check } from "lucide-react";
+import { useDeferredValue, useMemo, useState } from "react";
+import { Check, Search } from "lucide-react";
 import { Badge } from "@/components/ui/display";
 import { Field } from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
+import { Input, NativeSelect } from "@/components/ui/input";
 import { Segmented, Select, Slider } from "@/components/ui/primitives";
 import { cn } from "@/lib/utils";
 import { DATE_FORMATS, type ResumeDocument, type ResumeSettings, type TemplateId } from "../schemas/resume";
-import { ACCENT_SWATCHES, FONT_PAIRINGS, PAGE_SIZES, TEMPLATE_LIST, TEMPLATES } from "../templates/registry";
-import { ResumeThumbnail } from "./template-thumbnail";
+import { ACCENT_SWATCHES, FONT_PAIRINGS, PAGE_SIZES, TEMPLATE_CATEGORIES, TEMPLATE_LIST, TEMPLATES, templateMatches, type TemplateCategory } from "../templates/registry";
+import { LazyResumeThumbnail } from "./template-thumbnail";
 
 export function DesignPanel({
   doc,
@@ -18,6 +19,11 @@ export function DesignPanel({
   onChange: (patch: Partial<ResumeSettings>, group?: string) => void;
 }) {
   const s = doc.settings;
+  const [query, setQuery] = useState("");
+  const [category, setCategory] = useState<TemplateCategory | "all">("all");
+  // Thumbnails re-render with every edit; deferring keeps typing responsive.
+  const previewDoc = useDeferredValue(doc);
+  const visible = useMemo(() => TEMPLATE_LIST.filter((t) => t.id === s.templateId || templateMatches(t, query, category)), [query, category, s.templateId]);
 
   const chooseTemplate = (id: TemplateId) => {
     // Adopt the template's signature accent only if the user hasn't customised it.
@@ -32,10 +38,24 @@ export function DesignPanel({
           <h2 id="design-template" className="text-lg font-semibold tracking-tight">
             Template
           </h2>
-          <span className="text-xs text-muted-foreground">Switching keeps all your content</span>
+          <span className="text-xs text-muted-foreground">{TEMPLATE_LIST.length} templates · switching keeps all your content</span>
+        </div>
+        <div className="mb-3 flex flex-col gap-2 sm:flex-row">
+          <div className="relative flex-1">
+            <Search className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+            <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search templates or roles…" aria-label="Search templates" className="h-9 pl-8" />
+          </div>
+          <NativeSelect value={category} onChange={(e) => setCategory(e.target.value as TemplateCategory | "all")} aria-label="Template category" className="h-9 sm:w-48">
+            <option value="all">All styles</option>
+            {TEMPLATE_CATEGORIES.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.label}
+              </option>
+            ))}
+          </NativeSelect>
         </div>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4" role="radiogroup" aria-label="Resume template">
-          {TEMPLATE_LIST.map((t) => {
+          {visible.map((t) => {
             const selected = t.id === s.templateId;
             return (
               <button
@@ -45,11 +65,11 @@ export function DesignPanel({
                 aria-checked={selected}
                 onClick={() => chooseTemplate(t.id)}
                 className={cn(
-                  "group relative overflow-hidden rounded-lg border bg-surface text-left shadow-xs transition-all hover:-translate-y-0.5 hover:shadow-md",
+                  "group relative overflow-hidden rounded-lg border bg-surface text-left shadow-xs transition-all [contain-intrinsic-block-size:auto_260px] [content-visibility:auto] hover:-translate-y-0.5 hover:shadow-md",
                   selected ? "border-primary ring-2 ring-primary/30" : "border-border",
                 )}
               >
-                <ResumeThumbnail doc={{ ...doc, settings: { ...s, templateId: t.id, accentColor: selected ? s.accentColor : t.defaultAccent, fontPairing: "template" } }} />
+                <LazyResumeThumbnail rootMargin="300px" doc={{ ...previewDoc, settings: { ...previewDoc.settings, templateId: t.id, accentColor: selected ? s.accentColor : t.defaultAccent, fontPairing: "template" } }} />
                 <div className="border-t border-border px-2.5 py-2">
                   <p className="truncate text-[13px] font-medium">{t.name}</p>
                   <p className="truncate text-[11px] text-muted-foreground">{t.atsFriendly ? "ATS-friendly" : "Visual layout"}</p>

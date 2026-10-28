@@ -17,12 +17,15 @@ import { describeStorageError } from "@/lib/storage/errors";
 import { cn } from "@/lib/utils";
 import { bannerRepository, createBanner } from "../schemas/banner";
 import { bannerContentFromResume, type ResumeFieldChoice } from "../services/resume-content";
-import { BANNER_TEMPLATES, BLANK_TEMPLATE, DEFAULT_CONTENT, templateById } from "../templates";
+import { BANNER_CATEGORIES, BANNER_TEMPLATES, BLANK_TEMPLATE, contentFor, templateById, type BannerCategory } from "../templates";
 import { TemplatePreview } from "./template-preview";
 
-export function NewBannerDialog({ open, onOpenChange, fromResume = false }: { open: boolean; onOpenChange: (o: boolean) => void; fromResume?: boolean }) {
+export function NewBannerDialog({ open, onOpenChange, fromResume = false, initialPreset }: { open: boolean; onOpenChange: (o: boolean) => void; fromResume?: boolean; initialPreset?: string }) {
   const router = useRouter();
-  const [presetId, setPresetId] = useState("linkedin-profile");
+  const [presetId, setPresetId] = useState(initialPreset && presetFor(initialPreset) ? initialPreset : "linkedin-profile");
+  // Once the user picks a size, choosing a template no longer changes it.
+  const [sizeTouched, setSizeTouched] = useState(Boolean(initialPreset));
+  const [category, setCategory] = useState<BannerCategory | "all">("all");
   const [custom, setCustom] = useState({ width: 1600, height: 900 });
   const [templateId, setTemplateId] = useState("professional");
   const [title, setTitle] = useState("");
@@ -51,15 +54,28 @@ export function NewBannerDialog({ open, onOpenChange, fromResume = false }: { op
   const preset = presetFor(presetId);
   const size = preset ? { width: preset.width, height: preset.height } : custom;
   const resume = resumes.find((r) => r.id === resumeId);
-  const content = useMemo(() => (fromResume && resume ? bannerContentFromResume(resume, fields) : DEFAULT_CONTENT), [fromResume, resume, fields]);
+  const resumeContent = useMemo(() => (fromResume && resume ? bannerContentFromResume(resume, fields) : null), [fromResume, resume, fields]);
   const sizeValid = size.width >= CUSTOM_SIZE_LIMITS.min && size.width <= CUSTOM_SIZE_LIMITS.max && size.height >= CUSTOM_SIZE_LIMITS.min && size.height <= CUSTOM_SIZE_LIMITS.max;
-  const templates = fromResume ? BANNER_TEMPLATES : [BLANK_TEMPLATE, ...BANNER_TEMPLATES];
+  const allTemplates = fromResume ? BANNER_TEMPLATES.filter((t) => t.category === "personal" || t.category === "minimal" || t.category === "creator") : [BLANK_TEMPLATE, ...BANNER_TEMPLATES];
+  const templates = category === "all" ? allTemplates : allTemplates.filter((t) => t.category === category || t.category === "blank");
+  const selectedTemplate = templateById(templateId);
+  const content = resumeContent ?? contentFor(selectedTemplate);
+  /** Until the user picks a size, each preview shows the template at its own recommended size. */
+  const previewTarget = (t: { presetId?: string }) => {
+    const own = !sizeTouched && t.presetId ? presetFor(t.presetId) : undefined;
+    return own ? { size: { width: own.width, height: own.height }, preset: own } : { size, preset };
+  };
+  const chooseTemplate = (id: string) => {
+    setTemplateId(id);
+    const t = templateById(id);
+    if (!sizeTouched && t.presetId && presetFor(t.presetId)) setPresetId(t.presetId);
+  };
 
   const create = async () => {
     if (!sizeValid || (fromResume && !resume)) return;
     setBusy(true);
     try {
-      const built = templateById(templateId).build(size, content, preset);
+      const built = selectedTemplate.build(size, content, preset);
       const design = createBanner({
         ...size,
         presetId: preset?.id ?? "custom",
@@ -125,7 +141,14 @@ export function NewBannerDialog({ open, onOpenChange, fromResume = false }: { op
                 </>
               ))}
             <Field label="Size" htmlFor="nb-preset">
-              <NativeSelect id="nb-preset" value={presetId} onChange={(e) => setPresetId(e.target.value)}>
+              <NativeSelect
+                id="nb-preset"
+                value={presetId}
+                onChange={(e) => {
+                  setPresetId(e.target.value);
+                  setSizeTouched(true);
+                }}
+              >
                 {BANNER_PRESETS.map((p) => (
                   <option key={p.id} value={p.id}>
                     {p.label} · {p.width} × {p.height}
@@ -149,18 +172,34 @@ export function NewBannerDialog({ open, onOpenChange, fromResume = false }: { op
             </Field>
           </div>
           <div>
-            <p className="mb-2 text-[13px] font-medium">Template</p>
-            <div className="grid grid-cols-2 gap-3" role="radiogroup" aria-label="Template">
+            <div className="mb-2 flex items-center justify-between gap-2">
+              <p className="text-[13px] font-medium">Template</p>
+              <span className="text-xs text-muted-foreground">{allTemplates.length} designs</span>
+            </div>
+            <div className="scrollbar-thin -mx-1 mb-3 flex gap-1.5 overflow-x-auto px-1 pb-1" role="group" aria-label="Template category">
+              {[{ id: "all" as const, label: "All" }, ...BANNER_CATEGORIES].map((c) => (
+                <button
+                  key={c.id}
+                  type="button"
+                  aria-pressed={category === c.id}
+                  onClick={() => setCategory(c.id)}
+                  className={cn("h-7 shrink-0 rounded-full border px-2.5 text-xs font-medium transition-colors", category === c.id ? "border-primary bg-primary text-primary-foreground" : "border-border bg-surface text-muted-foreground hover:text-foreground")}
+                >
+                  {c.label}
+                </button>
+              ))}
+            </div>
+            <div className="scrollbar-thin grid max-h-[26rem] grid-cols-2 gap-3 overflow-y-auto p-0.5" role="radiogroup" aria-label="Template">
               {templates.map((t) => (
                 <button
                   key={t.id}
                   type="button"
                   role="radio"
                   aria-checked={templateId === t.id}
-                  onClick={() => setTemplateId(t.id)}
+                  onClick={() => chooseTemplate(t.id)}
                   className={cn("overflow-hidden rounded-lg border text-left transition-all", templateId === t.id ? "border-primary ring-2 ring-primary/30" : "border-border hover:border-border-strong")}
                 >
-                  <TemplatePreview template={t} size={size} content={content} preset={preset} />
+                  <TemplatePreview template={t} {...previewTarget(t)} content={resumeContent ?? contentFor(t)} />
                   <span className="block border-t border-border px-2.5 py-1.5">
                     <span className="block text-xs font-medium">{t.name}</span>
                     <span className="block truncate text-[11px] text-muted-foreground">{t.description}</span>

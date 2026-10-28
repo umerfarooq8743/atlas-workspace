@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import type { ResumeEntry, ResumeSection, TemplateId } from "../schemas/resume";
+import type { ResumeEntry, ResumeSection } from "../schemas/resume";
 import { SECTION_CONFIG } from "../schemas/section-config";
 import { displayUrl, formatDateRange, normalizeUrl, type ContactItem } from "../utils/format";
 import type { ResumeView } from "./view-model";
@@ -21,8 +21,6 @@ export interface TemplateBlocks {
   sidebar: Block[];
 }
 
-const INLINE_ENTRY_TEMPLATES: TemplateId[] = ["modern", "technical"];
-const CHIP_TEMPLATES: TemplateId[] = ["technical", "creative", "contemporary"];
 
 /* --------------------------------- Contacts ---------------------------------- */
 
@@ -36,9 +34,9 @@ const TECH_PREFIX: Partial<Record<ContactItem["key"], string>> = {
   portfolio: "www",
 };
 
-function ContactLink({ item, template, links = true }: { item: ContactItem; template: TemplateId; links?: boolean }) {
+function ContactLink({ item, tech, links = true }: { item: ContactItem; tech: boolean; links?: boolean }) {
   const content =
-    template === "technical" ? (
+    tech ? (
       <>
         <span className="rt-contact-prefix">{TECH_PREFIX[item.key]}</span>
         {item.value}
@@ -62,7 +60,7 @@ function ContactLine({ view }: { view: ResumeView }) {
       {view.contacts.map((c, i) => (
         <span key={c.key} className="rt-contact-item">
           {i > 0 && <span className="rt-sep" aria-hidden />}
-          <ContactLink item={c} template={view.template.id} links={view.links} />
+          <ContactLink item={c} tech={view.template.features.tech} links={view.links} />
         </span>
       ))}
     </div>
@@ -78,17 +76,38 @@ function Name({ view }: { view: ResumeView }) {
 function Headline({ view }: { view: ResumeView }) {
   const headline = view.doc.profile.headline.trim();
   if (!headline) return null;
-  return <p className="rt-headline">{view.template.id === "technical" ? `// ${headline}` : headline}</p>;
+  return <p className="rt-headline">{view.template.features.tech ? `// ${headline}` : headline}</p>;
+}
+
+/** Profile photo, or initials when the template expects a photo but none was added. */
+function Photo({ view }: { view: ResumeView }) {
+  const treatment = view.template.look?.photo;
+  if (!treatment || treatment === "none") return null;
+  const src = view.doc.profile.photo;
+  const initials =
+    view.doc.profile.fullName
+      .trim()
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((w) => w[0]!.toUpperCase())
+      .join("") || "•";
+  return (
+    <div className="rt-photo" data-shape={treatment}>
+      {src ? <img src={src} alt="" /> : <span className="rt-initials">{initials}</span>}
+    </div>
+  );
 }
 
 export function TemplateHeader({ view }: { view: ResumeView }): ReactNode {
-  const { id, layout } = view.template;
+  const { layout, features } = view.template;
   if (layout.headerInSidebar) return null;
   const showContacts = !layout.contactsInSidebar;
 
-  if (id === "executive" || id === "compact") {
+  if (features.header === "split") {
     return (
-      <header className="rt-header">
+      <header className="rt-header rt-header-split">
+        <Photo view={view} />
         <div className="rt-header-main">
           <Name view={view} />
           <Headline view={view} />
@@ -96,7 +115,7 @@ export function TemplateHeader({ view }: { view: ResumeView }): ReactNode {
         {showContacts && view.contacts.length > 0 && (
           <div className="rt-header-contacts">
             {view.contacts.map((c) => (
-              <ContactLink key={c.key} item={c} template={id} links={view.links} />
+              <ContactLink key={c.key} item={c} tech={view.template.features.tech} links={view.links} />
             ))}
           </div>
         )}
@@ -106,9 +125,12 @@ export function TemplateHeader({ view }: { view: ResumeView }): ReactNode {
 
   return (
     <header className="rt-header">
-      <Name view={view} />
-      <Headline view={view} />
-      {showContacts && <ContactLine view={view} />}
+      <Photo view={view} />
+      <div className="rt-header-main">
+        <Name view={view} />
+        <Headline view={view} />
+        {showContacts && <ContactLine view={view} />}
+      </div>
     </header>
   );
 }
@@ -116,6 +138,7 @@ export function TemplateHeader({ view }: { view: ResumeView }): ReactNode {
 function SidebarIdentity({ view }: { view: ResumeView }) {
   return (
     <div className="rt-side-identity">
+      <Photo view={view} />
       <Name view={view} />
       <Headline view={view} />
     </div>
@@ -133,7 +156,7 @@ function SidebarContacts({ view }: { view: ResumeView }) {
         {view.contacts.map((c) => (
           <li key={c.key}>
             <span className="rt-contact-label">{c.label}</span>
-            <ContactLink item={c} template={view.template.id} links={view.links} />
+            <ContactLink item={c} tech={view.template.features.tech} links={view.links} />
           </li>
         ))}
       </ul>
@@ -167,7 +190,7 @@ function entryParts(section: ResumeSection, entry: ResumeEntry, view: ResumeView
 
 function EntryHead({ section, entry, view }: { section: ResumeSection; entry: ResumeEntry; view: ResumeView }) {
   const parts = entryParts(section, entry, view);
-  const inline = INLINE_ENTRY_TEMPLATES.includes(view.template.id);
+  const inline = view.template.features.entry === "inline";
   const url = entry.url.trim();
   const link = url ? (
     view.links ? (
@@ -228,7 +251,7 @@ function EntryHead({ section, entry, view }: { section: ResumeSection; entry: Re
 }
 
 function SkillGroup({ entry, view }: { entry: ResumeEntry; view: ResumeView }) {
-  const chips = CHIP_TEMPLATES.includes(view.template.id);
+  const chips = view.template.features.skills === "chips";
   return (
     <div className={chips ? "rt-skill rt-skill-chips" : "rt-skill"}>
       {entry.title.trim() && <span className="rt-skill-name">{entry.title.trim()}</span>}
@@ -297,7 +320,7 @@ function block(key: string, node: ReactNode, keepWithNext = false, className = "
 
 export function sectionBlocks(section: ResumeSection, view: ResumeView, inSidebar: boolean): Block[] {
   const blocks: Block[] = [];
-  const sideLabels = view.template.id === "compact" && !inSidebar;
+  const sideLabels = view.template.features.sideLabels && !inSidebar;
   const compactList = COMPACT_TYPES.has(section.type) || (inSidebar && section.type !== "skills");
 
   // Each content block is wrapped so side-label templates can place the title in a gutter.

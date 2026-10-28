@@ -1,6 +1,9 @@
 import { z } from "zod";
 import { createId } from "@/lib/id";
 import { DocumentRepository } from "@/lib/storage/repository";
+import { NOTE_LANGUAGES, type NoteLanguage } from "../services/line-ops";
+
+const NOTE_LANGUAGE_IDS = NOTE_LANGUAGES.map((l) => l.id) as [NoteLanguage, ...NoteLanguage[]];
 
 export const NOTE_SCHEMA_VERSION = 1;
 
@@ -18,6 +21,10 @@ export const noteSchema = z.object({
   favorite: z.boolean().default(false),
   /** Set when the note is in the trash; null when active. */
   trashedAt: z.number().nullable().default(null),
+  /** "markdown" = writing mode with preview; "code" = Notepad++-style editor. */
+  format: z.enum(["markdown", "code"]).catch("markdown").default("markdown"),
+  /** Syntax highlighting for code notes. Unknown values fall back to plain text. */
+  language: z.enum(NOTE_LANGUAGE_IDS).catch("plain").default("plain"),
 });
 
 export type Note = z.infer<typeof noteSchema>;
@@ -44,6 +51,8 @@ export function createNote(partial: Partial<Note> = {}): Note {
     pinned: false,
     favorite: false,
     trashedAt: null,
+    format: "markdown",
+    language: "plain",
     ...partial,
   };
 }

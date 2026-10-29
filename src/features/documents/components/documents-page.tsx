@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
-import { Code2, Copy, Download, FileDown, FileUp, FileUser, FolderOpen, LifeBuoy, MoreHorizontal, NotebookPen, PenLine, PenTool, Search, Trash2 } from "lucide-react";
+import { Code2, Copy, Download, FileDown, FileUp, FileUser, FolderOpen, LifeBuoy, MoreHorizontal, NotebookPen, PenLine, PenTool, Search, Table2, Trash2 } from "lucide-react";
 import { RenameDialog } from "@/components/dialogs/rename-dialog";
 import { PageContainer, PageHeader } from "@/components/layout/page-header";
 import { Button } from "@/components/ui/button";
@@ -22,7 +22,9 @@ import { describeStorageError } from "@/lib/storage/errors";
 import { subscribeStorageChanges } from "@/lib/storage/events";
 import { deleteQuarantined, listQuarantine, type DocumentKind, type QuarantinedRecord } from "@/lib/storage/repository";
 import { cn, formatRelativeTime, pluralize } from "@/lib/utils";
-import { bannerToItem, buildBackup, deleteBannerWithAssets, KIND_LABELS, noteToItem, parseImport, resumeToItem, snippetToItem, type LibraryItem, type ParsedImport } from "../services/library";
+import { bannerToItem, buildBackup, datasetToItem, deleteBannerWithAssets, KIND_LABELS, noteToItem, parseImport, resumeToItem, snippetToItem, type LibraryItem, type ParsedImport } from "../services/library";
+import { datasetRepository } from "@/features/data/schemas/dataset";
+import { toCsv } from "@/features/data/domain/export";
 import { snippetRepository } from "../services/snippets";
 import { ImportDialog } from "./import-dialog";
 import { StorageCard } from "./storage-card";
@@ -30,7 +32,7 @@ import { StorageCard } from "./storage-card";
 type KindFilter = DocumentKind | "all";
 type Sort = "updated" | "created" | "name";
 
-const KIND_ICON: Record<DocumentKind, typeof FileUser> = { resume: FileUser, note: NotebookPen, banner: PenTool, snippet: Code2 };
+const KIND_ICON: Record<DocumentKind, typeof FileUser> = { resume: FileUser, note: NotebookPen, banner: PenTool, snippet: Code2, dataset: Table2 };
 
 const toolLink = (slug: string) => {
   const t = TOOL_BY_SLUG.get(slug);
@@ -42,13 +44,14 @@ export function DocumentsPage() {
   const notes = useCollection(noteRepository);
   const banners = useCollection(bannerRepository);
   const snippets = useCollection(snippetRepository);
+  const datasets = useCollection(datasetRepository);
   const params = useSearchParams();
   const router = useRouter();
   const confirm = useConfirm();
   const [query, setQuery] = useState("");
   const [kind, setKind] = useState<KindFilter>(() => {
     const k = params.get("kind");
-    return k === "resume" || k === "note" || k === "banner" || k === "snippet" ? k : "all";
+    return k === "resume" || k === "note" || k === "banner" || k === "snippet" || k === "dataset" ? k : "all";
   });
   const [sort, setSort] = useState<Sort>("updated");
   const [renaming, setRenaming] = useState<LibraryItem | null>(null);
@@ -65,8 +68,8 @@ export function DocumentsPage() {
     });
   }, []);
 
-  const loading = resumes.loading || notes.loading || banners.loading || snippets.loading;
-  const error = resumes.error || notes.error || banners.error || snippets.error;
+  const loading = resumes.loading || notes.loading || banners.loading || snippets.loading || datasets.loading;
+  const error = resumes.error || notes.error || banners.error || snippets.error || datasets.error;
 
   const all = useMemo<LibraryItem[]>(
     () => [
@@ -74,12 +77,13 @@ export function DocumentsPage() {
       ...notes.items.filter((n) => n.trashedAt === null).map(noteToItem),
       ...banners.items.map(bannerToItem),
       ...snippets.items.map((s) => snippetToItem(s, toolLink)),
+      ...datasets.items.map(datasetToItem),
     ],
-    [resumes.items, notes.items, banners.items, snippets.items],
+    [resumes.items, notes.items, banners.items, snippets.items, datasets.items],
   );
 
   const counts = useMemo(() => {
-    const c: Record<KindFilter, number> = { all: all.length, resume: 0, note: 0, banner: 0, snippet: 0 };
+    const c: Record<KindFilter, number> = { all: all.length, resume: 0, note: 0, banner: 0, snippet: 0, dataset: 0 };
     for (const i of all) c[i.kind]++;
     return c;
   }, [all]);
@@ -92,7 +96,7 @@ export function DocumentsPage() {
       .sort((a, b) => (sort === "name" ? a.title.localeCompare(b.title) : sort === "created" ? b.createdAt - a.createdAt : b.updatedAt - a.updatedAt));
   }, [all, kind, query, sort]);
 
-  const repoFor = (k: DocumentKind) => ({ resume: resumeRepository, note: noteRepository, banner: bannerRepository, snippet: snippetRepository })[k];
+  const repoFor = (k: DocumentKind) => ({ resume: resumeRepository, note: noteRepository, banner: bannerRepository, snippet: snippetRepository, dataset: datasetRepository })[k];
 
   const exportItem = async (item: LibraryItem) => {
     try {
@@ -102,6 +106,9 @@ export function DocumentsPage() {
       } else if (item.kind === "note") {
         const n = await noteRepository.getOrThrow(item.id);
         downloadText(noteToMarkdown(n), safeFilename(item.title, "note"), "md");
+      } else if (item.kind === "dataset") {
+        const d = await datasetRepository.getOrThrow(item.id);
+        downloadText(toCsv(d.columns, d.rows, { bom: true }), safeFilename(d.title, "dataset"), "csv");
       } else {
         const doc = item.kind === "banner" ? await bannerRepository.getOrThrow(item.id) : await snippetRepository.getOrThrow(item.id);
         const backup = await buildBackup(item.kind === "banner" ? { banners: [doc as never] } : { snippets: [doc as never] });
@@ -143,7 +150,7 @@ export function DocumentsPage() {
   const exportAll = async () => {
     try {
       const backup = await buildBackup();
-      const total = backup.documents.resumes.length + backup.documents.notes.length + backup.documents.banners.length + backup.documents.snippets.length;
+      const total = backup.documents.resumes.length + backup.documents.notes.length + backup.documents.banners.length + backup.documents.snippets.length + backup.documents.datasets.length;
       if (!total) return toast.info("There's nothing to back up yet.");
       downloadJson(backup, `atlas-workspace-backup-${new Date().toISOString().slice(0, 10)}`);
       toast.success(`Backed up ${pluralize(total, "document")}`);
@@ -158,6 +165,7 @@ export function DocumentsPage() {
     { id: "note", label: "Notes" },
     { id: "banner", label: "Banners" },
     { id: "snippet", label: "Snippets" },
+    { id: "dataset", label: "Datasets" },
   ];
 
   return (

@@ -1,0 +1,141 @@
+/*
+ * Generates docs/CATALOG.md from the live registries, so the list of tools
+ * and templates in the docs can never drift from what the app ships.
+ * Run with: npm run docs:catalog
+ */
+import fs from "node:fs";
+import path from "node:path";
+import { BANNER_PRESETS } from "../src/config/banner-presets";
+import { PRODUCT_AREAS } from "../src/config/product-areas";
+import { getCategory, isNewTool, TOOL_CATEGORIES, TOOLS, toolHref, toolsInCategory } from "../src/config/tool-registry";
+import { BANNER_CATEGORIES, BANNER_TEMPLATES } from "../src/features/banners/templates";
+import { TEMPLATE_CATEGORIES, TEMPLATE_LIST, type TemplateDefinition } from "../src/features/resume/templates/registry";
+
+/** GitHub heading anchor: lowercase, drop punctuation, spaces become hyphens. */
+const anchor = (s: string) => s.toLowerCase().replace(/[^a-z0-9 -]/g, "").replace(/ /g, "-");
+const esc = (s: string) => s.replace(/\|/g, "\\|").replace(/\n/g, " ");
+const lines: string[] = [];
+const out = (...l: string[]) => lines.push(...l);
+
+const presetLabel = (id?: string) => {
+  const p = BANNER_PRESETS.find((x) => x.id === id);
+  return p ? `${p.label} (${p.width}×${p.height})` : "Any size";
+};
+
+const layoutLabel = (t: TemplateDefinition) =>
+  t.layout.kind === "single" ? "Single column" : `Two columns, ${t.layout.sidebar} sidebar${t.layout.headerInSidebar ? " with name" : ""}`;
+
+out(
+  "# Atlas Workspace catalog",
+  "",
+  "> Generated from the source registries by `npm run docs:catalog`. Do not edit by hand.",
+  "",
+  `**${TOOLS.length} tools** in ${TOOL_CATEGORIES.length} categories · **${TEMPLATE_LIST.length} resume templates** · **${BANNER_TEMPLATES.length} banner templates** · **${BANNER_PRESETS.length} banner sizes**`,
+  "",
+  "Everything runs in the browser. Nothing is uploaded.",
+  "",
+  "## Contents",
+  "",
+  "- [Product areas](#product-areas)",
+  "- [Tools](#tools)",
+  ...TOOL_CATEGORIES.map((c) => `  - [${c.name}](#${anchor(c.name)}) (${toolsInCategory(c.id).length})`),
+  "- [Resume templates](#resume-templates)",
+  "- [Banner templates](#banner-templates)",
+  "- [Banner sizes](#banner-sizes)",
+  "- [Notepad & Code editor](#notepad--code-editor)",
+  "- [Smart Data Import & Insights](#smart-data-import--insights)",
+  "",
+  "## Product areas",
+  "",
+  "| Area | What it is for | Start here |",
+  "| --- | --- | --- |",
+  ...PRODUCT_AREAS.map((a) => `| **${a.name}** | ${esc(a.description)} | ${a.highlights.map((h) => `${h.label} \`${h.href}\``).join("<br>")} |`),
+  "",
+  "## Tools",
+  "",
+  "Each tool lives at `/tools/<category>/<slug>/`. 🆕 = added in the current release, ⭐ = popular. A tool may also appear in other categories (\"Also in\").",
+  "",
+);
+
+for (const c of TOOL_CATEGORIES) {
+  const list = TOOLS.filter((t) => t.category === c.id);
+  out(`### ${c.name}`, "", esc(c.description), "", "| # | Tool | What it does | Page | Also in |", "| --- | --- | --- | --- | --- |");
+  list.forEach((t, i) => {
+    const also = (t.alsoIn ?? []).map((x) => getCategory(x).short).join(", ") || "—";
+    const note = t.note ? `<br>_Note: ${esc(t.note)}_` : "";
+    out(`| ${i + 1} | **${esc(t.name)}**${isNewTool(t) ? " 🆕" : ""}${t.popular ? " ⭐" : ""} | ${esc(t.description)}${note} | \`${toolHref(t)}\` | ${also} |`);
+  });
+  out("");
+}
+
+out(
+  "## Resume templates",
+  "",
+  "All templates render the same resume data through one renderer and paginator, so switching never loses content. ATS = a simple single-column structure that applicant tracking systems read reliably. Pick one at `/resume/templates/` or open one directly with `/resume/?template=<id>`.",
+  "",
+  "| # | Template | Description | Layout | Categories | ATS | Fonts | Good for |",
+  "| --- | --- | --- | --- | --- | --- | --- | --- |",
+  ...TEMPLATE_LIST.map(
+    (t, i) =>
+      `| ${i + 1} | **${esc(t.name)}** (\`${t.id}\`) | ${esc(t.description)} | ${layoutLabel(t)}${t.look?.photo && t.look.photo !== "none" ? ", photo" : ""} | ${t.categories.map((c) => TEMPLATE_CATEGORIES.find((x) => x.id === c)?.label ?? c).join(", ")} | ${t.atsFriendly ? "✅" : "—"} | ${t.fonts.heading} / ${t.fonts.body} | ${esc(t.roles.join(", "))} |`,
+  ),
+  "",
+  "### Template categories",
+  "",
+  "| Category | Templates |",
+  "| --- | --- |",
+  ...TEMPLATE_CATEGORIES.map((c) => `| ${c.label} | ${TEMPLATE_LIST.filter((t) => t.categories.includes(c.id)).map((t) => t.name).join(", ")} |`),
+  "",
+  "## Banner templates",
+  "",
+  "Every template is made of editable elements (text, shapes, lines) and adapts to any size. \"Designed for\" is the size it is previewed at by default. Create one at `/banners/?new=1`.",
+  "",
+  "| # | Template | Description | Category | Designed for |",
+  "| --- | --- | --- | --- | --- |",
+  ...BANNER_TEMPLATES.map((t, i) => `| ${i + 1} | **${esc(t.name)}** (\`${t.id}\`) | ${esc(t.description)} | ${BANNER_CATEGORIES.find((c) => c.id === t.category)?.label ?? t.category} | ${presetLabel(t.presetId)} |`),
+  "",
+  "## Banner sizes",
+  "",
+  "| Preset | Platform | Size (px) | Notes |",
+  "| --- | --- | --- | --- |",
+  ...BANNER_PRESETS.map((p) => `| ${p.label} | ${p.platform} | ${p.width} × ${p.height} | ${esc(p.note ?? (p.zones.length ? p.zones.map((z) => z.label).join("; ") : "—"))} |`),
+  "",
+  "## Notepad & Code editor",
+  "",
+  "Open at `/notes/`. Every note can switch between two editors.",
+  "",
+  "| Feature | Markdown note | Code file (Notepad++ style) |",
+  "| --- | --- | --- |",
+  "| Formatting | Bold, italic, headings, lists, checklists, quotes, links | — |",
+  "| Preview | Edit / split / preview | — |",
+  "| Line numbers, folding, bracket matching | — | ✅ |",
+  "| Syntax highlighting | — | Plain text, Markdown, JavaScript, TypeScript, JSON, HTML, CSS, XML, SQL |",
+  "| Find & replace (regex, case, whole word) | — | Ctrl+F / Ctrl+H |",
+  "| Go to line | — | Ctrl+G |",
+  "| Multi-cursor / column selection | — | Ctrl+click / Alt+drag |",
+  "| Line commands | — | Duplicate Ctrl+D, delete Ctrl+L, move Ctrl+Shift+↑↓, comment Ctrl+Q |",
+  "| Line operations | — | Sort (A→Z, Z→A, natural, length), reverse, remove duplicates/empty lines, trim, tabs↔spaces, UPPER/lower/Title/iNVERT case, join, number lines |",
+  "| View options | — | Word wrap, show whitespace, tab size 2/4/8, zoom 70–200% |",
+  "| Files | Download .md / .txt | Open local files, Save as with the right extension, LF / CRLF / CR line endings |",
+  "| Status bar | Words, characters, reading time | Ln, Col, selection, lines, length, EOL, UTF-8 |",
+  "| Tabs, tags, pin, favourite, trash, backup | ✅ | ✅ |",
+  "",
+  "## Smart Data Import & Insights",
+  "",
+  "Open at `/data-import/`. Files are processed on the device; nothing is uploaded.",
+  "",
+  "| Step | What you can do |",
+  "| --- | --- |",
+  "| 1. Upload | CSV, TSV, XLSX or XLS up to 25 MB / 100,000 rows / 500 columns. Choose the worksheet, header row and CSV separator; see the original rows unchanged. |",
+  "| 2. Profile | Rows, columns, empty rows, duplicate rows, missing cells, quality score; per column: detected type, filled %, distinct values, examples, numeric/date ranges and warnings. |",
+  "| 3. Map columns | Include/exclude, rename, change type, date order, required, analyse and role; select all/none/recommended; reset. |",
+  "| 4. Review & clean | Trim spaces, remove empty rows, duplicates by identical rows or key columns, handle invalid and missing values, fix cells with undo; before/after counts; problems report. |",
+  "| 5. Analyse | Group by any column; count, sum, average, min or max; date buckets; histograms; filter; bar, column, line and donut charts with table views. |",
+  "| 6. Import | Confirmation summary and explicit consent; saved to My Documents. Export CSV, Excel, JSON and a summary at any time. |",
+  "",
+);
+
+const file = path.join(process.cwd(), "docs", "CATALOG.md");
+fs.mkdirSync(path.dirname(file), { recursive: true });
+fs.writeFileSync(file, lines.join("\n"));
+console.log(`Wrote ${path.relative(process.cwd(), file)}: ${TOOLS.length} tools, ${TEMPLATE_LIST.length} resume templates, ${BANNER_TEMPLATES.length} banner templates.`);

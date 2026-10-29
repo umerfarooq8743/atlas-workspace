@@ -6,6 +6,7 @@ import type { ResumeDocument } from "@/features/resume/schemas/resume";
 import { resumeRepository } from "@/features/resume/services/resume-repository";
 import { blobToDataUrl, dataUrlToBlob } from "@/lib/export/download";
 import type { DocumentKind } from "@/lib/storage/repository";
+import { datasetRepository, type Dataset } from "@/features/data/schemas/dataset";
 import { snippetRepository, type Snippet } from "./snippets";
 
 /* ------------------------------ Unified listing ------------------------------ */
@@ -27,6 +28,7 @@ export const KIND_LABELS: Record<DocumentKind, string> = {
   note: "Note",
   banner: "Banner",
   snippet: "Snippet",
+  dataset: "Dataset",
 };
 
 export function resumeToItem(r: ResumeDocument): LibraryItem {
@@ -80,6 +82,18 @@ export function snippetToItem(s: Snippet, toolHref: (slug: string) => string | n
   };
 }
 
+export function datasetToItem(d: Dataset): LibraryItem {
+  return {
+    id: d.id,
+    kind: "dataset",
+    title: d.title,
+    updatedAt: d.updatedAt,
+    createdAt: d.createdAt,
+    href: `/data-import/?id=${encodeURIComponent(d.id)}`,
+    subtitle: `${d.rows.length.toLocaleString()} rows · ${d.columns.length} columns · from ${d.source.fileName}`,
+  };
+}
+
 /* ---------------------------------- Backup ----------------------------------- */
 
 export const BACKUP_FORMAT = "atlas-workspace-backup";
@@ -99,6 +113,7 @@ export interface WorkspaceBackup {
     notes: unknown[];
     banners: unknown[];
     snippets: unknown[];
+    datasets: unknown[];
   };
   assets: SerializedAsset[];
 }
@@ -108,6 +123,7 @@ export interface BackupSelection {
   notes?: Note[];
   banners?: BannerDesign[];
   snippets?: Snippet[];
+  datasets?: Dataset[];
 }
 
 /** Builds a portable JSON backup. Images used by banners are embedded as data URLs. */
@@ -116,6 +132,7 @@ export async function buildBackup(selection?: BackupSelection): Promise<Workspac
   const notes = selection ? (selection.notes ?? []) : await noteRepository.list();
   const banners = selection ? (selection.banners ?? []) : await bannerRepository.list();
   const snippets = selection ? (selection.snippets ?? []) : await snippetRepository.list();
+  const datasets = selection ? (selection.datasets ?? []) : await datasetRepository.list();
   const needed = new Set(banners.flatMap(referencedAssetIds));
   const assets: SerializedAsset[] = [];
   if (needed.size) {
@@ -130,7 +147,7 @@ export async function buildBackup(selection?: BackupSelection): Promise<Workspac
     version: BACKUP_VERSION,
     app: "Atlas Workspace",
     exportedAt: new Date().toISOString(),
-    documents: { resumes, notes, banners, snippets },
+    documents: { resumes, notes, banners, snippets, datasets },
     assets,
   };
 }
@@ -143,6 +160,8 @@ const backupEnvelopeSchema = z.object({
     notes: z.array(z.unknown()).default([]),
     banners: z.array(z.unknown()).default([]),
     snippets: z.array(z.unknown()).default([]),
+    // Added in 2026.10; older backups simply have none.
+    datasets: z.array(z.unknown()).default([]),
   }),
   assets: z
     .array(
@@ -165,12 +184,13 @@ export interface ParsedImport {
   notes: Note[];
   banners: BannerDesign[];
   snippets: Snippet[];
+  datasets: Dataset[];
   assets: Array<z.infer<typeof backupEnvelopeSchema>["assets"][number]>;
   invalid: Array<{ kind: DocumentKind | "file"; title: string; reason: string }>;
 }
 
 export function emptyImport(): ParsedImport {
-  return { resumes: [], notes: [], banners: [], snippets: [], assets: [], invalid: [] };
+  return { resumes: [], notes: [], banners: [], snippets: [], datasets: [], assets: [], invalid: [] };
 }
 
 function titleOf(raw: unknown): string {
@@ -213,8 +233,8 @@ export function parseImport(text: string, fileName = "import"): ParsedImport {
   }
 
   const envelope = backupEnvelopeSchema.safeParse(data);
-  const add = <K extends "resumes" | "notes" | "banners" | "snippets">(key: K, raw: unknown) => {
-    const repo = { resumes: resumeRepository, notes: noteRepository, banners: bannerRepository, snippets: snippetRepository }[key];
+  const add = <K extends "resumes" | "notes" | "banners" | "snippets" | "datasets">(key: K, raw: unknown) => {
+    const repo = { resumes: resumeRepository, notes: noteRepository, banners: bannerRepository, snippets: snippetRepository, datasets: datasetRepository }[key];
     const outcome = repo.validate(raw);
     if (outcome.ok && outcome.value) (result[key] as unknown[]).push(outcome.value);
     else result.invalid.push({ kind: repo.kind, title: titleOf(raw), reason: outcome.reason ?? "Invalid document" });
@@ -225,6 +245,7 @@ export function parseImport(text: string, fileName = "import"): ParsedImport {
     envelope.data.documents.notes.forEach((r) => add("notes", r));
     envelope.data.documents.banners.forEach((r) => add("banners", r));
     envelope.data.documents.snippets.forEach((r) => add("snippets", r));
+    envelope.data.documents.datasets.forEach((r) => add("datasets", r));
     result.assets = envelope.data.assets;
     return result;
   }
@@ -247,6 +268,7 @@ export function parseImport(text: string, fileName = "import"): ParsedImport {
       if (parsed.success) result.assets = parsed.data;
     }
   } else if (kind === "snippet") add("snippets", doc);
+  else if (kind === "dataset") add("datasets", doc);
   else result.invalid.push({ kind: "file", title: fileName, reason: "This file isn't an Atlas Workspace backup or document." });
   return result;
 }
@@ -257,7 +279,8 @@ export function importCounts(parsed: ParsedImport) {
     notes: parsed.notes.length,
     banners: parsed.banners.length,
     snippets: parsed.snippets.length,
-    total: parsed.resumes.length + parsed.notes.length + parsed.banners.length + parsed.snippets.length,
+    datasets: parsed.datasets.length,
+    total: parsed.resumes.length + parsed.notes.length + parsed.banners.length + parsed.snippets.length + parsed.datasets.length,
     invalid: parsed.invalid.length,
   };
 }
@@ -270,13 +293,14 @@ export async function applyImport(parsed: ParsedImport, strategy: ImportStrategy
     const blob = await dataUrlToBlob(a.dataUrl);
     await putImageAsset({ id: a.id, name: a.name, mime: a.mime, size: a.size || blob.size, width: a.width, height: a.height, createdAt: a.createdAt || Date.now(), blob });
   }
-  const [resumes, notes, banners, snippets] = await Promise.all([
+  const [resumes, notes, banners, snippets, datasets] = await Promise.all([
     resumeRepository.importMany(parsed.resumes, strategy),
     noteRepository.importMany(parsed.notes, strategy),
     bannerRepository.importMany(parsed.banners, strategy),
     snippetRepository.importMany(parsed.snippets, strategy),
+    datasetRepository.importMany(parsed.datasets, strategy),
   ]);
-  return { resumes, notes, banners, snippets };
+  return { resumes, notes, banners, snippets, datasets };
 }
 
 /** Deletes a banner and any images no other design uses. */
@@ -290,7 +314,7 @@ export async function deleteBannerWithAssets(id: string) {
 }
 
 export async function clearAllData() {
-  await Promise.all([resumeRepository.clear(), noteRepository.clear(), bannerRepository.clear(), snippetRepository.clear()]);
+  await Promise.all([resumeRepository.clear(), noteRepository.clear(), bannerRepository.clear(), snippetRepository.clear(), datasetRepository.clear()]);
   const assets = await listImageAssets();
   await deleteImageAssets(assets.map((a) => a.id));
 }

@@ -1,7 +1,7 @@
 import { StorageError, toStorageError } from "./errors";
 
 /** Object stores used by Atlas Workspace. Every record has a string `id`. */
-export const STORE_NAMES = ["resumes", "notes", "banners", "snippets", "assets", "quarantine"] as const;
+export const STORE_NAMES = ["resumes", "notes", "banners", "snippets", "assets", "quarantine", "datasets"] as const;
 export type StoreName = (typeof STORE_NAMES)[number];
 
 export interface StoredRecord {
@@ -78,7 +78,8 @@ export function createMemoryAdapter(): StorageAdapter {
 /* ------------------------------ IndexedDB adapter ----------------------------- */
 
 export const DB_NAME = "atlas-workspace";
-export const DB_VERSION = 1;
+/** v2 (2026.10) adds the "datasets" store. Upgrades only ever add stores. */
+export const DB_VERSION = 2;
 
 function promisify<T>(request: IDBRequest<T>): Promise<T> {
   return new Promise((resolve, reject) => {
@@ -116,7 +117,7 @@ export function openDatabase(factory: IDBFactory, name = DB_NAME, version = DB_V
 
     request.onupgradeneeded = () => {
       const db = request.result;
-      // Version 1 schema. Future versions add `if (oldVersion < n)` blocks; never delete data stores here.
+      // Creates any missing store (v1 → v2 adds "datasets"). Existing stores and their data are never touched.
       for (const store of STORE_NAMES) {
         if (!db.objectStoreNames.contains(store)) db.createObjectStore(store, { keyPath: "id" });
       }

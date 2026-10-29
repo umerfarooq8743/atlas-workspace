@@ -92,6 +92,7 @@ export const PRODUCT_AREAS: ProductArea[] = [
     tone: "files",
     categories: ["pdf"],
     highlights: [
+      { label: "Excel & CSV import", href: "/data-import/" },
       { label: "Merge PDFs", href: "/tools/pdf/pdf-merge/" },
       { label: "Images to PDF", href: "/tools/pdf/image-to-pdf/" },
       { label: "CSV Viewer", href: "/tools/pdf/csv-viewer/" },

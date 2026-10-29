@@ -6,7 +6,10 @@
 - **101 browser-based tools** in seven categories: Text & Writing, JSON & Data, HTML & CSS, Developer, **PDF & Files**, Image & Design and **Everyday Calculators**.
 - **Notepad & Code**: Markdown notes, plus a **Notepad++-style code editor** (line numbers, syntax highlighting, find & replace, go to line, multi-cursor, line operations, tabs, LF/CRLF).
 - **Banner Studio**: a canvas editor with **29 editable templates** for LinkedIn, YouTube, X, Facebook, Instagram and the web, including banners generated from your resume.
+- **Smart Data Import & Insights**: import CSV and Excel files, profile data quality, choose/rename/retype columns, clean values, get an automatic insights dashboard (Atlas picks which columns to chart and how, with written findings) and save a tidy dataset.
 - **My Documents**: one library for everything, with full backup and validated import.
+
+📚 **Full catalog:** every tool, resume template, banner template and banner size, with what it does and where to find it, is listed in [docs/CATALOG.md](docs/CATALOG.md). It is generated from the source registries with `npm run docs:catalog`, so it is always complete.
 
 There is **no database, no backend and no account**. Every document is processed and stored in the user's browser.
 
@@ -116,6 +119,18 @@ Two editors in one notepad; any note can switch between them.
 
 > Platform image sizes change over time. The presets reflect commonly published recommendations; verify them against each platform's current guidance before publishing.
 
+### Smart Data Import & Insights (`/data-import/`)
+A guided, local-only workflow for employee lists, CRM leads, sales reports and other spreadsheets: **Upload → Profile → Map columns → Review & clean → Analyse → Import**.
+
+- **Reading files** (`src/features/data/domain/parse.ts`): `.csv`, `.tsv`, `.xlsx` and legacy `.xls`. The real format is checked from the file's bytes, not just its name. CSV: delimiter detection with manual override, UTF-8 with BOM (Windows-1252 fallback with a warning), quoted fields, escaped quotes and multi-line values. Excel: every worksheet, typed cells and dates read without time-zone drift. **Formulas are never executed**: the value Excel saved is used and formula cells are counted and reported; macros and external links are ignored. Limits: 25 MB, 100,000 rows, 500 columns, 2,000,000 cells. Exceeding a limit is an error with advice, never a silent truncation. The header row can be chosen (or "no header"); blank and repeated headers get unique labels without overwriting each other.
+- **Profiling** (`profile.ts`): per column type (text, whole number, decimal, date, yes/no, category, mixed; a type is chosen only when ≥90% of values match), confidence, filled/missing, distinct values, top values, examples, numeric min/max/mean/median, date range and warnings. Values with leading zeros (IDs, postcodes) and phone numbers stay text. Ambiguous dates such as `03/04/2026` are flagged, never guessed; the user picks Day/Month/Year or Month/Day/Year. Dataset quality score: `100 × (0.5 × completeness + 0.3 × validity + 0.2 × uniqueness)`.
+- **Mapping and cleaning** (`transform.ts`): include/exclude, rename, change type, date order, required, analyse and semantic role per column; select all/none/recommended and reset. Cleaning is configuration, not mutation: trim spaces, remove empty rows, duplicates (keep all, identical rows, or user-chosen key columns; keep first or last), invalid values (flag, clear or drop row), missing required values (flag or drop row), and manual cell corrections with undo/reset. The original data is never modified, and every step shows before/after counts.
+- **Auto insights** (`insights.ts`, `components/insights-dashboard.tsx`): Atlas assesses every column and decides how it can be charted. It skips IDs, emails, phones, names, free text, empty and constant columns and says why. Numbers become measures, dates become trends (bucketed by day, month or year from the date span) and small categories become comparisons. It then ranks chart suggestions (trend of the main amount, amount by category, counts, shares, distributions) and shows a premium dashboard: KPI cards (rows, total, average, largest group), a "Which columns should be charted?" picker, and up to 6 chart cards (more on request). Each card has a finding computed from the rows (e.g. "North leads with 825 Total (46% of the total)"), a "Why this chart?" reason, a style switcher limited to honest options (Line/Area/Column for time; Bar/Column, plus Donut only for 2–8 non-negative parts), a table view, Hide, and "Change", which opens the chart in the builder with the same settings.
+- **Analyse / builder** (`aggregate.ts`, `components/charts.tsx`): group by any column, count or sum/average/min/max a numeric column, month/day/year buckets for dates, histograms for numbers, a filter, recommended chart types, missing-values chart, and a table view for every chart. Dependency-free SVG charts with a validated colour palette in light and dark mode.
+- **Import**: a confirmation summary (file, sheet, rows/columns before and after, included/excluded columns, cleaning steps, duplicates, issues, storage size) and an explicit checkbox. Saves once (double clicks are ignored); a failed save keeps everything on screen and offers downloads instead. Saved datasets live in My Documents and in workspace backups.
+- **Export** (`export.ts`): CSV (UTF-8 with BOM), Excel `.xlsx` (numbers, booleans and dates keep their types) and JSON, plus a problems report and a JSON summary. In CSV, text starting with `=`, `+`, `-` or `@` is prefixed with an apostrophe to stop spreadsheet formula injection (numbers are never changed; turn this off only for files that won't be opened in a spreadsheet). In XLSX such values are written as text cells, which are never evaluated.
+- Known limits: password-protected workbooks are rejected; SheetJS decompresses a whole `.xlsx` in memory, so very large or maliciously compressed files are bounded only by the 25 MB file limit and the row/cell limits applied after reading; cell formatting, merged cells and charts inside workbooks are not imported.
+
 ### My Documents (`/documents/`)
 Unified search, type filters and sorting; open, rename, duplicate, download or delete any document; **Back up everything** to one JSON file (banner images are embedded); validated **Import** with a preview and a conflict strategy (keep both, skip existing, replace existing); storage usage and a "keep my data" (persistent storage) request; recovery of damaged records.
 
@@ -131,6 +146,7 @@ src/
     tools/                transformations (pure functions), registry, components (shell, panes, custom tools), workers
     notes/                schema/repository and components
     banners/              schema, canvas (renderer, geometry, export), templates, services (assets), components
+    data/                 Smart Data Import: domain/ (parse, values, profile, transform, aggregate, export), schemas/, components/
     documents/            unified library, backup/import, snippets
     settings/
   hooks/                  autosave, undo history, collections, hotkeys, clipboard, media queries
@@ -148,15 +164,15 @@ Key decisions:
 
 - **Design tokens** live as CSS variables in `src/app/globals.css` (light and dark), exposed to Tailwind v4 through `@theme`. Components use semantic tokens (`bg-surface`, `text-muted-foreground`, `ring`…), never ad-hoc colours.
 - **Storage subsystem.** Repositories talk to a `StorageAdapter` interface, not to IndexedDB directly. Every read is validated with Zod and migrated through versioned migrations; records that can't be read are moved to a *quarantine* store (downloadable from My Documents) instead of being silently deleted. Duplicate IDs are prevented, quota errors get friendly messages, and if IndexedDB is unavailable the app falls back to an in-memory adapter and shows a warning everywhere. Changes are broadcast to other tabs.
-- **Documents are versioned** (`schemaVersion`, `kind`) and share a backup envelope (`atlas-workspace-backup`, v1).
+- **Documents are versioned** (`schemaVersion`, `kind`) and share a backup envelope (`atlas-workspace-backup`, v1). Kinds: resume, note, banner, snippet and dataset. IndexedDB is at version 2: the upgrade only adds the `datasets` store, and backups made before datasets existed still import.
 - **Pure domain logic** (text/JSON transformations, resume operations, pagination, banner geometry) is separated from React so it can be unit-tested directly.
 - **Security**: user HTML is rendered only in `sandbox=""` iframes with a restrictive CSP (no scripts, no network by default); Markdown is sanitised with DOMPurify; JSONPath filters are parsed, never evaluated; regexes run in a terminable worker.
 
 ## Testing
 
 ```
-npm test                # 308 unit + integration tests
-npm run build && npm run test:e2e   # 29 Playwright journeys
+npm test                # 361 unit + integration tests
+npm run build && npm run test:e2e   # 40 Playwright journeys
 npm run test:mutation   # Stryker mutation testing (see below)
 ```
 
@@ -164,6 +180,7 @@ npm run test:mutation   # Stryker mutation testing (see below)
 - **Integration**: transform tools, snippets, the notepad lifecycle (create → autosave → search → trash → restore), form validation, live collections, theming, the command palette and confirm dialogs.
 - **E2E**: discovery to PDF export, notes, banners, backup import, mobile layout, invalid imports and running without IndexedDB; plus homepage category navigation, homepage search → working tool, PDF merge with real files, password and unit tools, template gallery filters/favourites, switching between new templates, banners from catalog templates with export, the social-size → Banner Studio hand-off, theme persistence, the Notepad++ code mode and phone-width layouts.
 - **New unit coverage**: generators (rejection sampling, ULID round-trips), calculators (amortisation, date maths with month clamping, time-zone offsets), parsers (cron, SemVer precedence and ranges, HTTP headers, `.env`, HTML ↔ Markdown, SVG sanitising), CSV, ICO encoding, every PDF operation on real documents, the template registries (≥40 distinct resume templates that keep all content, ≥25 banner templates valid at every preset), notepad line operations and schema migrations.
+- **Smart Data Import**: 41 unit tests on real CSV/XLSX fixtures (quotes, multi-line fields, BOM, CRLF, semicolons, tabs, Urdu and emoji, multi-sheet workbooks, stale formula values, corrupt and disguised files, limits, header collisions, leading zeros, ambiguous dates, profiling figures, duplicates by row vs. by key, every cleaning option, aggregations, export round-trips and formula injection); 12 unit tests for auto insights (column assessment, ranking, date buckets, column choice, findings, headline stats); 5 integration tests for the dashboard (suggested charts and findings, column picker, style switcher, hide/restore, open in builder, no rows); 12 integration tests (upload → preview, mapping → recalculation, cleaning counts, confirm → persist, save failure, retry after an invalid file, saved-dataset view, schema validation, quarantine, backup round-trip and old backups); 12 Playwright journeys including an Excel sales sheet driving the auto-insights dashboard (trend finding, area/column switch, donut, column toggle, open in builder), multi-sheet XLSX, column mapping with edits and undo, duplicates, charts, cancel without saving, double-click import, reload, real CSV/XLSX downloads parsed back, invalid files, a simulated quota error, and complete runs at 320, 375 and 768 px.
 - **Mutation testing**: `stryker.config.json` uses the Vitest runner; with this repository's Vitest 5 setup that runner did not activate mutants, so `stryker.command.config.json` (command runner, `npx stryker run stryker.command.config.json`) is the configuration that produces real scores. See the report in `reports/mutation/` after a run.
 
 ## Privacy and storage limitations

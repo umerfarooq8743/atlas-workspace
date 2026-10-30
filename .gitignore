@@ -59,3 +59,6 @@ desktop.ini
 # Mutation testing (Stryker)
 /.stryker-tmp/
 /reports/
+
+# copied from node_modules by scripts/copy-vendor-assets.mjs
+/public/vendor/

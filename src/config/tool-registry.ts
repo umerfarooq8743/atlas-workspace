@@ -133,7 +133,7 @@ export const TOOL_CATEGORIES = [
     id: "pdf",
     name: "PDF & Files",
     short: "PDF",
-    description: "Merge, split, rotate, number and watermark PDFs, turn images or text into PDFs, and clean up CSV files.",
+    description: "Convert between PDF, Word, Excel, CSV and text, extract tables from PDFs, merge, split, optimise and watermark PDFs, and check what a file really is.",
     icon: FileStack,
     tone: "files",
   },
@@ -296,6 +296,18 @@ export const TOOLS: ToolMeta[] = [
   { slug: "pomodoro-timer", name: "Pomodoro Timer", category: "productivity", icon: Timer, added: "2026.10", noSnippets: true, description: "Focus sessions and breaks with configurable durations and an audible alert.", keywords: ["pomodoro", "focus", "timer", "productivity", "break"] },
   { slug: "stopwatch-timer", name: "Stopwatch & Countdown", category: "productivity", icon: TimerReset, added: "2026.10", noSnippets: true, description: "A precise stopwatch with laps and a countdown timer with an alert.", keywords: ["stopwatch", "countdown", "timer", "lap"] },
   { slug: "random-picker", name: "Random Number & Picker", category: "productivity", icon: Dices, added: "2026.10", noSnippets: true, description: "Generate random numbers without repeats or pick winners from a list fairly.", keywords: ["random", "number", "picker", "raffle", "lottery", "shuffle"] },
+
+  /* ------------------------- Document conversion (Phase 2) ------------------------ */
+  { slug: "pdf-to-docx", name: "PDF to Word (DOCX)", category: "pdf", alsoIn: ["text"], icon: FileType2, popular: true, added: "2026.10", noSnippets: true, description: "Turn a text-based PDF into an editable Word document with headings, paragraphs, lists and tables rebuilt.", keywords: ["pdf to word", "pdf to docx", "convert", "editable", "word"], note: "Exact visual fidelity is not guaranteed: layout is rebuilt from text positions. Scanned PDFs need OCR, which Atlas does not have." },
+  { slug: "docx-to-pdf", name: "Word to PDF", category: "pdf", alsoIn: ["text"], icon: FileOutput, popular: true, added: "2026.10", noSnippets: true, description: "Convert a .docx document to PDF with headings, lists, tables, links and images, choosing page size and margins.", keywords: ["word to pdf", "docx to pdf", "convert", "document"], note: "Word's exact fonts, headers/footers and page layout are not reproduced; the PDF uses a clean, consistent style." },
+  { slug: "docx-to-text", name: "Word to Plain Text", category: "pdf", alsoIn: ["text"], icon: ScrollText, added: "2026.10", noSnippets: true, description: "Extract the text of a .docx file, keeping list markers and tab-separated tables.", keywords: ["docx to txt", "word to text", "extract text", "plain text"] },
+  { slug: "txt-to-docx", name: "Text to Word (DOCX)", category: "pdf", alsoIn: ["text"], icon: FileText, added: "2026.10", noSnippets: true, description: "Create a Word document from pasted text or a .txt file, optionally turning # lines into headings and - lines into lists.", keywords: ["txt to docx", "text to word", "convert", "create word document"] },
+  { slug: "xlsx-to-csv", name: "Excel to CSV", category: "pdf", alsoIn: ["json"], icon: Table, popular: true, added: "2026.10", noSnippets: true, description: "Export one or more Excel sheets as CSV with your choice of delimiter, BOM and formula-injection protection.", keywords: ["xlsx to csv", "excel to csv", "convert", "spreadsheet", "export"], note: "Formulas and macros are never run: the values Excel saved are used." },
+  { slug: "csv-to-xlsx", name: "CSV to Excel", category: "pdf", alsoIn: ["json"], icon: FileSpreadsheet, popular: true, added: "2026.10", noSnippets: true, description: "Turn CSV into a real Excel workbook, with numbers, dates and TRUE/FALSE as typed cells and IDs kept as text.", keywords: ["csv to xlsx", "csv to excel", "convert", "spreadsheet"] },
+  { slug: "spreadsheet-to-pdf", name: "Excel & CSV to PDF", category: "pdf", icon: Columns3, added: "2026.10", noSnippets: true, description: "Print spreadsheets to PDF with orientation, margins, fit-to-width or custom scaling, and a repeated header row.", keywords: ["excel to pdf", "xlsx to pdf", "csv to pdf", "print", "spreadsheet"] },
+  { slug: "pdf-table-extractor", name: "PDF Table Extractor", category: "pdf", alsoIn: ["json"], icon: LayoutGrid, added: "2026.10", noSnippets: true, description: "Find tables in a PDF and download them as CSV or Excel.", keywords: ["pdf to excel", "pdf to csv", "extract tables", "pdf table", "data"], note: "Works on PDFs with selectable text. Tables in scanned pages or images need OCR, which Atlas does not have." },
+  { slug: "pdf-optimize", name: "Optimise PDF", category: "pdf", icon: Minimize2, added: "2026.10", noSnippets: true, description: "Shrink PDFs losslessly by compressing their structure and removing unused data, with an honest before/after size.", keywords: ["compress pdf", "reduce pdf size", "optimize", "smaller pdf"], note: "Lossless only: images are not re-compressed, so files made mostly of photos may not get much smaller." },
+  { slug: "file-inspector", name: "File Inspector & Validator", category: "pdf", alsoIn: ["developer"], icon: FileSearch, added: "2026.10", noSnippets: true, description: "Find out what a file really is from its contents, check its size, pages or sheets, and spot misleading extensions.", keywords: ["file type", "file info", "validate", "mime", "extension", "page count"] },
 ];
 
 export const TOOL_BY_SLUG = new Map(TOOLS.map((t) => [t.slug, t]));

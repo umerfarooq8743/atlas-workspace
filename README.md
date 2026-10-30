@@ -3,7 +3,7 @@
 **One workspace. Dozens of powerful tools. Endless possibilities.** A private, local-first productivity platform built with Next.js. It combines:
 
 - **Resume Builder**: structured editing, live paginated preview, **43 original templates** (searchable gallery with categories and favourites, optional photo) and PDF export with selectable text.
-- **101 browser-based tools** in seven categories: Text & Writing, JSON & Data, HTML & CSS, Developer, **PDF & Files**, Image & Design and **Everyday Calculators**.
+- **111 browser-based tools** in seven categories: Text & Writing, JSON & Data, HTML & CSS, Developer, **PDF & Files**, Image & Design and **Everyday Calculators**.
 - **Notepad & Code**: Markdown notes, plus a **Notepad++-style code editor** (line numbers, syntax highlighting, find & replace, go to line, multi-cursor, line operations, tabs, LF/CRLF).
 - **Banner Studio**: a canvas editor with **29 editable templates** for LinkedIn, YouTube, X, Facebook, Instagram and the web, including banners generated from your resume.
 - **Smart Data Import & Insights**: import CSV and Excel files, profile data quality, choose/rename/retype columns, clean values, get an automatic insights dashboard (Atlas picks which columns to chart and how, with written findings) and save a tidy dataset.
@@ -97,11 +97,35 @@ Every tool is listed once in `src/config/tool-registry.ts` (metadata, category, 
 - **HTML & CSS**: HTML/CSS formatters (Prettier), minifiers, sandboxed HTML preview, DOMPurify sanitizer preview, colour converter with WCAG contrast, gradient, box-shadow and flex/grid playgrounds, unit converter, HTML/CSS snippet playground.
 - **Developer**: JS/TS formatter, URL, Base64 (UTF-8 safe, files), JWT decoder (decode only, never verifies), UUID v4/v7, hashes (SHA-1/256/384/512, HMAC, legacy MD5), Unix timestamps, time zones, regex tester (Web Worker with a timeout against catastrophic backtracking), Markdown preview, XML, SQL formatter, QR codes.
 - **Image & Design**: converter (PNG/JPEG/WebP), compressor, cropper (fixed ratios), resizer, favicon set generator (ICO + PNG), SVG optimiser, SVG → PNG, image→Base64, palette extractor, QR codes, social media size guide that opens Banner Studio at the right size.
-- **PDF & Files** (pdf-lib, all local): merge, split/extract/reorder pages, rotate, page numbers, watermark, images → PDF, text → PDF, metadata viewer/editor, CSV viewer & cleaner. Password-protected PDFs are rejected with a clear message; there is no OCR or compression.
+- **PDF & Files** (pdf-lib, all local): merge, split/extract/reorder pages, rotate, page numbers, watermark, images → PDF, text → PDF, metadata viewer/editor, CSV viewer & cleaner, plus the **document conversion toolkit** below (PDF ↔ Word, Word → text, text → Word, Excel ↔ CSV, Excel/CSV → PDF, PDF tables → CSV/Excel, lossless PDF optimisation and a file inspector). Password-protected PDFs are rejected with a clear message; there is no OCR.
 - **Everyday Calculators**: percentage, discount (stacked + tax), tip & split, loan with amortisation, dates (difference, business days, add/subtract, age), unit and file-size converters, world clock & meeting planner, Pomodoro, stopwatch & countdown, random numbers & picker.
 - **Added developer tools**: JSON → TypeScript, password & passphrase generator (unbiased CSPRNG), ULID/Nano ID, cron explainer with next runs, SemVer compare & ranges, URL & query-string editor, HTTP header inspector, `.env` parser, `.gitignore` generator; text tools for HTML ↔ Markdown, Markdown → text, text cleaner and slug → text.
 
 Heavy dependencies (CodeMirror, Prettier, sql-formatter, Ajv, DOMPurify, marked, qrcode) are loaded only on the pages that use them. Any tool's input can be saved as a snippet and reopened later from My Documents.
+
+### Document conversion toolkit (`/tools/pdf/…`)
+Ten converters in `src/features/convert/`: typed, React-free services in `domain/` and the UI in `components/`. Everything runs in the browser; nothing is uploaded, and pdf.js, mammoth, docx, SheetJS and fontkit are loaded only by the tool that needs them.
+
+| Tool | How it works | Keeps | Known limits |
+| --- | --- | --- | --- |
+| PDF → Word (`pdf-to-docx`) | pdf.js reads positioned text; lines, paragraphs, headings (larger text), lists and tables (aligned columns) are rebuilt; written with `docx` | Text, headings, lists, tables, page breaks | **Exact visual fidelity is not guaranteed.** Fonts, colours, images and positions are approximated or dropped. Scanned/image-only PDFs need OCR, which Atlas does not have: fully scanned files are refused, scanned pages are listed. |
+| Word → PDF (`docx-to-pdf`) | mammoth → safe document model → pdf-lib layout with embedded Liberation Sans | Headings, paragraphs, bold/italic/underline, clickable links, lists, tables, PNG/JPEG images | Word's fonts, headers/footers, colours and exact page layout are not reproduced. Characters outside Latin/Greek/Cyrillic (e.g. emoji, CJK, Arabic) become “?” and are counted in a warning. GIF images are left out (reported). |
+| Word → text (`docx-to-text`) | mammoth → model → text | Text, list markers, tab-separated tables | Formatting removed; images become `[Image]`. |
+| Text → Word (`txt-to-docx`) | Paste or `.txt` (UTF-8 / Windows-1252) → model → `docx` | Every line; blank lines; optional `#` headings and `-`/`1.` lists | Invisible control characters Word cannot store are removed and counted. |
+| Excel → CSV (`xlsx-to-csv`) | SheetJS via Smart Data Import's reader | Values, Unicode, quotes, line breaks, ISO dates; one file per sheet | Cell formatting isn't kept (CSV has none). Formulas are never run: the saved values are used. |
+| CSV → Excel (`csv-to-xlsx`) | Delimiter detection, encoding fallback; explicit typed cells | Plain numbers, `TRUE`/`FALSE`, ISO dates become typed cells; IDs with leading zeros, phone numbers, currency values stay text | Text starting with `=` is always a text cell, never a formula. Values longer than Excel's 32,767-character cell limit stop the conversion (nothing is cut silently). |
+| Excel/CSV → PDF (`spreadsheet-to-pdf`) | pdf-lib grid layout | Every row; header repeated per page; numbers right-aligned | Options: page size, orientation, margins, fit-to-width or 25–200% scaling, gridlines, sheet names. Columns that don't fit continue on following pages (reported); a single cell taller than a page is cut and reported. |
+| PDF tables → CSV/Excel (`pdf-table-extractor`) | Aligned-column detection on pdf.js text | Cell text per column; repeated headers optionally removed | Merged or wrapped cells may need tidying; tables in images need OCR. |
+| Optimise PDF (`pdf-optimize`) | “Safe” re-save with object streams, or “Rebuild pages” to drop unused objects | Every page, losslessly | Images are never re-compressed. “Rebuild” removes bookmarks, form fields, attachments and document scripts; the tool lists which ones the file has before you choose. A result that isn't smaller is never offered as “optimised”. |
+| File inspector (`file-inspector`) | Magic-number detection | Real format, size, PDF version/pages, Word page/word counts (as saved by Word), workbook sheets, image size, text encoding/line endings/delimiter | Flags renamed files, unsafe names and macros, and links to the right converter. |
+
+Safety rules shared by all converters (`domain/detect.ts`, `domain/zip.ts`):
+- The format is decided from the file's bytes; a mismatching extension is reported. Empty files and files over the per-tool limit (PDF 100 MB, or 50 MB / 500 pages for text extraction; DOCX/XLSX/CSV 25 MB; TXT 10 MB) are rejected before parsing.
+- DOCX/XLSX archives are **inflated under limits before any parser sees them** (5,000 parts, 150 MB per part, 300 MB in total), so ZIP bombs are stopped; header sizes are not trusted, and entries with `../` or absolute paths, encryption or ZIP64 are rejected. Smart Data Import uses the same guard.
+- Macros (`vbaProject.bin`) are reported and never run; formulas are never evaluated; mammoth never loads external files; pdf.js never fetches remote resources and doesn't render XFA. Document HTML is parsed with `DOMParser` into a model and rendered as React elements, never injected. Only `http(s)` and `mailto` links survive.
+- CSV output prefixes text starting with `=`, `+`, `-`, `@`, tab or CR with an apostrophe (switchable). Download names are sanitised (`../../x.pdf` → `x.pdf`, Windows reserved names, control characters).
+- Conversions run one at a time (repeated clicks are ignored); results that arrive after “Choose another” are discarded; progress is shown only where it is real (pages read); object URLs for previews are revoked when the preview disappears.
+- The pdf.js worker and the Liberation Sans fonts (SIL OFL) are copied from `node_modules` into `public/vendor/` by `scripts/copy-vendor-assets.mjs` before `dev` and `build`, so they are served from the same origin and always match the installed versions.
 
 ### Notepad & Code (`/notes/`)
 Two editors in one notepad; any note can switch between them.
@@ -129,7 +153,7 @@ A guided, local-only workflow for employee lists, CRM leads, sales reports and o
 - **Analyse / builder** (`aggregate.ts`, `components/charts.tsx`): group by any column, count or sum/average/min/max a numeric column, month/day/year buckets for dates, histograms for numbers, a filter, recommended chart types, missing-values chart, and a table view for every chart. Dependency-free SVG charts with a validated colour palette in light and dark mode.
 - **Import**: a confirmation summary (file, sheet, rows/columns before and after, included/excluded columns, cleaning steps, duplicates, issues, storage size) and an explicit checkbox. Saves once (double clicks are ignored); a failed save keeps everything on screen and offers downloads instead. Saved datasets live in My Documents and in workspace backups.
 - **Export** (`export.ts`): CSV (UTF-8 with BOM), Excel `.xlsx` (numbers, booleans and dates keep their types) and JSON, plus a problems report and a JSON summary. In CSV, text starting with `=`, `+`, `-` or `@` is prefixed with an apostrophe to stop spreadsheet formula injection (numbers are never changed; turn this off only for files that won't be opened in a spreadsheet). In XLSX such values are written as text cells, which are never evaluated.
-- Known limits: password-protected workbooks are rejected; SheetJS decompresses a whole `.xlsx` in memory, so very large or maliciously compressed files are bounded only by the 25 MB file limit and the row/cell limits applied after reading; cell formatting, merged cells and charts inside workbooks are not imported.
+- Known limits: password-protected workbooks are rejected; `.xlsx` archives are first inflated under the shared ZIP limits (see the conversion toolkit), then SheetJS reads them in memory within the 25 MB file and row/cell limits; cell formatting, merged cells and charts inside workbooks are not imported.
 
 ### My Documents (`/documents/`)
 Unified search, type filters and sorting; open, rename, duplicate, download or delete any document; **Back up everything** to one JSON file (banner images are embedded); validated **Import** with a preview and a conflict strategy (keep both, skip existing, replace existing); storage usage and a "keep my data" (persistent storage) request; recovery of damaged records.
@@ -147,6 +171,7 @@ src/
     notes/                schema/repository and components
     banners/              schema, canvas (renderer, geometry, export), templates, services (assets), components
     data/                 Smart Data Import: domain/ (parse, values, profile, transform, aggregate, export), schemas/, components/
+    convert/              Document conversion: domain/ (detect, zip, docx-read/write, pdf-text, pdf-layout, sheets, optimize, file-info), components/
     documents/            unified library, backup/import, snippets
     settings/
   hooks/                  autosave, undo history, collections, hotkeys, clipboard, media queries

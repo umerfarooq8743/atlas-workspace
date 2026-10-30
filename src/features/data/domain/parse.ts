@@ -1,4 +1,5 @@
 import Papa from "papaparse";
+import { inspectZip } from "@/features/convert/domain/zip";
 import { DEFAULT_LIMITS, type ColumnSource, type ParseLimits, type RawCell, type SourceFile, type SourceSheet, type SourceTable } from "./types";
 
 /*
@@ -209,6 +210,14 @@ export async function readDataFile(file: { name: string; size: number; bytes: Ui
       ok: true,
       file: { fileName: file.name, fileSize: file.size, format, delimiter: parsed.delimiter, sheets: [{ name: "CSV", rows: parsed.rows, formulaCells: 0 }], warnings: [...(decoded.warning ? [decoded.warning] : []), ...parsed.warnings] },
     };
+  }
+  if (format === "xlsx") {
+    // Inflate the archive under limits first, so a ZIP bomb is stopped before SheetJS expands it.
+    try {
+      inspectZip(file.bytes);
+    } catch (e) {
+      return { ok: false, error: e instanceof Error ? e.message : String(e) };
+    }
   }
   const wb = await parseWorkbook(file.bytes, limits);
   if (!wb.ok) return wb;

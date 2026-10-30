@@ -2,7 +2,7 @@
 
 > Generated from the source registries by `npm run docs:catalog`. Do not edit by hand.
 
-**101 tools** in 7 categories · **43 resume templates** · **29 banner templates** · **11 banner sizes**
+**111 tools** in 7 categories · **43 resume templates** · **29 banner templates** · **11 banner sizes**
 
 Everything runs in the browser. Nothing is uploaded.
 
@@ -10,11 +10,11 @@ Everything runs in the browser. Nothing is uploaded.
 
 - [Product areas](#product-areas)
 - [Tools](#tools)
-  - [Text & Writing](#text--writing) (26)
-  - [JSON & Data](#json--data) (16)
+  - [Text & Writing](#text--writing) (30)
+  - [JSON & Data](#json--data) (19)
   - [HTML & CSS](#html--css) (19)
-  - [Developer Tools](#developer-tools) (28)
-  - [PDF & Files](#pdf--files) (9)
+  - [Developer Tools](#developer-tools) (29)
+  - [PDF & Files](#pdf--files) (19)
   - [Image & Design](#image--design) (12)
   - [Everyday Calculators](#everyday-calculators) (11)
 - [Resume templates](#resume-templates)
@@ -31,7 +31,7 @@ Everything runs in the browser. Nothing is uploaded.
 | **Developer** | JSON, YAML, TypeScript, regex, JWT, cron, hashes, UUIDs and more, with real parsers instead of fragile regex. | JSON Formatter `/tools/json/json-formatter/`<br>Regex Tester `/tools/developer/regex-tester/`<br>JSON to TypeScript `/tools/json/json-to-typescript/` |
 | **Writing** | Case conversion, word counts, diffs, Markdown conversion and a cleaner for text pasted from PDFs and Word. | Word Counter `/tools/text/word-counter/`<br>Text Compare `/tools/text/text-diff/`<br>Text Cleaner `/tools/text/text-cleaner/` |
 | **Design** | Banner Studio with 25+ editable templates, plus image compression, cropping, favicons, QR codes and palettes. | Banner Studio `/banners/`<br>Image Compressor `/tools/image/image-compressor/`<br>Favicon Generator `/tools/image/favicon-generator/` |
-| **PDF & Files** | Merge, split, rotate, number and watermark PDFs, turn images or text into PDFs, and clean CSV files. | Excel & CSV import `/data-import/`<br>Merge PDFs `/tools/pdf/pdf-merge/`<br>Images to PDF `/tools/pdf/image-to-pdf/`<br>CSV Viewer `/tools/pdf/csv-viewer/` |
+| **PDF & Files** | Convert PDF, Word, Excel and CSV files, extract PDF tables, and merge, split, optimise and watermark PDFs. | Excel & CSV import `/data-import/`<br>PDF to Word `/tools/pdf/pdf-to-docx/`<br>Merge PDFs `/tools/pdf/pdf-merge/`<br>Excel to CSV `/tools/pdf/xlsx-to-csv/` |
 | **Everyday** | Percentages, loans, dates, units, time zones, a Pomodoro timer and Markdown notes for daily work. | Notepad & code editor `/notes/`<br>Unit Converter `/tools/productivity/unit-converter/`<br>Pomodoro Timer `/tools/productivity/pomodoro-timer/` |
 
 ## Tools
@@ -138,7 +138,7 @@ Encoders, decoders, generators, parsers and formatters for everyday engineering 
 
 ### PDF & Files
 
-Merge, split, rotate, number and watermark PDFs, turn images or text into PDFs, and clean up CSV files.
+Convert between PDF, Word, Excel, CSV and text, extract tables from PDFs, merge, split, optimise and watermark PDFs, and check what a file really is.
 
 | # | Tool | What it does | Page | Also in |
 | --- | --- | --- | --- | --- |
@@ -151,6 +151,16 @@ Merge, split, rotate, number and watermark PDFs, turn images or text into PDFs, 
 | 7 | **PDF Metadata Viewer & Editor** 🆕 | Inspect page sizes and document properties, and edit a PDF's title, author and keywords. | `/tools/pdf/pdf-metadata/` | — |
 | 8 | **Text to PDF** 🆕 | Create a clean, paginated PDF from plain text. | `/tools/pdf/text-to-pdf/` | Text |
 | 9 | **CSV Viewer & Cleaner** 🆕 | View CSV as a sortable, filterable table, validate it and remove empty or duplicate rows. | `/tools/pdf/csv-viewer/` | JSON |
+| 10 | **PDF to Word (DOCX)** 🆕 ⭐ | Turn a text-based PDF into an editable Word document with headings, paragraphs, lists and tables rebuilt.<br>_Note: Exact visual fidelity is not guaranteed: layout is rebuilt from text positions. Scanned PDFs need OCR, which Atlas does not have._ | `/tools/pdf/pdf-to-docx/` | Text |
+| 11 | **Word to PDF** 🆕 ⭐ | Convert a .docx document to PDF with headings, lists, tables, links and images, choosing page size and margins.<br>_Note: Word's exact fonts, headers/footers and page layout are not reproduced; the PDF uses a clean, consistent style._ | `/tools/pdf/docx-to-pdf/` | Text |
+| 12 | **Word to Plain Text** 🆕 | Extract the text of a .docx file, keeping list markers and tab-separated tables. | `/tools/pdf/docx-to-text/` | Text |
+| 13 | **Text to Word (DOCX)** 🆕 | Create a Word document from pasted text or a .txt file, optionally turning # lines into headings and - lines into lists. | `/tools/pdf/txt-to-docx/` | Text |
+| 14 | **Excel to CSV** 🆕 ⭐ | Export one or more Excel sheets as CSV with your choice of delimiter, BOM and formula-injection protection.<br>_Note: Formulas and macros are never run: the values Excel saved are used._ | `/tools/pdf/xlsx-to-csv/` | JSON |
+| 15 | **CSV to Excel** 🆕 ⭐ | Turn CSV into a real Excel workbook, with numbers, dates and TRUE/FALSE as typed cells and IDs kept as text. | `/tools/pdf/csv-to-xlsx/` | JSON |
+| 16 | **Excel & CSV to PDF** 🆕 | Print spreadsheets to PDF with orientation, margins, fit-to-width or custom scaling, and a repeated header row. | `/tools/pdf/spreadsheet-to-pdf/` | — |
+| 17 | **PDF Table Extractor** 🆕 | Find tables in a PDF and download them as CSV or Excel.<br>_Note: Works on PDFs with selectable text. Tables in scanned pages or images need OCR, which Atlas does not have._ | `/tools/pdf/pdf-table-extractor/` | JSON |
+| 18 | **Optimise PDF** 🆕 | Shrink PDFs losslessly by compressing their structure and removing unused data, with an honest before/after size.<br>_Note: Lossless only: images are not re-compressed, so files made mostly of photos may not get much smaller._ | `/tools/pdf/pdf-optimize/` | — |
+| 19 | **File Inspector & Validator** 🆕 | Find out what a file really is from its contents, check its size, pages or sheets, and spot misleading extensions. | `/tools/pdf/file-inspector/` | Developer |
 
 ### Image & Design
 
@@ -340,5 +350,5 @@ Open at `/data-import/`. Files are processed on the device; nothing is uploaded.
 | 2. Profile | Rows, columns, empty rows, duplicate rows, missing cells, quality score; per column: detected type, filled %, distinct values, examples, numeric/date ranges and warnings. |
 | 3. Map columns | Include/exclude, rename, change type, date order, required, analyse and role; select all/none/recommended; reset. |
 | 4. Review & clean | Trim spaces, remove empty rows, duplicates by identical rows or key columns, handle invalid and missing values, fix cells with undo; before/after counts; problems report. |
-| 5. Analyse | **Auto insights:** Atlas decides which columns to chart and how (IDs, emails, names and free text are skipped with a reason), then shows KPI cards and ranked chart cards with written findings, a "Why this chart?" note, and Line / Area / Column / Bar / Donut styles. Users choose the columns, hide charts, or open any chart in the builder. **Builder:** group by any column; count, sum, average, min or max; date buckets; histograms; filter; bar, column, line and donut charts with table views. |
+| 5. Analyse | Group by any column; count, sum, average, min or max; date buckets; histograms; filter; bar, column, line and donut charts with table views. |
 | 6. Import | Confirmation summary and explicit consent; saved to My Documents. Export CSV, Excel, JSON and a summary at any time. |

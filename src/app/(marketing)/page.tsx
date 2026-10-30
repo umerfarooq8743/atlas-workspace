@@ -354,7 +354,7 @@ export default function HomePage() {
               <FileStack className="size-5" aria-hidden />
             </span>
             <h3 className="mt-4 font-semibold tracking-tight">PDF, image & file utilities</h3>
-            <p className="mt-1.5 text-sm text-muted-foreground text-pretty">Merge, split, rotate, number and watermark PDFs; images or text to PDF; CSV viewing and cleanup. Files never leave your device.</p>
+            <p className="mt-1.5 text-sm text-muted-foreground text-pretty">Convert PDF, Word, Excel and CSV files, pull tables out of PDFs, and merge, split, optimise and watermark PDFs. Files never leave your device.</p>
             <ul className="mt-5 flex flex-wrap gap-1.5 text-xs" aria-hidden>
               {toolsInCategory("pdf").slice(0, 6).map((t) => (
                 <li key={t.slug} className="rounded-full border border-border bg-surface px-2.5 py-1">

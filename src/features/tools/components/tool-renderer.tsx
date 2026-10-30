@@ -85,6 +85,16 @@ const CUSTOM_TOOLS: Record<string, ComponentType> = {
   "pomodoro-timer": dynamic(() => import("./custom/productivity-tools").then((m) => m.PomodoroTool), { loading }),
   "stopwatch-timer": dynamic(() => import("./custom/productivity-tools").then((m) => m.StopwatchTimerTool), { loading }),
   "random-picker": dynamic(() => import("./custom/productivity-tools").then((m) => m.RandomPickerTool), { loading }),
+  "pdf-to-docx": dynamic(() => import("@/features/convert/components/convert-tools").then((m) => m.PdfToDocxTool), { loading }),
+  "docx-to-pdf": dynamic(() => import("@/features/convert/components/convert-tools").then((m) => m.DocxToPdfTool), { loading }),
+  "docx-to-text": dynamic(() => import("@/features/convert/components/convert-tools").then((m) => m.DocxToTextTool), { loading }),
+  "txt-to-docx": dynamic(() => import("@/features/convert/components/convert-tools").then((m) => m.TxtToDocxTool), { loading }),
+  "xlsx-to-csv": dynamic(() => import("@/features/convert/components/convert-tools").then((m) => m.XlsxToCsvTool), { loading }),
+  "csv-to-xlsx": dynamic(() => import("@/features/convert/components/convert-tools").then((m) => m.CsvToXlsxTool), { loading }),
+  "spreadsheet-to-pdf": dynamic(() => import("@/features/convert/components/convert-tools").then((m) => m.SpreadsheetToPdfTool), { loading }),
+  "pdf-table-extractor": dynamic(() => import("@/features/convert/components/convert-tools").then((m) => m.PdfTableExtractorTool), { loading }),
+  "pdf-optimize": dynamic(() => import("@/features/convert/components/convert-tools").then((m) => m.PdfOptimizeTool), { loading }),
+  "file-inspector": dynamic(() => import("@/features/convert/components/convert-tools").then((m) => m.FileInspectorTool), { loading }),
 };
 
 export function hasToolImplementation(slug: string): boolean {

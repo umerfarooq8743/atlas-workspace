@@ -22,6 +22,7 @@ Everything runs in the browser. Nothing is uploaded.
 - [Banner sizes](#banner-sizes)
 - [Notepad & Code editor](#notepad--code-editor)
 - [Smart Data Import & Insights](#smart-data-import--insights)
+- [Sheets](#sheets)
 
 ## Product areas
 
@@ -31,7 +32,7 @@ Everything runs in the browser. Nothing is uploaded.
 | **Developer** | JSON, YAML, TypeScript, regex, JWT, cron, hashes, UUIDs and more, with real parsers instead of fragile regex. | JSON Formatter `/tools/json/json-formatter/`<br>Regex Tester `/tools/developer/regex-tester/`<br>JSON to TypeScript `/tools/json/json-to-typescript/` |
 | **Writing** | Case conversion, word counts, diffs, Markdown conversion and a cleaner for text pasted from PDFs and Word. | Word Counter `/tools/text/word-counter/`<br>Text Compare `/tools/text/text-diff/`<br>Text Cleaner `/tools/text/text-cleaner/` |
 | **Design** | Banner Studio with 25+ editable templates, plus image compression, cropping, favicons, QR codes and palettes. | Banner Studio `/banners/`<br>Image Compressor `/tools/image/image-compressor/`<br>Favicon Generator `/tools/image/favicon-generator/` |
-| **PDF & Files** | Convert PDF, Word, Excel and CSV files, extract PDF tables, and merge, split, optimise and watermark PDFs. | Excel & CSV import `/data-import/`<br>PDF to Word `/tools/pdf/pdf-to-docx/`<br>Merge PDFs `/tools/pdf/pdf-merge/`<br>Excel to CSV `/tools/pdf/xlsx-to-csv/` |
+| **PDF & Files** | Convert PDF, Word, Excel and CSV files, extract PDF tables, and merge, split, optimise and watermark PDFs. | Sheets `/sheets/`<br>Excel & CSV import `/data-import/`<br>PDF to Word `/tools/pdf/pdf-to-docx/`<br>Merge PDFs `/tools/pdf/pdf-merge/`<br>Excel to CSV `/tools/pdf/xlsx-to-csv/` |
 | **Everyday** | Percentages, loans, dates, units, time zones, a Pomodoro timer and Markdown notes for daily work. | Notepad & code editor `/notes/`<br>Unit Converter `/tools/productivity/unit-converter/`<br>Pomodoro Timer `/tools/productivity/pomodoro-timer/` |
 
 ## Tools
@@ -352,3 +353,24 @@ Open at `/data-import/`. Files are processed on the device; nothing is uploaded.
 | 4. Review & clean | Trim spaces, remove empty rows, duplicates by identical rows or key columns, handle invalid and missing values, fix cells with undo; before/after counts; problems report. |
 | 5. Analyse | Group by any column; count, sum, average, min or max; date buckets; histograms; filter; bar, column, line and donut charts with table views. |
 | 6. Import | Confirmation summary and explicit consent; saved to My Documents. Export CSV, Excel, JSON and a summary at any time. |
+
+## Sheets
+
+Open at `/sheets/`. A spreadsheet editor that runs entirely in the browser. It is not a full Microsoft Excel replacement; the supported features are listed here.
+
+**48 supported functions:** `ABS`, `AND`, `AVERAGE`, `AVERAGEIF`, `CONCAT`, `CONCATENATE`, `COUNT`, `COUNTA`, `COUNTBLANK`, `COUNTIF`, `DATE`, `DAY`, `FALSE`, `IF`, `IFERROR`, `INT`, `ISBLANK`, `ISERROR`, `ISNUMBER`, `ISTEXT`, `LEFT`, `LEN`, `LOWER`, `MAX`, `MEDIAN`, `MID`, `MIN`, `MOD`, `MONTH`, `NOT`, `NOW`, `OR`, `POWER`, `PRODUCT`, `PROPER`, `RIGHT`, `ROUND`, `ROUNDDOWN`, `ROUNDUP`, `SQRT`, `SUM`, `SUMIF`, `TODAY`, `TRIM`, `TRUE`, `UPPER`, `VALUE`, `YEAR`.
+
+Operators: `+ - * / ^ & = <> < > <= >=`, unary minus, `%`, parentheses; cell references (`A1`, `$A$1`, `A$1`), ranges (`A1:B9`), whole columns (`A:A`) and other sheets (`Sheet2!A1`, `'Q1 Sales'!A1`). Errors: `#DIV/0!`, `#VALUE!`, `#REF!`, `#NAME?`, `#NUM!`, `#N/A`, and `#CIRC!` for circular references.
+
+| Area | What you can do |
+| --- | --- |
+| Workbooks | Create, rename, duplicate, delete; autosave; listed in My Documents and included in backups. |
+| Sheets | Add, rename (formulas follow), duplicate, reorder, delete with confirmation (formulas that used it show #REF!). |
+| Editing | Type or use the formula bar; F2; Enter/Tab/arrows; Ctrl+arrows; range selection; copy/cut/paste (tab-separated text from other apps too); fill down/right; undo/redo; right-click menus. |
+| Rows & columns | Insert/delete (formulas adjust), resize, fit width, hide/unhide columns, freeze top rows/left columns, add rows. |
+| Formatting | Bold, italic, underline, strikethrough, text and fill colour, alignment, wrap, borders; General, Number, Currency, Percent, Date, Date & time and Text formats with decimals. |
+| Data | Sort A→Z/Z→A (blanks last, header row kept), filters by values, blank/non-blank or type, find & replace, go to cell. |
+| Charts | Column, bar, line and donut charts from a range, updated live, with a table view. |
+| Import | CSV/TSV, XLSX, XLS (or a Smart Data Import dataset) as a new workbook or as new sheets. |
+| Export | XLSX (values, formulas with results, number formats, widths, hidden columns, filters), CSV (formula-injection protected), PDF, and an Atlas file that keeps all formatting. |
+| Limits | 100,000 rows × 500 columns per sheet, 50 sheets, 500,000 filled cells per workbook, 32,767 characters per cell. |

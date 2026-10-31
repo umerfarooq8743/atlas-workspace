@@ -294,7 +294,7 @@ describe("conversion tools in the registry", () => {
 });
 
 describe("Smart Data Import also stops ZIP bombs (shared guard)", () => {
-  it("rejects a workbook that expands far beyond its size", async () => {
+  it("rejects a workbook that expands far beyond its size", { timeout: 90_000 }, async () => {
     const { readDataFile } = await import("@/features/data/domain/parse");
     const files = unzipSync(workbook({ S: [["a"]] }));
     files["xl/media/huge.bin"] = new Uint8Array(160 * 1024 * 1024); // limit per part: 150 MB

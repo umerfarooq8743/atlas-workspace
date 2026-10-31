@@ -1,5 +1,5 @@
 import type { LucideIcon } from "lucide-react";
-import { FileSpreadsheet, FileStack, FileUser, FolderOpen, HelpCircle, LayoutTemplate, NotebookPen, PenTool, Settings, ShieldCheck, Wrench } from "lucide-react";
+import { FileSpreadsheet, Sheet, FileStack, FileUser, FolderOpen, HelpCircle, LayoutTemplate, NotebookPen, PenTool, Settings, ShieldCheck, Wrench } from "lucide-react";
 import { TOOL_CATEGORIES, categoryHref } from "./tool-registry";
 
 export interface NavItem {
@@ -25,6 +25,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { label: "Resume Templates", href: "/resume/templates/", icon: LayoutTemplate, description: "Browse 40+ original designs" },
       { label: "Notepad & Code", href: "/notes/", icon: NotebookPen, description: "Markdown notes and a Notepad++-style code editor" },
       { label: "Banner Studio", href: "/banners/", icon: PenTool, description: "Design social banners", match: ["/banners/edit"] },
+      { label: "Sheets", href: "/sheets/", icon: Sheet, description: "Spreadsheets with formulas, formatting, filters and charts" },
       { label: "Data Import & Insights", href: "/data-import/", icon: FileSpreadsheet, description: "Import CSV/Excel, check quality, clean and chart data" },
     ],
   },

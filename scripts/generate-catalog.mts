@@ -10,6 +10,8 @@ import { PRODUCT_AREAS } from "../src/config/product-areas";
 import { getCategory, isNewTool, TOOL_CATEGORIES, TOOLS, toolHref, toolsInCategory } from "../src/config/tool-registry";
 import { BANNER_CATEGORIES, BANNER_TEMPLATES } from "../src/features/banners/templates";
 import { TEMPLATE_CATEGORIES, TEMPLATE_LIST, type TemplateDefinition } from "../src/features/resume/templates/registry";
+import { SUPPORTED_FUNCTIONS } from "../src/features/sheets/domain/formula/evaluate";
+import { SHEET_LIMITS } from "../src/features/sheets/domain/model";
 
 /** GitHub heading anchor: lowercase, drop punctuation, spaces become hyphens. */
 const anchor = (s: string) => s.toLowerCase().replace(/[^a-z0-9 -]/g, "").replace(/ /g, "-");
@@ -44,6 +46,7 @@ out(
   "- [Banner sizes](#banner-sizes)",
   "- [Notepad & Code editor](#notepad--code-editor)",
   "- [Smart Data Import & Insights](#smart-data-import--insights)",
+  "- [Sheets](#sheets)",
   "",
   "## Product areas",
   "",
@@ -132,6 +135,27 @@ out(
   "| 4. Review & clean | Trim spaces, remove empty rows, duplicates by identical rows or key columns, handle invalid and missing values, fix cells with undo; before/after counts; problems report. |",
   "| 5. Analyse | Group by any column; count, sum, average, min or max; date buckets; histograms; filter; bar, column, line and donut charts with table views. |",
   "| 6. Import | Confirmation summary and explicit consent; saved to My Documents. Export CSV, Excel, JSON and a summary at any time. |",
+  "",
+  "## Sheets",
+  "",
+  "Open at `/sheets/`. A spreadsheet editor that runs entirely in the browser. It is not a full Microsoft Excel replacement; the supported features are listed here.",
+  "",
+  `**${SUPPORTED_FUNCTIONS.length} supported functions:** ${SUPPORTED_FUNCTIONS.map((f) => `\`${f}\``).join(", ")}.`,
+  "",
+  "Operators: `+ - * / ^ & = <> < > <= >=`, unary minus, `%`, parentheses; cell references (`A1`, `$A$1`, `A$1`), ranges (`A1:B9`), whole columns (`A:A`) and other sheets (`Sheet2!A1`, `'Q1 Sales'!A1`). Errors: `#DIV/0!`, `#VALUE!`, `#REF!`, `#NAME?`, `#NUM!`, `#N/A`, and `#CIRC!` for circular references.",
+  "",
+  "| Area | What you can do |",
+  "| --- | --- |",
+  "| Workbooks | Create, rename, duplicate, delete; autosave; listed in My Documents and included in backups. |",
+  "| Sheets | Add, rename (formulas follow), duplicate, reorder, delete with confirmation (formulas that used it show #REF!). |",
+  "| Editing | Type or use the formula bar; F2; Enter/Tab/arrows; Ctrl+arrows; range selection; copy/cut/paste (tab-separated text from other apps too); fill down/right; undo/redo; right-click menus. |",
+  "| Rows & columns | Insert/delete (formulas adjust), resize, fit width, hide/unhide columns, freeze top rows/left columns, add rows. |",
+  "| Formatting | Bold, italic, underline, strikethrough, text and fill colour, alignment, wrap, borders; General, Number, Currency, Percent, Date, Date & time and Text formats with decimals. |",
+  "| Data | Sort A→Z/Z→A (blanks last, header row kept), filters by values, blank/non-blank or type, find & replace, go to cell. |",
+  "| Charts | Column, bar, line and donut charts from a range, updated live, with a table view. |",
+  "| Import | CSV/TSV, XLSX, XLS (or a Smart Data Import dataset) as a new workbook or as new sheets. |",
+  "| Export | XLSX (values, formulas with results, number formats, widths, hidden columns, filters), CSV (formula-injection protected), PDF, and an Atlas file that keeps all formatting. |",
+  `| Limits | ${SHEET_LIMITS.maxRows.toLocaleString("en-US")} rows × ${SHEET_LIMITS.maxCols} columns per sheet, ${SHEET_LIMITS.maxSheets} sheets, ${SHEET_LIMITS.maxCells.toLocaleString("en-US")} filled cells per workbook, ${SHEET_LIMITS.maxCellChars.toLocaleString("en-US")} characters per cell. |`,
   "",
 );
 

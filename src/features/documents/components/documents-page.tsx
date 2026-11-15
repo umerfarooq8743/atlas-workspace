@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
-import { Code2, Copy, Download, FileDown, FileSpreadsheet, FileUp, FileUser, FolderOpen, LifeBuoy, MoreHorizontal, NotebookPen, PenLine, PenTool, Search, Table2, Trash2 } from "lucide-react";
+import { Code2, Copy, Download, FileDown, FileSpreadsheet, FileText, FileUp, FileUser, FolderOpen, LifeBuoy, MoreHorizontal, NotebookPen, PenLine, PenTool, Search, Table2, Trash2 } from "lucide-react";
 import { RenameDialog } from "@/components/dialogs/rename-dialog";
 import { PageContainer, PageHeader } from "@/components/layout/page-header";
 import { Button } from "@/components/ui/button";
@@ -22,8 +22,9 @@ import { describeStorageError } from "@/lib/storage/errors";
 import { subscribeStorageChanges } from "@/lib/storage/events";
 import { deleteQuarantined, listQuarantine, type DocumentKind, type QuarantinedRecord } from "@/lib/storage/repository";
 import { cn, formatRelativeTime, pluralize } from "@/lib/utils";
-import { bannerToItem, buildBackup, datasetToItem, deleteBannerWithAssets, KIND_LABELS, noteToItem, parseImport, resumeToItem, snippetToItem, workbookToItem, type LibraryItem, type ParsedImport } from "../services/library";
+import { bannerToItem, buildBackup, datasetToItem, deleteBannerWithAssets, KIND_LABELS, noteToItem, parseImport, resumeToItem, snippetToItem, workbookToItem, writerToItem, type LibraryItem, type ParsedImport } from "../services/library";
 import { workbookRepository } from "@/features/sheets/schemas/workbook";
+import { writerRepository } from "@/features/writer/schemas/document";
 import { datasetRepository } from "@/features/data/schemas/dataset";
 import { toCsv } from "@/features/data/domain/export";
 import { snippetRepository } from "../services/snippets";
@@ -33,7 +34,7 @@ import { StorageCard } from "./storage-card";
 type KindFilter = DocumentKind | "all";
 type Sort = "updated" | "created" | "name";
 
-const KIND_ICON: Record<DocumentKind, typeof FileUser> = { resume: FileUser, note: NotebookPen, banner: PenTool, snippet: Code2, dataset: Table2, workbook: FileSpreadsheet };
+const KIND_ICON: Record<DocumentKind, typeof FileUser> = { resume: FileUser, note: NotebookPen, banner: PenTool, snippet: Code2, dataset: Table2, workbook: FileSpreadsheet, document: FileText };
 
 const toolLink = (slug: string) => {
   const t = TOOL_BY_SLUG.get(slug);
@@ -47,13 +48,14 @@ export function DocumentsPage() {
   const snippets = useCollection(snippetRepository);
   const datasets = useCollection(datasetRepository);
   const workbooks = useCollection(workbookRepository);
+  const writerDocs = useCollection(writerRepository);
   const params = useSearchParams();
   const router = useRouter();
   const confirm = useConfirm();
   const [query, setQuery] = useState("");
   const [kind, setKind] = useState<KindFilter>(() => {
     const k = params.get("kind");
-    return k === "resume" || k === "note" || k === "banner" || k === "snippet" || k === "dataset" || k === "workbook" ? k : "all";
+    return k === "resume" || k === "note" || k === "banner" || k === "snippet" || k === "dataset" || k === "workbook" || k === "document" ? k : "all";
   });
   const [sort, setSort] = useState<Sort>("updated");
   const [renaming, setRenaming] = useState<LibraryItem | null>(null);
@@ -70,8 +72,8 @@ export function DocumentsPage() {
     });
   }, []);
 
-  const loading = resumes.loading || notes.loading || banners.loading || snippets.loading || datasets.loading || workbooks.loading;
-  const error = resumes.error || notes.error || banners.error || snippets.error || datasets.error || workbooks.error;
+  const loading = resumes.loading || notes.loading || banners.loading || snippets.loading || datasets.loading || workbooks.loading || writerDocs.loading;
+  const error = resumes.error || notes.error || banners.error || snippets.error || datasets.error || workbooks.error || writerDocs.error;
 
   const all = useMemo<LibraryItem[]>(
     () => [
@@ -81,12 +83,13 @@ export function DocumentsPage() {
       ...snippets.items.map((s) => snippetToItem(s, toolLink)),
       ...datasets.items.map(datasetToItem),
       ...workbooks.items.map(workbookToItem),
+      ...writerDocs.items.map(writerToItem),
     ],
-    [resumes.items, notes.items, banners.items, snippets.items, datasets.items, workbooks.items],
+    [resumes.items, notes.items, banners.items, snippets.items, datasets.items, workbooks.items, writerDocs.items],
   );
 
   const counts = useMemo(() => {
-    const c: Record<KindFilter, number> = { all: all.length, resume: 0, note: 0, banner: 0, snippet: 0, dataset: 0, workbook: 0 };
+    const c: Record<KindFilter, number> = { all: all.length, resume: 0, note: 0, banner: 0, snippet: 0, dataset: 0, workbook: 0, document: 0 };
     for (const i of all) c[i.kind]++;
     return c;
   }, [all]);
@@ -99,7 +102,7 @@ export function DocumentsPage() {
       .sort((a, b) => (sort === "name" ? a.title.localeCompare(b.title) : sort === "created" ? b.createdAt - a.createdAt : b.updatedAt - a.updatedAt));
   }, [all, kind, query, sort]);
 
-  const repoFor = (k: DocumentKind) => ({ resume: resumeRepository, note: noteRepository, banner: bannerRepository, snippet: snippetRepository, dataset: datasetRepository, workbook: workbookRepository })[k];
+  const repoFor = (k: DocumentKind) => ({ resume: resumeRepository, note: noteRepository, banner: bannerRepository, snippet: snippetRepository, dataset: datasetRepository, workbook: workbookRepository, document: writerRepository })[k];
 
   const exportItem = async (item: LibraryItem) => {
     try {
@@ -118,6 +121,11 @@ export function DocumentsPage() {
         const bytes = await exportXlsx(w.workbook);
         downloadBlob(new Blob([bytes.slice().buffer], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }), `${safeFilename(w.title, "workbook")}.xlsx`);
         toast.info(XLSX_EXPORT_LIMITS);
+      } else if (item.kind === "document") {
+        const d = await writerRepository.getOrThrow(item.id);
+        const { exportDocx } = await import("@/features/writer/domain/docx-export");
+        const bytes = await exportDocx(d);
+        downloadBlob(new Blob([bytes.slice().buffer], { type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" }), `${safeFilename(d.title, "document")}.docx`);
       } else {
         const doc = item.kind === "banner" ? await bannerRepository.getOrThrow(item.id) : await snippetRepository.getOrThrow(item.id);
         const backup = await buildBackup(item.kind === "banner" ? { banners: [doc as never] } : { snippets: [doc as never] });
@@ -159,7 +167,7 @@ export function DocumentsPage() {
   const exportAll = async () => {
     try {
       const backup = await buildBackup();
-      const total = backup.documents.resumes.length + backup.documents.notes.length + backup.documents.banners.length + backup.documents.snippets.length + backup.documents.datasets.length + backup.documents.workbooks.length;
+      const total = backup.documents.resumes.length + backup.documents.notes.length + backup.documents.banners.length + backup.documents.snippets.length + backup.documents.datasets.length + backup.documents.workbooks.length + backup.documents.documents.length;
       if (!total) return toast.info("There's nothing to back up yet.");
       downloadJson(backup, `atlas-workspace-backup-${new Date().toISOString().slice(0, 10)}`);
       toast.success(`Backed up ${pluralize(total, "document")}`);
@@ -176,6 +184,7 @@ export function DocumentsPage() {
     { id: "snippet", label: "Snippets" },
     { id: "dataset", label: "Datasets" },
     { id: "workbook", label: "Workbooks" },
+    { id: "document", label: "Documents" },
   ];
 
   return (

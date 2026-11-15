@@ -42,6 +42,7 @@ export function ImportDialog({ parsed, fileName, onClose }: { parsed: ParsedImpo
                     ["Snippets", counts.snippets],
                     ["Datasets", counts.datasets],
                     ["Workbooks", counts.workbooks],
+                    ["Documents", counts.documents],
                   ] as const
                 ).map(([label, n]) => (
                   <li key={label} className="flex items-center justify-between rounded-lg border border-border px-3 py-2">
@@ -98,8 +99,8 @@ export function ImportDialog({ parsed, fileName, onClose }: { parsed: ParsedImpo
               setBusy(true);
               try {
                 const r = await applyImport(parsed, strategy);
-                const imported = r.resumes.imported + r.notes.imported + r.banners.imported + r.snippets.imported + r.datasets.imported + r.workbooks.imported;
-                const skipped = r.resumes.skipped + r.notes.skipped + r.banners.skipped + r.snippets.skipped + r.datasets.skipped + r.workbooks.skipped;
+                const imported = r.resumes.imported + r.notes.imported + r.banners.imported + r.snippets.imported + r.datasets.imported + r.workbooks.imported + r.documents.imported;
+                const skipped = r.resumes.skipped + r.notes.skipped + r.banners.skipped + r.snippets.skipped + r.datasets.skipped + r.workbooks.skipped + r.documents.skipped;
                 toast.success(`Imported ${imported} document${imported === 1 ? "" : "s"}${skipped ? ` · ${skipped} skipped` : ""}`);
                 onClose();
               } catch (err) {

@@ -21,7 +21,8 @@ import { imageSize, safeLink, type Block, type DocModel, type ImageBlock, type L
 
 export const DOCX_LAYOUT_NOTE = "Headers and footers, fonts, colours, exact spacing, page layout and text-box positions are not carried over.";
 
-const STYLE_MAP = ["u => u", "strike => s", "p[style-name='Title'] => h1:fresh", "p[style-name='Subtitle'] => h2:fresh"];
+// Page breaks become a marker element so they survive conversion (mammoth drops them by default).
+const STYLE_MAP = ["u => u", "strike => s", "p[style-name='Title'] => h1:fresh", "p[style-name='Subtitle'] => h2:fresh", "br[type='page'] => hr.atlas-page-break"];
 
 const ALLOWED_IMAGE = new Set(["image/png", "image/jpeg", "image/gif"]);
 
@@ -196,6 +197,8 @@ class Builder {
     } else if (tag === "img") {
       const img = this.image(el);
       if (img) this.blocks.push(img);
+    } else if (tag === "hr") {
+      if (el.classList.contains("atlas-page-break")) this.blocks.push({ kind: "pageBreak" });
     } else {
       // Unknown wrappers (div, section, blockquote…): walk their children.
       const hasBlockChildren = Array.from(el.children).some((c) => /^(p|h[1-6]|ul|ol|table|div|blockquote)$/i.test(c.tagName));

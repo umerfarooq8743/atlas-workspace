@@ -12,7 +12,7 @@ import type { Block, DocModel, ListItem } from "./model";
  *  - lines in a clearly larger font than the body text become headings;
  *  - lines starting with •, -, – or "1." become list items;
  *  - runs of lines with two or more aligned segments become tables.
- * Scanned (image-only) pages contain no text; Atlas has no OCR, so they are
+ * Scanned (image-only) pages contain no text; Toolnest has no OCR, so they are
  * reported, never "converted" into empty output.
  *
  * The pdf.js module is injected so tests can use its Node build.
@@ -414,20 +414,20 @@ export const PDF_TO_DOCX_LIMITS = [
   "The layout is rebuilt from text positions, so exact visual fidelity is not guaranteed: fonts, colours, columns, spacing and positions are approximated.",
   "Headings are detected from larger text; tables from aligned columns. Check the result before you rely on it.",
   "Images, charts, form fields and annotations are not carried over.",
-  "Scanned or image-only pages contain no text. Atlas has no OCR, so their content cannot be converted.",
+  "Scanned or image-only pages contain no text. Toolnest has no OCR, so their content cannot be converted.",
 ];
 
 /** PDF → document model with honest warnings. */
 export async function readPdfAsModel(file: InputFile, options: PdfToDocOptions & { pages?: number[]; onProgress?: (done: number, total: number) => void }): Promise<{ model: DocModel; pageCount: number; imageOnlyPages: number[] }> {
   const res = await extractPdfText(file, { pages: options.pages, onProgress: options.onProgress });
   if (res.imageOnlyPages.length === res.pages.length) {
-    throw new ConversionError("no-content", "This PDF has no extractable text. It is probably a scanned document or made of images. Converting it would need OCR (text recognition), which Atlas does not have, so no file was created.");
+    throw new ConversionError("no-content", "This PDF has no extractable text. It is probably a scanned document or made of images. Converting it would need OCR (text recognition), which Toolnest does not have, so no file was created.");
   }
   const model = pagesToModel(
     res.pages.filter((p) => !res.imageOnlyPages.includes(p.page)),
     options,
   );
   const warnings: string[] = [];
-  if (res.imageOnlyPages.length) warnings.push(`Page${res.imageOnlyPages.length === 1 ? "" : "s"} ${res.imageOnlyPages.join(", ")} ${res.imageOnlyPages.length === 1 ? "has" : "have"} no text (probably scanned) and ${res.imageOnlyPages.length === 1 ? "is" : "are"} not in the output. Atlas has no OCR.`);
+  if (res.imageOnlyPages.length) warnings.push(`Page${res.imageOnlyPages.length === 1 ? "" : "s"} ${res.imageOnlyPages.join(", ")} ${res.imageOnlyPages.length === 1 ? "has" : "have"} no text (probably scanned) and ${res.imageOnlyPages.length === 1 ? "is" : "are"} not in the output. Toolnest has no OCR.`);
   return { model: { ...model, warnings }, pageCount: res.pageCount, imageOnlyPages: res.imageOnlyPages };
 }

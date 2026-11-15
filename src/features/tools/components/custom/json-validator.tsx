@@ -8,7 +8,7 @@ import { Pane } from "../pane";
 import { useToolInput } from "../tool-context";
 import { StatGrid } from "./shared";
 
-const SAMPLE = '{\n  "name": "Atlas",\n  "features": ["resumes", "tools"],\n  "private": true,\n  "version": 1,\n}';
+const SAMPLE = '{\n  "name": "Toolnest",\n  "features": ["resumes", "tools"],\n  "private": true,\n  "version": 1,\n}';
 
 export default function JsonValidatorTool() {
   const [input, setInput] = useToolInput(SAMPLE);

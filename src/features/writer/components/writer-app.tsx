@@ -157,6 +157,7 @@ function DocumentList() {
         </div>
       ) : sorted.length === 0 ? (
         <EmptyState
+          className="mt-6 rounded-2xl border border-dashed border-border-strong bg-surface/60"
           icon={<FileText />}
           title="No documents yet"
           description="Start a blank document or import a .docx file. Everything stays on your device."
@@ -171,7 +172,7 @@ function DocumentList() {
           {sorted.map((doc) => {
             const words = countWords(docToText(doc.content));
             return (
-              <li key={doc.id} className="relative flex items-start gap-3 rounded-xl border border-border bg-surface p-4 shadow-xs transition-shadow hover:shadow-md">
+              <li key={doc.id} className="relative flex items-start gap-3 rounded-xl border border-border bg-surface p-4 shadow-xs transition-[box-shadow,border-color,translate] duration-200 hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-md">
                 <FileText className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden />
                 <div className="min-w-0 flex-1">
                   <Link href={`/writer/?id=${encodeURIComponent(doc.id)}`} className="block truncate font-medium after:absolute after:inset-0 focus-visible:outline-none">

@@ -72,7 +72,7 @@ export function CommandPaletteProvider({ children }: { children: ReactNode }) {
             aria-describedby={undefined}
           >
             <DialogPrimitive.Title className="sr-only">Command palette</DialogPrimitive.Title>
-            <Command label="Search Atlas Workspace" loop className="flex max-h-[min(32rem,70vh)] flex-col">
+            <Command label="Search Toolnest" loop className="flex max-h-[min(32rem,70vh)] flex-col">
               <div className="flex items-center gap-2 border-b border-border px-4">
                 <Search className="size-4 text-muted-foreground" aria-hidden />
                 <Command.Input

@@ -16,7 +16,7 @@ export const RESUME_EXPORT_FORMAT = "atlas-resume";
 export function serializeResume(doc: ResumeDocument) {
   return {
     format: RESUME_EXPORT_FORMAT,
-    app: "Atlas Workspace",
+    app: "Toolnest",
     exportedAt: new Date().toISOString(),
     document: doc,
   };

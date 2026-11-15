@@ -108,7 +108,7 @@ export function DocumentsPage() {
     try {
       if (item.kind === "resume") {
         const doc = await resumeRepository.getOrThrow(item.id);
-        downloadJson(serializeResume(doc), `${safeFilename(doc.title, "resume")}.atlas-resume`);
+        downloadJson(serializeResume(doc), `${safeFilename(doc.title, "resume")}.toolnest-resume`);
       } else if (item.kind === "note") {
         const n = await noteRepository.getOrThrow(item.id);
         downloadText(noteToMarkdown(n), safeFilename(item.title, "note"), "md");
@@ -129,7 +129,7 @@ export function DocumentsPage() {
       } else {
         const doc = item.kind === "banner" ? await bannerRepository.getOrThrow(item.id) : await snippetRepository.getOrThrow(item.id);
         const backup = await buildBackup(item.kind === "banner" ? { banners: [doc as never] } : { snippets: [doc as never] });
-        downloadJson(backup, `${safeFilename(item.title, item.kind)}.atlas-${item.kind}`);
+        downloadJson(backup, `${safeFilename(item.title, item.kind)}.toolnest-${item.kind}`);
       }
     } catch (err) {
       toast.error(describeStorageError(err));
@@ -169,7 +169,7 @@ export function DocumentsPage() {
       const backup = await buildBackup();
       const total = backup.documents.resumes.length + backup.documents.notes.length + backup.documents.banners.length + backup.documents.snippets.length + backup.documents.datasets.length + backup.documents.workbooks.length + backup.documents.documents.length;
       if (!total) return toast.info("There's nothing to back up yet.");
-      downloadJson(backup, `atlas-workspace-backup-${new Date().toISOString().slice(0, 10)}`);
+      downloadJson(backup, `toolnest-backup-${new Date().toISOString().slice(0, 10)}`);
       toast.success(`Backed up ${pluralize(total, "document")}`);
     } catch (err) {
       toast.error(describeStorageError(err));
@@ -207,7 +207,7 @@ export function DocumentsPage() {
 
       <div className="mt-8 grid gap-6 lg:grid-cols-[1fr_22rem]">
         <div className="min-w-0">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+          <div className="flex flex-col gap-3 2xl:flex-row 2xl:items-center">
             <div className="flex flex-wrap gap-1" role="group" aria-label="Filter by type">
               {FILTERS.map((f) => (
                 <button
@@ -218,19 +218,19 @@ export function DocumentsPage() {
                     setKind(f.id);
                     router.replace(f.id === "all" ? "/documents/" : `/documents/?kind=${f.id}`, { scroll: false });
                   }}
-                  className={cn("inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-[13px] font-medium transition-colors", kind === f.id ? "border-primary bg-primary text-primary-foreground" : "border-border bg-surface text-muted-foreground hover:text-foreground")}
+                  className={cn("inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-[13px] font-medium transition-colors", kind === f.id ? "border-primary bg-primary text-primary-foreground shadow-xs" : "border-border bg-surface text-muted-foreground hover:border-border-strong hover:text-foreground")}
                 >
                   {f.label}
                   <span className={cn("tabular-nums", kind === f.id ? "text-primary-foreground/80" : "text-muted-foreground")}>{counts[f.id]}</span>
                 </button>
               ))}
             </div>
-            <div className="flex flex-1 gap-2 sm:justify-end">
+            <div className="flex flex-1 gap-2 2xl:justify-end">
               <div className="relative min-w-0 flex-1 sm:max-w-64">
                 <Search className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
                 <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search documents" aria-label="Search documents" className="h-8 pl-8 text-[13px]" />
               </div>
-              <NativeSelect value={sort} onChange={(e) => setSort(e.target.value as Sort)} aria-label="Sort documents" className="h-8 w-36 text-[13px]">
+              <NativeSelect value={sort} onChange={(e) => setSort(e.target.value as Sort)} aria-label="Sort documents" className="h-8 w-32 shrink-0 text-[13px] sm:w-36">
                 <option value="updated">Last modified</option>
                 <option value="created">Date created</option>
                 <option value="name">Name</option>
@@ -255,7 +255,7 @@ export function DocumentsPage() {
               <EmptyState
                 icon={<FolderOpen />}
                 title={all.length === 0 ? "Nothing saved yet" : "No matching documents"}
-                description={all.length === 0 ? "Create a resume, note or banner and it will appear here." : "Try a different search or filter."}
+                description={all.length === 0 ? "Create a resume, document, workbook, note or banner and it will appear here." : "Try a different search or filter."}
                 action={
                   all.length === 0 ? (
                     <>
@@ -278,8 +278,8 @@ export function DocumentsPage() {
                   const Icon = KIND_ICON[item.kind];
                   return (
                     <li key={`${item.kind}-${item.id}`} className="group flex items-center gap-3 px-4 py-3 transition-colors hover:bg-accent/40">
-                      <Link href={item.href} className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-border bg-surface-sunken" aria-hidden tabIndex={-1}>
-                        {item.thumbnail ? <img src={item.thumbnail} alt="" className="size-full object-cover" /> : <Icon className="size-4.5 text-muted-foreground" />}
+                      <Link href={item.href} className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-primary/10 bg-primary-soft" aria-hidden tabIndex={-1}>
+                        {item.thumbnail ? <img src={item.thumbnail} alt="" className="size-full object-cover" /> : <Icon className="size-4.5 text-primary-soft-foreground" />}
                       </Link>
                       <div className="min-w-0 flex-1">
                         <Link href={item.href} className="block truncate text-sm font-medium hover:text-primary">

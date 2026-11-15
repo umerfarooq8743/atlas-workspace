@@ -10,6 +10,7 @@ import {
   Lora,
   Manrope,
   Playfair_Display,
+  Plus_Jakarta_Sans,
   Source_Serif_4,
   Space_Grotesk,
 } from "next/font/google";
@@ -17,6 +18,8 @@ import {
 /* Interface fonts (preloaded). */
 export const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin", "latin-ext"] });
 export const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin", "latin-ext"] });
+/** Display face for headings across the app. */
+export const jakarta = Plus_Jakarta_Sans({ variable: "--font-jakarta", subsets: ["latin", "latin-ext"], weight: ["500", "600", "700", "800"] });
 export const instrumentSerif = Instrument_Serif({
   variable: "--font-instrument-serif",
   subsets: ["latin", "latin-ext"],
@@ -49,6 +52,7 @@ export const dmSerif = DM_Serif_Display({ variable: "--font-dm-serif", subsets: 
 export const fontVariableClasses = [
   geistSans,
   geistMono,
+  jakarta,
   instrumentSerif,
   inter,
   manrope,

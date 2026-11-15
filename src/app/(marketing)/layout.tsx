@@ -14,11 +14,11 @@ export default function MarketingLayout({ children }: LayoutProps<"/">) {
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[var(--z-toast)] focus:rounded-md focus:bg-primary focus:px-3 focus:py-2 focus:text-sm focus:text-primary-foreground">
         Skip to content
       </a>
-      <header className="sticky top-0 z-[var(--z-header)] border-b border-border/70 bg-background/80 backdrop-blur-md">
+      <header className="sticky top-0 z-[var(--z-header)] glass border-b border-border/70">
         <div className="mx-auto flex h-16 max-w-7xl items-center gap-6 px-4 sm:px-6 lg:px-8">
           <Logo />
           <nav aria-label="Primary" className="hidden items-center gap-0.5 lg:flex">
-            {MARKETING_LINKS.map((l) => (
+            {[{ label: "Workspace", href: "/dashboard/" }, { label: "All tools", href: "/tools/" }, { label: "Resume templates", href: "/resume/templates/" }, { label: "How it works", href: "/#how-it-works" }].map((l) => (
               <Link key={l.href} href={l.href} className="rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground">
                 {l.label}
               </Link>
@@ -27,7 +27,7 @@ export default function MarketingLayout({ children }: LayoutProps<"/">) {
           <div className="ml-auto flex items-center gap-2">
             <ThemeToggle />
             <Button asChild variant="primary" size="sm" className="hidden sm:inline-flex">
-              <Link href="/documents/">
+              <Link href="/dashboard/">
                 Open workspace <ArrowRight />
               </Link>
             </Button>
@@ -38,7 +38,7 @@ export default function MarketingLayout({ children }: LayoutProps<"/">) {
       <main id="main" className="flex-1">
         {children}
       </main>
-      <footer className="border-t border-border bg-surface-sunken/60">
+      <footer data-home-intro-target className="border-t border-border bg-surface-sunken/60">
         <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-[1.4fr_1fr_1fr_1fr] lg:px-8">
           <div>
             <Logo />

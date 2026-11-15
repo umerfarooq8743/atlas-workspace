@@ -18,6 +18,8 @@ const loading = () => (
 
 /* Each custom tool is code-split so a page only downloads what it needs. */
 const CUSTOM_TOOLS: Record<string, ComponentType> = {
+  "zip-archive": dynamic(() => import("@/features/files/components/file-tools").then((module) => module.ZipArchiveTool), { loading }),
+  "batch-file-renamer": dynamic(() => import("@/features/files/components/file-tools").then((module) => module.BatchRenamerTool), { loading }),
   "case-converter": dynamic(() => import("./custom/case-converter"), { loading }),
   "word-counter": dynamic(() => import("./custom/word-counter"), { loading }),
   "text-diff": dynamic(() => import("./custom/text-diff"), { loading }),

@@ -277,7 +277,7 @@ export const Grid = memo(function Grid(props: GridProps) {
             data-row={r}
             data-col={c}
             data-cell={`${colName(c)}${r + 1}`}
-            title={isError(value) ? (value.message ?? value.error) : unsupported ? "Atlas can't calculate this formula; showing the value saved in the file." : text.length > 20 ? text : undefined}
+            title={isError(value) ? (value.message ?? value.error) : unsupported ? "Toolnest can't calculate this formula; showing the value saved in the file." : text.length > 20 ? text : undefined}
             className={cn(
               "absolute flex overflow-hidden whitespace-pre border-b border-r border-border/70 px-1.5 py-0.5 text-[13px] leading-[18px] text-foreground",
               inSel && !isActive && "bg-primary/10",

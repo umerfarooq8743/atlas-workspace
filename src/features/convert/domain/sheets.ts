@@ -287,8 +287,8 @@ export async function sheetsToPdf(sheets: Array<{ name: string; rows: RawCell[][
       void gi;
     }
   }
-  doc.setCreator("Atlas Workspace");
-  doc.setProducer("Atlas Workspace (pdf-lib)");
+  doc.setCreator("Toolnest");
+  doc.setProducer("Toolnest (pdf-lib)");
   const warnings: string[] = [];
   if (o.scaleMode === "fit-width" && smallest <= MIN_SIZE + 0.01 && columnGroupsUsed > 1) warnings.push("The sheet is too wide to fit on one page even at the smallest readable text size, so extra columns continue on following pages.");
   else if (columnGroupsUsed > 1) warnings.push("Some columns did not fit across the page and continue on following pages (printed down, then across).");

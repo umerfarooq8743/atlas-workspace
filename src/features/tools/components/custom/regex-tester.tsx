@@ -12,7 +12,7 @@ import { Panel } from "./shared";
 
 const SAMPLE_TEXT = `Order #1042 shipped to ana@example.com on 2026-03-15.
 Order #987 pending for kenji.t@example.dev since 2026-02-28.
-Contact support@atlas.local for help.`;
+Contact support@example.com for help.`;
 
 const FLAGS = [
   { flag: "g", label: "global" },

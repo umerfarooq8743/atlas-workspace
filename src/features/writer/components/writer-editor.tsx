@@ -147,7 +147,7 @@ export function WriterEditor({ doc: initial, importWarnings: initialWarnings = [
       transformPastedHTML: (html) => {
         const report = { removedImages: 0 };
         const out = sanitizePastedHtml(html, report);
-        if (report.removedImages) toast.info(`${report.removedImages} pasted image${report.removedImages === 1 ? " was" : "s were"} not loaded: Atlas never fetches images from other websites. Save the image and insert it from your device.`);
+        if (report.removedImages) toast.info(`${report.removedImages} pasted image${report.removedImages === 1 ? " was" : "s were"} not loaded: Toolnest never fetches images from other websites. Save the image and insert it from your device.`);
         return out;
       },
       handlePaste: (view, event) => {
@@ -279,7 +279,7 @@ export function WriterEditor({ doc: initial, importWarnings: initialWarnings = [
       } else if (kind === "txt") {
         downloadText(`﻿${docToText(current.content).replace(/\n/g, "\r\n")}`, name, "txt");
       } else {
-        downloadJson(await buildBackup({ documents: [current] }), `${name}.atlas-document`);
+        downloadJson(await buildBackup({ documents: [current] }), `${name}.toolnest-document`);
       }
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Export failed.");
@@ -410,7 +410,7 @@ export function WriterEditor({ doc: initial, importWarnings: initialWarnings = [
               <DropdownMenuItem onSelect={() => void exportAs("pdf")}>PDF</DropdownMenuItem>
               <DropdownMenuItem onSelect={() => void exportAs("txt")}>Plain text (.txt)</DropdownMenuItem>
               <DropdownMenuSeparator />
-              <DropdownMenuItem onSelect={() => void exportAs("atlas")}>Atlas file (exact copy)</DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => void exportAs("atlas")}>Toolnest file (exact copy)</DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
           <Button size="sm" variant={panel ? "soft" : "secondary"} aria-pressed={panel} onClick={() => setPanel((v) => !v)}>

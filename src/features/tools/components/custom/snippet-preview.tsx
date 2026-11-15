@@ -7,7 +7,7 @@ import { SandboxFrame } from "./sandbox-frame";
 
 const HTML = `<div class="stack">
   <span class="pill">New</span>
-  <h1>Hello, Atlas</h1>
+  <h1>Hello, Toolnest</h1>
   <p>Edit the HTML and CSS panes; the preview updates instantly.</p>
   <button class="btn">Primary action</button>
 </div>`;

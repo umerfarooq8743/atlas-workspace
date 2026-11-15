@@ -27,7 +27,7 @@ export function ExportPdfDialog({
         <DialogHeader>
           <DialogTitle>Download as PDF</DialogTitle>
           <DialogDescription>
-            Atlas opens a print-ready view and uses your browser&apos;s built-in PDF engine. Text stays selectable, links stay clickable and nothing is uploaded.
+            Toolnest opens a print-ready view and uses your browser&apos;s built-in PDF engine. Text stays selectable, links stay clickable and nothing is uploaded.
           </DialogDescription>
         </DialogHeader>
         <DialogBody className="space-y-4">
@@ -48,7 +48,7 @@ export function ExportPdfDialog({
               In the print dialog, set <span className="font-medium text-foreground">Destination</span> to <span className="font-medium text-foreground">Save as PDF</span>.
             </li>
             <li>
-              Keep <span className="font-medium text-foreground">Margins: Default</span> and <span className="font-medium text-foreground">Scale: 100%</span>. Atlas already sets the page size and margins.
+              Keep <span className="font-medium text-foreground">Margins: Default</span> and <span className="font-medium text-foreground">Scale: 100%</span>. Toolnest already sets the page size and margins.
             </li>
             <li>
               If you see a date or web address on the page, turn off <span className="font-medium text-foreground">Headers and footers</span>.

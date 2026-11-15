@@ -458,7 +458,7 @@ function power(x: number, y: number): Value {
 export const SUPPORTED_FUNCTIONS = [...Object.keys(FUNCTIONS), "IF", "IFERROR"].sort();
 const SUPPORTED = new Set(SUPPORTED_FUNCTIONS);
 
-/** Functions in a formula that Atlas can't evaluate (empty when all are supported or it doesn't parse). */
+/** Functions in a formula that Toolnest can't evaluate (empty when all are supported or it doesn't parse). */
 export function unsupportedFunctions(formula: string): string[] {
   const ast = parseCached(formula);
   if (ast instanceof FormulaSyntaxError) return [];
@@ -532,7 +532,7 @@ export class Engine {
     } finally {
       this.stack.delete(key);
     }
-    // Formulas Atlas can't evaluate keep the value the file was saved with.
+    // Formulas Toolnest can't evaluate keep the value the file was saved with.
     if (isError(v) && v.error === "#NAME?" && cell.c !== undefined && (parseCached(cell.f) instanceof FormulaSyntaxError || unsupportedFunctions(cell.f).length)) v = cell.c;
     if (isError(v) && v.error === "#CIRC!") {
       // Every cell on the cycle reports the circular reference.
@@ -667,7 +667,7 @@ export class Engine {
       return isError(v) ? (this.single(node.args[1]!, s) ?? 0) : (v ?? 0);
     }
     const fn = FUNCTIONS[name];
-    if (!fn) return err("#NAME?", `Atlas doesn't support the function ${name}.`);
+    if (!fn) return err("#NAME?", `Toolnest doesn't support the function ${name}.`);
     const args = node.args.map((a) => this.eval(a, s));
     // Errors in direct (non-range) arguments propagate, except for IS* checks.
     if (!name.startsWith("IS")) {

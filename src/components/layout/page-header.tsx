@@ -47,16 +47,17 @@ export function PageHeader({
   className?: string;
 }) {
   return (
-    <div className={cn("flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between", className)}>
+    <div className={cn("module-header relative flex flex-col gap-5 overflow-hidden rounded-2xl border border-border bg-surface p-5 shadow-xs sm:flex-row sm:items-end sm:justify-between sm:p-7", className)}>
       <div className="min-w-0">
-        {breadcrumbs && <Breadcrumbs items={breadcrumbs} className="mb-3" />}
+        {breadcrumbs && <Breadcrumbs items={breadcrumbs} className="mb-3 md:hidden" />}
+        <p className="eyebrow eyebrow-line mb-4">Your workspace</p>
         <div className="flex items-center gap-3">
           {icon && (
-            <div className="flex size-10 shrink-0 items-center justify-center rounded-lg border border-border bg-surface text-primary shadow-xs [&_svg]:size-5">
+            <div className="icon-tile flex size-11 shrink-0 items-center justify-center [&_svg]:size-5">
               {icon}
             </div>
           )}
-          <h1 className="text-2xl font-semibold tracking-tight text-balance sm:text-[28px]">{title}</h1>
+          <h1 className="font-display text-2xl text-balance sm:text-[30px]">{title}</h1>
         </div>
         {description && <p className="mt-2 max-w-2xl text-[15px] text-muted-foreground text-pretty">{description}</p>}
       </div>
@@ -67,7 +68,7 @@ export function PageHeader({
 
 export function PageContainer({ children, className, width = "default" }: { children: ReactNode; className?: string; width?: "default" | "wide" | "narrow" }) {
   return (
-    <div className={cn("mx-auto w-full px-4 py-8 sm:px-6 lg:px-8 lg:py-10", width === "wide" ? "max-w-[1400px]" : width === "narrow" ? "max-w-3xl" : "max-w-6xl", className)}>
+    <div className={cn("page-enter mx-auto w-full px-4 py-8 sm:px-6 lg:px-8 lg:py-10", width === "wide" ? "max-w-[1400px]" : width === "narrow" ? "max-w-3xl" : "max-w-6xl", className)}>
       {children}
     </div>
   );

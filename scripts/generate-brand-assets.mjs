@@ -58,11 +58,11 @@ const icoImages = [];
 for (const size of icoSizes) icoImages.push({ size, data: await renderSquare(size) });
 writeFileSync(out("src/app/favicon.ico"), buildIco(icoImages));
 // iOS adds its own rounded corners, so the apple icon is a full-bleed square.
-writeFileSync(out("src/app/apple-icon.png"), await renderSquare(180, { radius: false, background: "#0f6e78" }));
+writeFileSync(out("src/app/apple-icon.png"), await renderSquare(180, { radius: false, background: "#4f46e5" }));
 writeFileSync(out("public/icons/icon-192.png"), await renderSquare(192));
 writeFileSync(out("public/icons/icon-512.png"), await renderSquare(512));
 // Maskable icons keep the mark inside the central safe zone (~80%).
-writeFileSync(out("public/icons/icon-maskable-512.png"), await renderSquare(512, { padding: 64, background: "#0f6e78", radius: false }));
+writeFileSync(out("public/icons/icon-maskable-512.png"), await renderSquare(512, { padding: 64, background: "#4f46e5", radius: false }));
 writeFileSync(out("public/logo.png"), await renderSquare(512));
 
 // Social share image (1200 × 630)
@@ -72,22 +72,22 @@ await page.setContent(`<!doctype html><html><head>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&display=block" rel="stylesheet">
 <style>
   *{box-sizing:border-box;margin:0}
-  body{width:1200px;height:630px;font-family:Inter,system-ui,sans-serif;color:#f0fdfa;overflow:hidden;
-    background:radial-gradient(900px 500px at 85% 10%,rgba(20,184,166,.28),transparent 60%),radial-gradient(700px 420px at 0% 100%,rgba(245,184,61,.16),transparent 60%),linear-gradient(135deg,#0b1d2b,#0f2f3a 55%,#0f3d46)}
+  body{width:1200px;height:630px;font-family:Inter,system-ui,sans-serif;color:#f5f3ff;overflow:hidden;
+    background:radial-gradient(900px 500px at 85% 10%,rgba(124,92,246,.32),transparent 60%),radial-gradient(700px 420px at 0% 100%,rgba(245,184,61,.16),transparent 60%),linear-gradient(135deg,#0d1230,#161b46 55%,#2a1f63)}
   .grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);background-size:48px 48px;mask-image:linear-gradient(90deg,#000 30%,transparent 90%)}
   .wrap{position:relative;padding:72px 80px;height:100%;display:flex;flex-direction:column}
   .brand{display:flex;align-items:center;gap:20px}
   .brand svg{width:84px;height:84px;filter:drop-shadow(0 10px 24px rgba(0,0,0,.35))}
-  .name{font-size:40px;font-weight:700;letter-spacing:-.02em}.name i{font-family:'Instrument Serif',serif;font-weight:400;font-size:46px;color:#99f6e4;margin-left:6px}
-  h1{margin-top:52px;font-family:'Instrument Serif',Georgia,serif;font-weight:400;font-size:82px;line-height:1.02;letter-spacing:-.015em;max-width:900px}
-  h1 em{color:#5eead4}
+  .name{font-size:40px;font-weight:700;letter-spacing:-.02em}.name i{font-family:'Instrument Serif',serif;font-weight:400;font-size:46px;color:#c4b5fd;margin-left:6px}
+  h1{margin-top:52px;font-family:Inter,system-ui,sans-serif;font-weight:700;font-size:70px;line-height:1.02;letter-spacing:-.015em;max-width:900px}
+  h1 em{color:#a5b4fc}
   .chips{margin-top:auto;display:flex;gap:14px;flex-wrap:wrap}
   .chip{padding:12px 22px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);font-size:24px;font-weight:500}
   .chip b{color:#f5b83d}
 </style></head><body><div class="grid"></div><div class="wrap">
-  <div class="brand">${logoInline}<div class="name">Atlas<i>Workspace</i></div></div>
-  <h1>Resumes, notes, banners &amp; <em>60+ tools</em>, private in your browser.</h1>
-  <div class="chips"><span class="chip"><b>●</b> No sign-up</span><span class="chip">PDF resume export</span><span class="chip">JSON &amp; developer tools</span><span class="chip">Nothing uploaded</span></div>
+  <div class="brand">${logoInline}<div class="name">Tool<span style="color:#c4b5fd">nest</span></div></div>
+  <h1>Create. Convert.<br><em>Get things done.</em></h1>
+  <div class="chips"><span class="chip"><b>●</b> No sign-up</span><span class="chip">Word, PDF &amp; Excel</span><span class="chip">Nothing uploaded</span></div>
 </div></body></html>`);
 await page.evaluate(() => document.fonts.ready);
 await page.waitForTimeout(300);

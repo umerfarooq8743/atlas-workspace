@@ -14,7 +14,7 @@ import { dateToSerial, displayValue, isError, parseInput, validYmd, valueText } 
  * Import and export. Files are untrusted: Phase 2's validators decide the
  * real format from the bytes, XLSX archives are inflated under ZIP-bomb
  * limits first, formulas from files are never run as code (they go through
- * Atlas's own parser), and nothing is silently dropped: anything that can't
+ * Toolnest's own parser), and nothing is silently dropped: anything that can't
  * be imported is listed in `warnings`.
  */
 
@@ -70,7 +70,7 @@ export function sheetFromText(wb: Workbook, name: string, rows: string[][]): { w
   return { wb: next, sheet: { ...sheet, cells } };
 }
 
-/** Maps an Excel number format code to Atlas's formats. */
+/** Maps an Excel number format code to Toolnest's formats. */
 export function numFmtFromExcel(code: string | undefined): Style {
   if (!code || code === "General") return {};
   if (code === "@") return { numFmt: "text" };
@@ -141,7 +141,7 @@ async function importWorkbookFile(file: InputFile, format: "xlsx" | "xls"): Prom
         if (!x || (x.t === "z" && !x.f)) continue;
         const cell: Cell = {};
         if (x.f) {
-          // Formulas are stored as text and evaluated by Atlas's own interpreter.
+          // Formulas are stored as text and evaluated by Toolnest's own interpreter.
           const f = x.f.replace(/^_xlfn\./i, "").replace(/_xlfn\./gi, "");
           cell.f = f;
           const cached = cachedValue(x);
@@ -193,8 +193,8 @@ async function importWorkbookFile(file: InputFile, format: "xlsx" | "xls"): Prom
   if (!wb.sheets.length) throw new ConversionError("no-content", "The workbook has no sheets.");
   const total = wb.sheets.reduce((n, s) => n + Object.values(s.cells).reduce((m, r) => m + Object.keys(r).length, 0), 0);
   if (total > SHEET_LIMITS.maxCells) throw new ConversionError("limit", `The workbook has ${total.toLocaleString()} filled cells. The limit is ${SHEET_LIMITS.maxCells.toLocaleString()} so the browser stays responsive.`);
-  if (unsupported) warnings.push(`${unsupported} formula${unsupported === 1 ? " uses" : "s use"} functions Atlas can't calculate (${[...unsupportedNames].slice(0, 6).join(", ")}${unsupportedNames.size > 6 ? "…" : ""}). They are kept, and show the value saved in the file until you change them.`);
-  if (unreadable) warnings.push(`${unreadable} formula${unreadable === 1 ? " uses" : "s use"} syntax Atlas can't read (for example table references or array formulas). They are kept and show the value saved in the file.`);
+  if (unsupported) warnings.push(`${unsupported} formula${unsupported === 1 ? " uses" : "s use"} functions Toolnest can't calculate (${[...unsupportedNames].slice(0, 6).join(", ")}${unsupportedNames.size > 6 ? "…" : ""}). They are kept, and show the value saved in the file until you change them.`);
+  if (unreadable) warnings.push(`${unreadable} formula${unreadable === 1 ? " uses" : "s use"} syntax Toolnest can't read (for example table references or array formulas). They are kept and show the value saved in the file.`);
   if (merges) warnings.push(`${merges} merged cell area${merges === 1 ? " was" : "s were"} unmerged; each value stays in its top-left cell.`);
   warnings.push("Cell styles (fonts, colours, borders), charts, images, comments, conditional formatting and data validation in the file are not imported. Values, formulas, number formats, column widths and hidden columns are.");
   return { workbook: { ...wb, activeSheet: 0 }, format, warnings };
@@ -219,7 +219,7 @@ export async function importFile(file: InputFile): Promise<ImportResult> {
 
 /* --------------------------------- Export --------------------------------- */
 
-/** Excel number format code for an Atlas style. */
+/** Excel number format code for an Toolnest style. */
 export function excelNumFmt(style: Style): string | undefined {
   const d = style.decimals;
   const dec = (n: number) => (n > 0 ? `.${"0".repeat(n)}` : "");
@@ -248,7 +248,7 @@ const ERROR_CODES: Record<string, number> = { "#NULL!": 0x00, "#DIV/0!": 0x07, "
 /**
  * XLSX with values, formulas (plus their computed results, so other apps
  * show numbers before recalculating), number formats, column widths,
- * hidden columns and autofilter ranges. Atlas's text styles, colours,
+ * hidden columns and autofilter ranges. Toolnest's text styles, colours,
  * borders, frozen panes and charts are not written (see `XLSX_EXPORT_LIMITS`).
  */
 export async function exportXlsx(wb: Workbook, engine: Engine = new Engine(wb)): Promise<Uint8Array> {
@@ -290,7 +290,7 @@ export async function exportXlsx(wb: Workbook, engine: Engine = new Engine(wb)):
   return new Uint8Array(XLSX.write(book, { type: "array", bookType: "xlsx", compression: true }) as ArrayBuffer);
 }
 
-export const XLSX_EXPORT_LIMITS = "Bold/italic, colours, fills, borders, alignment, wrapping, frozen panes and charts are kept in Atlas (and in backups) but are not written to .xlsx files. Values, formulas, number formats, column widths, hidden columns and filters are.";
+export const XLSX_EXPORT_LIMITS = "Bold/italic, colours, fills, borders, alignment, wrapping, frozen panes and charts are kept in Toolnest (and in backups) but are not written to .xlsx files. Values, formulas, number formats, column widths, hidden columns and filters are.";
 
 /** Values of a sheet as shown (formulas computed). Dates become ISO text; numbers stay numbers. */
 export function sheetValues(wb: Workbook, s: number, engine: Engine, options: { visibleOnly?: boolean; formatted?: boolean } = {}): RawCell[][] {

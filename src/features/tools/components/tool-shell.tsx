@@ -106,15 +106,16 @@ export function ToolShell({ slug, children, saveable = true }: { slug: string; c
 
   return (
     <ToolProvider slug={slug}>
-      <div className="mx-auto w-full max-w-[1500px] px-4 py-6 sm:px-6 lg:px-8" data-tone={category.tone}>
-        <Breadcrumbs items={[{ label: "Tools", href: "/tools/" }, { label: category.name, href: categoryHref(category.id) }, { label: tool.name }]} />
-        <div className="mt-4 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+      <div className="page-enter mx-auto w-full max-w-[1500px] px-4 py-6 sm:px-6 lg:px-8" data-tone={category.tone}>
+        <Breadcrumbs items={[{ label: "Tools", href: "/tools/" }, { label: category.name, href: categoryHref(category.id) }, { label: tool.name }]} className="md:hidden" />
+        <div className="module-header mt-4 flex flex-col gap-4 rounded-2xl border border-border bg-surface p-5 shadow-xs sm:flex-row sm:items-start sm:justify-between sm:p-6">
           <div className="flex min-w-0 items-start gap-3">
-            <div className="tone-icon size-10 shrink-0 shadow-xs">
+            <div className="icon-tile size-11 shrink-0">
               <Icon className="size-5" aria-hidden />
             </div>
             <div className="min-w-0">
-              <h1 className="flex flex-wrap items-center gap-2 text-xl font-semibold tracking-tight sm:text-2xl">
+              <p className="eyebrow mb-2">{category.name}</p>
+              <h1 className="font-display flex flex-wrap items-center gap-2 text-xl sm:text-2xl">
                 {tool.name}
                 {isNewTool(tool) && <Badge tone="primary">New</Badge>}
               </h1>

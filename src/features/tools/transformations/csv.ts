@@ -1,4 +1,5 @@
 import Papa from "papaparse";
+import { protectFormula } from "@/features/data/domain/export";
 
 /* CSV parsing, validation and cleanup, shared by the CSV viewer tool. */
 
@@ -14,7 +15,7 @@ export function parseCsv(text: string, delimiter: "auto" | "," | ";" | "\t" | "|
   const data = res.data;
   const issues = res.errors.slice(0, 20).map((e) => `Row ${(e.row ?? 0) + 1}: ${e.message}`);
   if (data.length === 0) return { header: [], rows: [], delimiter: res.meta.delimiter, issues };
-  const width = Math.max(...data.map((r) => r.length));
+  const width = data.reduce((max, row) => Math.max(max, row.length), 0);
   const header = hasHeader ? data[0]!.map((h, i) => h.trim() || `Column ${i + 1}`) : Array.from({ length: width }, (_, i) => `Column ${i + 1}`);
   while (header.length < width) header.push(`Column ${header.length + 1}`);
   const rows = (hasHeader ? data.slice(1) : data).map((r) => (r.length < width ? [...r, ...Array<string>(width - r.length).fill("")] : r));
@@ -61,7 +62,7 @@ export function cleanCsv(t: CsvTable, o: CleanCsvOptions): { table: CsvTable; re
 }
 
 export function toCsv(t: CsvTable, delimiter = ","): string {
-  return Papa.unparse({ fields: t.header, data: t.rows }, { delimiter });
+  return Papa.unparse({ fields: t.header.map(protectFormula), data: t.rows.map((row) => row.map(protectFormula)) }, { delimiter });
 }
 
 /** Very small type guess per column, used for display and sorting. */

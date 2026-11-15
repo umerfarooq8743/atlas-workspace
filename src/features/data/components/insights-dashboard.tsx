@@ -12,7 +12,7 @@ import { AnalyzePanel, type AnalyzeColumn, type BuilderPreset } from "./analyze-
 import { BarChart, ColumnChart, DonutChart, type Datum } from "./charts";
 
 /*
- * Insights dashboard: Atlas looks at the data, decides which columns are
+ * Insights dashboard: Toolnest looks at the data, decides which columns are
  * worth charting and how, and shows the result as a dashboard. The user
  * stays in control: they choose which columns may be charted, can hide any
  * chart, open it in the builder to change it, or build their own.
@@ -160,7 +160,7 @@ export function InsightsDashboard({ columns, rows }: { columns: AnalyzeColumn[];
               <Wand2 className="size-5 text-primary" aria-hidden /> Auto insights
             </h2>
             <p className="mt-1 text-sm text-muted-foreground text-pretty">
-              Atlas looked at every column and picked the charts that best describe this data. Choose which columns to include below, hide charts you don&apos;t need, or open any chart in the builder to change it. All figures are calculated from your rows.
+              Toolnest looked at every column and picked the charts that best describe this data. Choose which columns to include below, hide charts you don&apos;t need, or open any chart in the builder to change it. All figures are calculated from your rows.
             </p>
           </div>
           <Button size="sm" variant="secondary" onClick={() => setShowColumns((s) => !s)} aria-expanded={showColumns} aria-controls="insight-columns">

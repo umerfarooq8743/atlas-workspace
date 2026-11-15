@@ -568,7 +568,7 @@ function MetadataEditor({ pdf, busy, error, run }: { pdf: LoadedPdf; busy: boole
 /* --------------------------------- Text → PDF --------------------------------- */
 
 export function TextToPdfTool() {
-  const [text, setText] = useState("Meeting notes\n\n- Review the quarterly roadmap\n- Ship the new homepage\n- Back up the workspace\n\nAtlas creates this PDF in your browser.");
+  const [text, setText] = useState("Meeting notes\n\n- Review the quarterly roadmap\n- Ship the new homepage\n- Back up the workspace\n\nToolnest creates this PDF in your browser.");
   const [title, setTitle] = useState("Notes");
   const [mono, setMono] = useState(false);
   const [fontSize, setFontSize] = useState<number | "">(11);

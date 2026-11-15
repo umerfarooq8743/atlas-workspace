@@ -136,7 +136,7 @@ export function NotesApp() {
   const exportBackup = async () => {
     const notes = items;
     if (!notes.length) return toast.info("There are no notes to export yet.");
-    downloadJson(await buildBackup({ notes }), `atlas-notes-${new Date().toISOString().slice(0, 10)}`);
+    downloadJson(await buildBackup({ notes }), `toolnest-notes-${new Date().toISOString().slice(0, 10)}`);
     toast.success(`Exported ${notes.length} notes`);
   };
 

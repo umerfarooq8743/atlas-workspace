@@ -373,7 +373,7 @@ export function BannerEditor({ id }: { id: string }) {
                       assets.push({ ...rest, dataUrl: await blobToDataUrl(blob) });
                     }
                   }
-                  downloadJson({ format: "atlas-banner", app: "Atlas Workspace", exportedAt: new Date().toISOString(), document: { ...design, thumbnail: "" }, assets }, `${safeFilename(design.title, "banner")}.atlas-banner`);
+                  downloadJson({ format: "atlas-banner", app: "Toolnest", exportedAt: new Date().toISOString(), document: { ...design, thumbnail: "" }, assets }, `${safeFilename(design.title, "banner")}.toolnest-banner`);
                 }}
               >
                 <FileJson /> Download editable backup (JSON)

@@ -59,7 +59,7 @@ export function ResumeLibrary() {
       const raw = JSON.parse(await readFileAsText(file));
       const outcome = resumeRepository.validate(extractResumePayload(raw));
       if (!outcome.ok || !outcome.value) {
-        toast.error(`That file isn't a valid Atlas resume. ${outcome.reason ?? ""}`);
+        toast.error(`That file isn't a valid Toolnest resume. ${outcome.reason ?? ""}`);
         return;
       }
       let strategy: "keep-both" | "replace" = "keep-both";
@@ -101,7 +101,7 @@ export function ResumeLibrary() {
       <PageHeader
         icon={<FileUser />}
         title="Resume Builder"
-        description="Structured editing, eight professional templates and print-quality PDF export. Your resumes are saved only in this browser."
+        description={`Structured editing, ${TEMPLATE_IDS.length} professional templates and print-quality PDF export. Your resumes are saved only in this browser.`}
         actions={
           <>
             <Button variant="secondary" onClick={importResume}>
@@ -153,7 +153,7 @@ export function ResumeLibrary() {
             <EmptyState
               icon={<FileUser />}
               title="Create your first resume"
-              description="Start blank or from a realistic example, then switch between eight templates whenever you like."
+              description={`Start blank or from a realistic example, then switch between ${TEMPLATE_IDS.length} templates whenever you like.`}
               action={
                 <>
                   <Button variant="primary" onClick={() => setNewOpen(true)}>
@@ -209,7 +209,7 @@ export function ResumeLibrary() {
                       >
                         <Copy /> Duplicate
                       </DropdownMenuItem>
-                      <DropdownMenuItem onSelect={() => downloadJson(serializeResume(r), `${resumePdfFilename(r)}.atlas-resume`)}>
+                      <DropdownMenuItem onSelect={() => downloadJson(serializeResume(r), `${resumePdfFilename(r)}.toolnest-resume`)}>
                         <FileJson /> Download JSON
                       </DropdownMenuItem>
                       <DropdownMenuSeparator />

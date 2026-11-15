@@ -18,10 +18,10 @@ export function ToolCard({ slug, compact = false }: { slug: string; compact?: bo
     <Link
       href={toolHref(tool)}
       data-tone={getCategory(tool.category).tone}
-      className="tone-border group relative flex h-full flex-col rounded-xl border border-border bg-card p-4 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md"
+      className="card-interactive tone-border group relative flex h-full flex-col rounded-xl border border-border bg-card p-4 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md"
     >
       <div className="flex items-start justify-between gap-3">
-        <div className="tone-icon size-9 transition-transform duration-200 group-hover:scale-105">
+        <div className="icon-tile size-10 transition-transform duration-200 group-hover:scale-105">
           <tool.icon className="size-4.5" aria-hidden />
         </div>
         {isNewTool(tool) ? (
@@ -69,7 +69,7 @@ export function ToolDirectory({ category }: { category?: ToolCategoryId }) {
                 aria-pressed={filter === c.id}
                 onClick={() => setFilter(c.id)}
                 className={cn(
-                  "h-8 rounded-full border px-3 text-[13px] font-medium transition-colors",
+                  "tool-filter relative min-h-9 rounded-lg border px-3 text-[13px] font-medium transition-colors",
                   filter === c.id ? "border-primary bg-primary text-primary-foreground" : "border-border bg-surface text-muted-foreground hover:text-foreground",
                 )}
               >
@@ -110,7 +110,7 @@ export function ToolDirectory({ category }: { category?: ToolCategoryId }) {
                 View all
               </Link>
             </div>
-            <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            <ul className="stagger grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
               {toolsInCategory(c.id).map((t) => (
                 <li key={t.slug}>
                   <ToolCard slug={t.slug} />

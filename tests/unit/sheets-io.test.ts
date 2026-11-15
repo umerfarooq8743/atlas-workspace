@@ -105,8 +105,8 @@ describe("XLSX round trip", () => {
     expect(at(res.workbook, "C1")).toEqual({ f: 'VLOOKUP("a",A1:B2,2,FALSE)', c: 42 });
     expect(value(res.workbook, "C1")).toBe(42);
     expect(value(res.workbook, "D1")).toBe(7);
-    expect(res.warnings.join(" ")).toMatch(/1 formula uses functions Atlas can't calculate \(VLOOKUP\)/);
-    expect(res.warnings.join(" ")).toMatch(/1 formula uses syntax Atlas can't read/);
+    expect(res.warnings.join(" ")).toMatch(/1 formula uses functions Toolnest can't calculate \(VLOOKUP\)/);
+    expect(res.warnings.join(" ")).toMatch(/1 formula uses syntax Toolnest can't read/);
     expect(res.warnings.join(" ")).toMatch(/1 merged cell area was unmerged/);
     expect(res.warnings.join(" ")).toMatch(/styles.*not imported/);
   });

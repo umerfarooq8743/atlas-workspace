@@ -50,7 +50,7 @@ export function migrateRecord(raw: unknown, currentVersion: number, migrations: 
   let doc: Record<string, unknown> = { ...(raw as Record<string, unknown>) };
   let version = typeof doc.schemaVersion === "number" ? doc.schemaVersion : 1;
   if (version > currentVersion) {
-    return { ok: false, reason: `Created by a newer version of Atlas Workspace (schema v${version}). Update the app to open it.` };
+    return { ok: false, reason: `Created by a newer version of Toolnest (schema v${version}). Update the app to open it.` };
   }
   let migrated = false;
   while (version < currentVersion) {

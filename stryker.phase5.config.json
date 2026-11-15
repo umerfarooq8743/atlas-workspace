@@ -1,0 +1,33 @@
+{
+  "$schema": "./node_modules/@stryker-mutator/core/schema/stryker-schema.json",
+  "testRunner": "command",
+  "mutate": [
+    "src/features/files/domain/rename.ts",
+    "src/features/tools/transformations/csv.ts:64-66"
+  ],
+  "coverageAnalysis": "off",
+  "reporters": [
+    "clear-text",
+    "json",
+    "html"
+  ],
+  "clearTextReporter": {
+    "allowColor": false,
+    "logTests": false,
+    "reportMutants": false,
+    "reportScoreTable": true
+  },
+  "jsonReporter": {
+    "fileName": "reports/mutation/phase5.json"
+  },
+  "htmlReporter": {
+    "fileName": "reports/mutation/phase5.html"
+  },
+  "concurrency": 2,
+  "timeoutMS": 60000,
+  "tempDirName": ".stryker-tmp",
+  "cleanTempDir": "always",
+  "commandRunner": {
+    "command": "node node_modules/vitest/vitest.mjs run --config vitest.phase5-mutation.config.mts"
+  }
+}

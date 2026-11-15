@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useId, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { ArrowRight, Search } from "lucide-react";
 import { Kbd } from "@/components/ui/display";
 import { getCategory, searchTools, toolHref } from "@/config/tool-registry";
@@ -18,6 +18,8 @@ export function ToolSearch({ className }: { className?: string }) {
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
   const [focused, setFocused] = useState(false);
+  const blurTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => { if (blurTimer.current) clearTimeout(blurTimer.current); }, []);
   const router = useRouter();
   const id = useId();
   const results = useMemo(() => (query.trim() ? searchTools(query).slice(0, 7) : []), [query]);
@@ -38,9 +40,16 @@ export function ToolSearch({ className }: { className?: string }) {
           onChange={(e) => {
             setQuery(e.target.value);
             setActive(0);
+            setFocused(true);
           }}
-          onFocus={() => setFocused(true)}
-          onBlur={() => setTimeout(() => setFocused(false), 120)}
+          onFocus={() => {
+            if (blurTimer.current) clearTimeout(blurTimer.current);
+            setFocused(true);
+          }}
+          onBlur={(event) => {
+            const input = event.currentTarget;
+            blurTimer.current = setTimeout(() => setFocused(document.activeElement === input), 120);
+          }}
           onKeyDown={(e) => {
             if (e.key === "ArrowDown") {
               e.preventDefault();
@@ -48,7 +57,7 @@ export function ToolSearch({ className }: { className?: string }) {
             } else if (e.key === "ArrowUp") {
               e.preventDefault();
               setActive((a) => Math.max(a - 1, 0));
-            } else if (e.key === "Enter" && results[active]) {
+            } else if (e.key === "Enter" && open && results[active]) {
               e.preventDefault();
               router.push(toolHref(results[active]));
             } else if (e.key === "Escape") {
@@ -56,7 +65,7 @@ export function ToolSearch({ className }: { className?: string }) {
             }
           }}
           placeholder="Search 100+ tools: “merge pdf”, “json to typescript”, “loan”…"
-          className="h-14 w-full rounded-2xl border border-border-strong bg-surface pl-12 pr-24 text-base shadow-md outline-none transition-shadow placeholder:text-muted-foreground/80 focus:border-ring focus:shadow-lg focus:ring-4 focus:ring-ring/15"
+          className="h-14 w-full rounded-2xl border border-border-strong bg-surface pl-12 pr-4 text-base sm:pr-24 shadow-md outline-none transition-shadow placeholder:text-muted-foreground/80 focus:border-ring focus:shadow-lg focus:ring-4 focus:ring-ring/15"
         />
         <span className="pointer-events-none absolute right-4 top-1/2 hidden -translate-y-1/2 items-center gap-1 text-xs text-muted-foreground sm:flex">
           <Kbd>Ctrl</Kbd>

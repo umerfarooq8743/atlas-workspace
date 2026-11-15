@@ -6,7 +6,7 @@ import { PageContainer, PageHeader } from "@/components/layout/page-header";
 import { Kbd } from "@/components/ui/display";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/primitives";
 
-export const metadata: Metadata = pageMetadata({ title: "Help & Keyboard Shortcuts", description: "How to use Atlas Workspace: keyboard shortcuts, PDF export, backups and answers to common questions.", path: "/help/" });
+export const metadata: Metadata = pageMetadata({ title: "Help & Keyboard Shortcuts", description: "How to use Toolnest: keyboard shortcuts, PDF export, backups and answers to common questions.", path: "/help/" });
 
 const SHORTCUTS: Array<{ area: string; items: Array<[string[], string]> }> = [
   { area: "Everywhere", items: [[["Ctrl", "K"], "Open search & command palette"]] },
@@ -61,7 +61,7 @@ const FAQ = [
   },
   {
     q: "How do I download my resume as a PDF?",
-    a: "In the resume editor choose Export → Download PDF. Atlas opens a print-ready view and your browser's print dialog; choose “Save as PDF”. The PDF has real, selectable text and clickable links. Chrome, Edge and Safari give the most accurate results.",
+    a: "In the resume editor choose Export → Download PDF. Toolnest opens a print-ready view and your browser's print dialog; choose “Save as PDF”. The PDF has real, selectable text and clickable links. Chrome, Edge and Safari give the most accurate results.",
   },
   {
     q: "Is my resume ATS-friendly?",
@@ -73,10 +73,10 @@ const FAQ = [
   },
   {
     q: "What happens if I clear my browser data?",
-    a: "Clearing site data or using some private-browsing modes removes saved documents. Export backups regularly. In Settings you can ask the browser to treat Atlas's storage as persistent, which makes automatic eviction less likely.",
+    a: "Clearing site data or using some private-browsing modes removes saved documents. Export backups regularly. In Settings you can ask the browser to treat Toolnest's storage as persistent, which makes automatic eviction less likely.",
   },
   {
-    q: "Can I use Atlas offline?",
+    q: "Can I use Toolnest offline?",
     a: "Once a page has loaded, its tools and editors work without a connection because all processing happens locally. Pages you haven't visited yet still need to be downloaded once.",
   },
 ];

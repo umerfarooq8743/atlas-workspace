@@ -77,7 +77,7 @@ const opt = {
 };
 
 const SAMPLE_LINES = "banana\napple\nCherry\napple\n\n  date  \nbanana\nitem10\nitem2";
-const SAMPLE_JSON = JSON.stringify({ name: "Atlas Workspace", version: 1, private: true, tags: ["resume", "tools", "notes"], owner: { name: "Zoë", city: "Kraków" }, stats: { tools: 60, templates: 8 } });
+const SAMPLE_JSON = JSON.stringify({ name: "Toolnest", version: 1, private: true, tags: ["resume", "tools", "notes"], owner: { name: "Zoë", city: "Kraków" }, stats: { tools: 60, templates: 8 } });
 const SAMPLE_ROWS = JSON.stringify(
   [
     { id: 1, name: "Ana López", email: "ana@example.com", address: { city: "Madrid", country: "ES" }, skills: ["Go", "SQL"] },
@@ -434,7 +434,7 @@ export const TRANSFORM_DEFINITIONS: TransformDefinition[] = [
     slug: "html-formatter",
     inputLanguage: "html",
     outputLanguage: "html",
-    sample: '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Atlas</title><style>body{margin:0;font-family:system-ui}</style></head><body><main class="wrap"><h1>Hello</h1><p>A <strong>local-first</strong> workspace.</p><ul><li>Resumes</li><li>Tools</li></ul></main><script>console.log("hi")</script></body></html>',
+    sample: '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Toolnest</title><style>body{margin:0;font-family:system-ui}</style></head><body><main class="wrap"><h1>Hello</h1><p>A <strong>local-first</strong> workspace.</p><ul><li>Resumes</li><li>Tools</li></ul></main><script>console.log("hi")</script></body></html>',
     upload: ".html,.htm,text/html",
     options: [
       { type: "number", key: "tabWidth", label: "Indent", default: 2, min: 1, max: 8 },
@@ -560,7 +560,7 @@ export const TRANSFORM_DEFINITIONS: TransformDefinition[] = [
     outputLanguage: "markdown",
     sample: [
       "<h1>Release notes</h1>",
-      '<p>Atlas now converts <strong>HTML</strong> to <em>Markdown</em> locally. Read the <a href="https://example.com/docs" title="Docs">docs</a>.</p>',
+      '<p>Toolnest now converts <strong>HTML</strong> to <em>Markdown</em> locally. Read the <a href="https://example.com/docs" title="Docs">docs</a>.</p>',
       "<ul><li>Headings &amp; lists</li><li>Links and <code>inline code</code><ul><li>Nested items</li></ul></li></ul>",
       '<pre><code class="language-js">const ok = true;</code></pre>',
       "<table><tr><th>Format</th><th>Supported</th></tr><tr><td>Tables</td><td>Yes</td></tr></table>",

@@ -272,7 +272,7 @@ export async function textToPdf(text: string, o: { fontSize: number; mono: boole
     });
   }
   if (o.title.trim()) doc.setTitle(toWinAnsi(o.title.trim()));
-  doc.setCreator("Atlas Workspace");
+  doc.setCreator("Toolnest");
   return doc.save();
 }
 

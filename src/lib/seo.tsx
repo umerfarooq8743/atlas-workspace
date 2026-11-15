@@ -19,7 +19,7 @@ export const SHARE_IMAGE = {
   url: "/og-image.png",
   width: 1200,
   height: 630,
-  alt: "Atlas Workspace: private resume builder, notepad, banner designer and 60+ tools that run in your browser.",
+  alt: "Toolnest: resumes, documents, spreadsheets and private everyday tools in one workspace.",
   type: "image/png",
 };
 

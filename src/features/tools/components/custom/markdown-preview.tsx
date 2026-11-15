@@ -12,7 +12,7 @@ Write **GitHub-flavoured Markdown** and see the result instantly.
 ## Features
 - [x] Tables, task lists and ~~strikethrough~~
 - [ ] Fenced code blocks
-- Links like [Atlas Workspace](https://example.com)
+- Links like [Toolnest](https://example.com)
 
 | Tool | Category |
 | --- | --- |

@@ -1,29 +1,17 @@
 import Link from "next/link";
+import { APP_CONFIG } from "@/config/app-config";
 import { cn } from "@/lib/utils";
 
-/** Atlas mark: a meridian globe with an amber waypoint. */
+/** A folded N ribbon and an amber spark: useful tools, brought together. */
 export function LogoMark({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 32 32" aria-hidden className={cn("size-7", className)}>
-      <rect width="32" height="32" rx="9" fill="var(--primary)" />
-      <circle cx="16" cy="16" r="9" fill="none" stroke="var(--primary-foreground)" strokeWidth="1.6" opacity="0.95" />
-      <ellipse cx="16" cy="16" rx="4.2" ry="9" fill="none" stroke="var(--primary-foreground)" strokeWidth="1.4" opacity="0.7" />
-      <path d="M7.4 13h17.2M7.4 19h17.2" stroke="var(--primary-foreground)" strokeWidth="1.2" opacity="0.55" />
-      <circle cx="22.6" cy="9.6" r="3" fill="var(--highlight)" stroke="var(--primary)" strokeWidth="1.4" />
-    </svg>
-  );
+  return <span aria-hidden className={cn("inline-flex size-7 shrink-0 overflow-hidden rounded-[28%] bg-brand-gradient", className)}>
+    <svg viewBox="0 0 32 32" className="size-full"><path d="M9 22V10l14 12V10" fill="none" stroke="white" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" /><path d="M9 25h14" fill="none" stroke="#c4b5fd" strokeWidth="1.8" strokeLinecap="round" /><path d="m24 5 3 3-3 3-3-3z" fill="#f5b83d" /></svg>
+  </span>;
 }
 
-export function Logo({ className, compact = false, href = "/" }: { className?: string; compact?: boolean; href?: string }) {
-  return (
-    <Link href={href} className={cn("group inline-flex items-center gap-2.5 rounded-md", className)} aria-label="Atlas Workspace home">
-      <LogoMark className="transition-transform duration-300 group-hover:rotate-[-8deg]" />
-      {!compact && (
-        <span className="flex items-baseline gap-1 text-[15px] font-semibold tracking-tight">
-          Atlas
-          <span className="font-display text-[17px] font-normal italic text-muted-foreground">Workspace</span>
-        </span>
-      )}
-    </Link>
-  );
+export function Logo({ className, compact = false, href = "/", tone = "default" }: { className?: string; compact?: boolean; href?: string; tone?: "default" | "nav" }) {
+  return <Link href={href} className={cn("group inline-flex items-center gap-2.5 rounded-md", className)} aria-label={`${APP_CONFIG.name} home`}>
+    <LogoMark className="transition-transform duration-300 group-hover:rotate-[-6deg]" />
+    {!compact && <span className={cn("font-display text-[17px] font-extrabold tracking-[-0.04em]", tone === "nav" && "text-nav-fg")}>Tool<span className={tone === "nav" ? "text-nav-accent" : "text-primary"}>nest</span></span>}
+  </Link>;
 }

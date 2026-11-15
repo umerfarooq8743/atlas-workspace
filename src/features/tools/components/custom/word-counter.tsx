@@ -7,7 +7,7 @@ import { textStatistics } from "../../transformations/text";
 import { useToolInput } from "../tool-context";
 import { Panel, StatGrid } from "./shared";
 
-const SAMPLE = `Atlas Workspace keeps your documents in your browser. Nothing is uploaded, and every tool works offline once the page has loaded.
+const SAMPLE = `Toolnest keeps your documents in your browser. Nothing is uploaded, and every tool works offline once the page has loaded.
 
 Paste any text here to see live statistics: words, characters, sentences, reading time and the most frequent keywords.`;
 

@@ -12,7 +12,7 @@ import { Pane, PaneGrid } from "../pane";
 import { useToolInput } from "../tool-context";
 
 export default function Base64Tool() {
-  const [input, setInput] = useToolInput("Hello, Atlas! Zoë says “こんにちは” 👋");
+  const [input, setInput] = useToolInput("Hello, Toolnest! Zoë says “こんにちは” 👋");
   const [direction, setDirection] = useState<"encode" | "decode">("encode");
   const [urlSafe, setUrlSafe] = useState(false);
   const deferred = useDeferredValue(input);

@@ -182,7 +182,7 @@ export async function buildBackup(selection?: BackupSelection): Promise<Workspac
   return {
     format: BACKUP_FORMAT,
     version: BACKUP_VERSION,
-    app: "Atlas Workspace",
+    app: "Toolnest",
     exportedAt: new Date().toISOString(),
     documents: { resumes, notes, banners, snippets, datasets, workbooks, documents },
     assets,
@@ -244,7 +244,7 @@ function titleOf(raw: unknown): string {
 /**
  * Parses an imported file. Accepts:
  * - a full workspace backup,
- * - a single document (resume/note/banner/snippet) or an Atlas resume export,
+ * - a single document (resume/note/banner/snippet) or an Toolnest resume export,
  * - Markdown / plain text, imported as a note.
  * Every document is validated; invalid ones are reported, never imported.
  */
@@ -316,7 +316,7 @@ export function parseImport(text: string, fileName = "import"): ParsedImport {
   else if (kind === "dataset") add("datasets", doc);
   else if (kind === "workbook") add("workbooks", doc);
   else if (kind === "document") add("documents", doc);
-  else result.invalid.push({ kind: "file", title: fileName, reason: "This file isn't an Atlas Workspace backup or document." });
+  else result.invalid.push({ kind: "file", title: fileName, reason: "This file isn't a Toolnest backup or document." });
   return result;
 }
 

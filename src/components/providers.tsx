@@ -4,19 +4,21 @@ import { useEffect, type ReactNode } from "react";
 import { Toaster } from "sonner";
 import { ConfirmProvider } from "@/components/ui/confirm";
 import { TooltipProvider } from "@/components/ui/primitives";
+import { useHydrated } from "@/hooks/use-browser";
 import { usePreferences } from "@/hooks/use-preferences";
-import { useMediaQuery } from "@/hooks/use-browser";
 
 function ThemeSync() {
   const [prefs] = usePreferences();
-  const systemDark = useMediaQuery("(prefers-color-scheme: dark)");
-  const resolved = prefs.theme === "system" ? (systemDark ? "dark" : "light") : prefs.theme;
+  const hydrated = useHydrated();
+  const resolved = prefs.theme === "light" ? "light" : "dark";
 
   useEffect(() => {
+    if (!hydrated) return;
     const root = document.documentElement;
     root.dataset.theme = resolved;
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", resolved === "dark" ? "#0f121c" : "#f8f9fc");
     root.dataset.reduceMotion = String(prefs.reduceMotion);
-  }, [resolved, prefs.reduceMotion]);
+  }, [hydrated, resolved, prefs.reduceMotion]);
 
   return (
     <Toaster
@@ -43,9 +45,3 @@ export function Providers({ children }: { children: ReactNode }) {
     </TooltipProvider>
   );
 }
-
-/**
- * Runs before first paint to apply the saved theme and avoid a flash of
- * the wrong colour scheme. Kept tiny and dependency-free.
- */
-export const themeInitScript = `(function(){try{var p=JSON.parse(localStorage.getItem("atlas:preferences:v1")||"{}");var t=p.theme||"system";if(t==="system"){t=window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}document.documentElement.dataset.theme=t;if(p.reduceMotion)document.documentElement.dataset.reduceMotion="true"}catch(e){document.documentElement.dataset.theme="light"}})();`;

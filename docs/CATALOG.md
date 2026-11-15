@@ -1,8 +1,8 @@
-# Atlas Workspace catalog
+# Toolnest catalog
 
 > Generated from the source registries by `npm run docs:catalog`. Do not edit by hand.
 
-**111 tools** in 7 categories · **43 resume templates** · **29 banner templates** · **11 banner sizes**
+**113 tools** in 7 categories · **43 resume templates** · **29 banner templates** · **11 banner sizes**
 
 Everything runs in the browser. Nothing is uploaded.
 
@@ -14,9 +14,9 @@ Everything runs in the browser. Nothing is uploaded.
   - [JSON & Data](#json--data) (19)
   - [HTML & CSS](#html--css) (19)
   - [Developer Tools](#developer-tools) (29)
-  - [PDF & Files](#pdf--files) (19)
+  - [PDF & Files](#pdf--files) (21)
   - [Image & Design](#image--design) (12)
-  - [Everyday Calculators](#everyday-calculators) (11)
+  - [Everyday Calculators](#everyday-calculators) (12)
 - [Resume templates](#resume-templates)
 - [Banner templates](#banner-templates)
 - [Banner sizes](#banner-sizes)
@@ -134,7 +134,7 @@ Encoders, decoders, generators, parsers and formatters for everyday engineering 
 | 15 | **Cron Expression Helper** 🆕 | Explain a cron expression in plain English and preview its next run times. | `/tools/developer/cron-helper/` | — |
 | 16 | **Semantic Version Compare** 🆕 | Compare and sort semantic versions and test them against ranges like ^1.2.0. | `/tools/developer/semver-compare/` | — |
 | 17 | **URL & Query String Parser** 🆕 | Break a URL into its parts and edit query parameters in a table. | `/tools/developer/url-parser/` | HTML & CSS |
-| 18 | **HTTP Header Inspector** 🆕 | Paste request or response headers to read them, explain them and spot missing security headers.<br>_Note: Atlas only analyses the text you paste. It never sends a request to any server._ | `/tools/developer/http-headers/` | HTML & CSS |
+| 18 | **HTTP Header Inspector** 🆕 | Paste request or response headers to read them, explain them and spot missing security headers.<br>_Note: Toolnest only analyses the text you paste. It never sends a request to any server._ | `/tools/developer/http-headers/` | HTML & CSS |
 | 19 | **.env Parser** 🆕 | Validate dotenv files, find duplicate keys and convert them to JSON, with secrets masked. | `/tools/developer/env-parser/` | — |
 | 20 | **.gitignore Generator** 🆕 | Build a .gitignore from templates for languages, frameworks, editors and operating systems. | `/tools/developer/gitignore-generator/` | — |
 
@@ -144,25 +144,27 @@ Convert between PDF, Word, Excel, CSV and text, extract tables from PDFs, merge,
 
 | # | Tool | What it does | Page | Also in |
 | --- | --- | --- | --- | --- |
-| 1 | **Merge PDFs** 🆕 ⭐ | Combine several PDFs into one file in the order you choose.<br>_Note: Password-protected PDFs cannot be processed. Very large files may exceed browser memory._ | `/tools/pdf/pdf-merge/` | — |
-| 2 | **Split & Extract PDF Pages** 🆕 | Extract or reorder page ranges into a new PDF, or split a document every N pages.<br>_Note: Password-protected PDFs cannot be processed._ | `/tools/pdf/pdf-split/` | — |
-| 3 | **Rotate PDF Pages** 🆕 | Rotate all or selected PDF pages by 90 or 180 degrees. | `/tools/pdf/pdf-rotate/` | — |
-| 4 | **Add Page Numbers to PDF** 🆕 | Stamp page numbers like “Page 3 of 10” in any corner of a PDF. | `/tools/pdf/pdf-page-numbers/` | — |
-| 5 | **PDF Watermark** 🆕 | Add a diagonal text watermark such as DRAFT or CONFIDENTIAL to every page. | `/tools/pdf/pdf-watermark/` | — |
-| 6 | **Images to PDF** 🆕 ⭐ | Turn photos and screenshots into a single PDF, one image per page. | `/tools/pdf/image-to-pdf/` | Image |
-| 7 | **PDF Metadata Viewer & Editor** 🆕 | Inspect page sizes and document properties, and edit a PDF's title, author and keywords. | `/tools/pdf/pdf-metadata/` | — |
-| 8 | **Text to PDF** 🆕 | Create a clean, paginated PDF from plain text. | `/tools/pdf/text-to-pdf/` | Text |
-| 9 | **CSV Viewer & Cleaner** 🆕 | View CSV as a sortable, filterable table, validate it and remove empty or duplicate rows. | `/tools/pdf/csv-viewer/` | JSON |
-| 10 | **PDF to Word (DOCX)** 🆕 ⭐ | Turn a text-based PDF into an editable Word document with headings, paragraphs, lists and tables rebuilt.<br>_Note: Exact visual fidelity is not guaranteed: layout is rebuilt from text positions. Scanned PDFs need OCR, which Atlas does not have._ | `/tools/pdf/pdf-to-docx/` | Text |
-| 11 | **Word to PDF** 🆕 ⭐ | Convert a .docx document to PDF with headings, lists, tables, links and images, choosing page size and margins.<br>_Note: Word's exact fonts, headers/footers and page layout are not reproduced; the PDF uses a clean, consistent style._ | `/tools/pdf/docx-to-pdf/` | Text |
-| 12 | **Word to Plain Text** 🆕 | Extract the text of a .docx file, keeping list markers and tab-separated tables. | `/tools/pdf/docx-to-text/` | Text |
-| 13 | **Text to Word (DOCX)** 🆕 | Create a Word document from pasted text or a .txt file, optionally turning # lines into headings and - lines into lists. | `/tools/pdf/txt-to-docx/` | Text |
-| 14 | **Excel to CSV** 🆕 ⭐ | Export one or more Excel sheets as CSV with your choice of delimiter, BOM and formula-injection protection.<br>_Note: Formulas and macros are never run: the values Excel saved are used._ | `/tools/pdf/xlsx-to-csv/` | JSON |
-| 15 | **CSV to Excel** 🆕 ⭐ | Turn CSV into a real Excel workbook, with numbers, dates and TRUE/FALSE as typed cells and IDs kept as text. | `/tools/pdf/csv-to-xlsx/` | JSON |
-| 16 | **Excel & CSV to PDF** 🆕 | Print spreadsheets to PDF with orientation, margins, fit-to-width or custom scaling, and a repeated header row. | `/tools/pdf/spreadsheet-to-pdf/` | — |
-| 17 | **PDF Table Extractor** 🆕 | Find tables in a PDF and download them as CSV or Excel.<br>_Note: Works on PDFs with selectable text. Tables in scanned pages or images need OCR, which Atlas does not have._ | `/tools/pdf/pdf-table-extractor/` | JSON |
-| 18 | **Optimise PDF** 🆕 | Shrink PDFs losslessly by compressing their structure and removing unused data, with an honest before/after size.<br>_Note: Lossless only: images are not re-compressed, so files made mostly of photos may not get much smaller._ | `/tools/pdf/pdf-optimize/` | — |
-| 19 | **File Inspector & Validator** 🆕 | Find out what a file really is from its contents, check its size, pages or sheets, and spot misleading extensions. | `/tools/pdf/file-inspector/` | Developer |
+| 1 | **ZIP Archive Creator & Extractor** | Create ZIP bundles, inspect archive contents and download individual files privately in your browser.<br>_Note: Up to 200 input files / 25 MB. ZIP inspection is limited to 1,000 entries / 64 MB expanded. Encrypted ZIPs, ZIP64, RAR and 7z are unsupported._ | `/tools/pdf/zip-archive/` | — |
+| 2 | **Batch File Renamer** | Preview safe bulk filenames with prefixes, suffixes, literal replacements and numbering; download renamed copies in a ZIP.<br>_Note: Original files are never changed. Extensions are preserved; unsafe names are cleaned and collisions numbered. Up to 200 files / 25 MB total._ | `/tools/pdf/batch-file-renamer/` | Everyday |
+| 3 | **Merge PDFs** 🆕 ⭐ | Combine several PDFs into one file in the order you choose.<br>_Note: Password-protected PDFs cannot be processed. Very large files may exceed browser memory._ | `/tools/pdf/pdf-merge/` | — |
+| 4 | **Split & Extract PDF Pages** 🆕 | Extract or reorder page ranges into a new PDF, or split a document every N pages.<br>_Note: Password-protected PDFs cannot be processed._ | `/tools/pdf/pdf-split/` | — |
+| 5 | **Rotate PDF Pages** 🆕 | Rotate all or selected PDF pages by 90 or 180 degrees. | `/tools/pdf/pdf-rotate/` | — |
+| 6 | **Add Page Numbers to PDF** 🆕 | Stamp page numbers like “Page 3 of 10” in any corner of a PDF. | `/tools/pdf/pdf-page-numbers/` | — |
+| 7 | **PDF Watermark** 🆕 | Add a diagonal text watermark such as DRAFT or CONFIDENTIAL to every page. | `/tools/pdf/pdf-watermark/` | — |
+| 8 | **Images to PDF** 🆕 ⭐ | Turn photos and screenshots into a single PDF, one image per page. | `/tools/pdf/image-to-pdf/` | Image |
+| 9 | **PDF Metadata Viewer & Editor** 🆕 | Inspect page sizes and document properties, and edit a PDF's title, author and keywords. | `/tools/pdf/pdf-metadata/` | — |
+| 10 | **Text to PDF** 🆕 | Create a clean, paginated PDF from plain text. | `/tools/pdf/text-to-pdf/` | Text |
+| 11 | **CSV Viewer & Cleaner** 🆕 | View CSV as a sortable, filterable table, validate it and remove empty or duplicate rows. | `/tools/pdf/csv-viewer/` | JSON |
+| 12 | **PDF to Word (DOCX)** 🆕 ⭐ | Turn a text-based PDF into an editable Word document with headings, paragraphs, lists and tables rebuilt.<br>_Note: Exact visual fidelity is not guaranteed: layout is rebuilt from text positions. Scanned PDFs need OCR, which Toolnest does not have._ | `/tools/pdf/pdf-to-docx/` | Text |
+| 13 | **Word to PDF** 🆕 ⭐ | Convert a .docx document to PDF with headings, lists, tables, links and images, choosing page size and margins.<br>_Note: Word's exact fonts, headers/footers and page layout are not reproduced; the PDF uses a clean, consistent style._ | `/tools/pdf/docx-to-pdf/` | Text |
+| 14 | **Word to Plain Text** 🆕 | Extract the text of a .docx file, keeping list markers and tab-separated tables. | `/tools/pdf/docx-to-text/` | Text |
+| 15 | **Text to Word (DOCX)** 🆕 | Create a Word document from pasted text or a .txt file, optionally turning # lines into headings and - lines into lists. | `/tools/pdf/txt-to-docx/` | Text |
+| 16 | **Excel to CSV** 🆕 ⭐ | Export one or more Excel sheets as CSV with your choice of delimiter, BOM and formula-injection protection.<br>_Note: Formulas and macros are never run: the values Excel saved are used._ | `/tools/pdf/xlsx-to-csv/` | JSON |
+| 17 | **CSV to Excel** 🆕 ⭐ | Turn CSV into a real Excel workbook, with numbers, dates and TRUE/FALSE as typed cells and IDs kept as text. | `/tools/pdf/csv-to-xlsx/` | JSON |
+| 18 | **Excel & CSV to PDF** 🆕 | Print spreadsheets to PDF with orientation, margins, fit-to-width or custom scaling, and a repeated header row. | `/tools/pdf/spreadsheet-to-pdf/` | — |
+| 19 | **PDF Table Extractor** 🆕 | Find tables in a PDF and download them as CSV or Excel.<br>_Note: Works on PDFs with selectable text. Tables in scanned pages or images need OCR, which Toolnest does not have._ | `/tools/pdf/pdf-table-extractor/` | JSON |
+| 20 | **Optimise PDF** 🆕 | Shrink PDFs losslessly by compressing their structure and removing unused data, with an honest before/after size.<br>_Note: Lossless only: images are not re-compressed, so files made mostly of photos may not get much smaller._ | `/tools/pdf/pdf-optimize/` | — |
+| 21 | **File Inspector & Validator** 🆕 | Find out what a file really is from its contents, check its size, pages or sheets, and spot misleading extensions. | `/tools/pdf/file-inspector/` | Developer |
 
 ### Image & Design
 
@@ -373,7 +375,7 @@ Operators: `+ - * / ^ & = <> < > <= >=`, unary minus, `%`, parentheses; cell ref
 | Data | Sort A→Z/Z→A (blanks last, header row kept), filters by values, blank/non-blank or type, find & replace, go to cell. |
 | Charts | Column, bar, line and donut charts from a range, updated live, with a table view. |
 | Import | CSV/TSV, XLSX, XLS (or a Smart Data Import dataset) as a new workbook or as new sheets. |
-| Export | XLSX (values, formulas with results, number formats, widths, hidden columns, filters), CSV (formula-injection protected), PDF, and an Atlas file that keeps all formatting. |
+| Export | XLSX (values, formulas with results, number formats, widths, hidden columns, filters), CSV (formula-injection protected), PDF, and an Toolnest file that keeps all formatting. |
 | Limits | 100,000 rows × 500 columns per sheet, 50 sheets, 500,000 filled cells per workbook, 32,767 characters per cell. |
 
 ## Writer
@@ -388,4 +390,4 @@ Open at `/writer/`. A Word-style editor that runs in the browser. It is not Micr
 | Tools | Undo/redo, find & replace, word and character counts, keyboard shortcuts help (Ctrl+/). |
 | Page setup | A4 or Letter, portrait or landscape, margins, header and footer text, page numbers, no header/footer on the first page. The editor shows page width and manual breaks; exports decide the other page boundaries. |
 | Import | .docx (with an import report of what can't be kept, such as tracked changes, comments, fields, text boxes, columns, equations and macros), .txt and .md. |
-| Export | Editable .docx (styles, lists, tables, images, page setup, header/footer with page-number fields), PDF, plain text, and an Atlas file. |
+| Export | Editable .docx (styles, lists, tables, images, page setup, header/footer with page-number fields), PDF, plain text, and an Toolnest file. |

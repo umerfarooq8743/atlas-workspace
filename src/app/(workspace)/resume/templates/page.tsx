@@ -18,7 +18,7 @@ export default function TemplatesPage() {
         icon={<LayoutTemplate />}
         breadcrumbs={[{ label: "Resume Builder", href: "/resume/" }, { label: "Templates" }]}
         title={`${TEMPLATE_LIST.length} resume templates`}
-        description="Original Atlas designs, each with its own layout, typography and details. Previews use sample content; switching templates never changes your text. Every template is free."
+        description="Original Toolnest designs, each with its own layout, typography and details. Previews use sample content; switching templates never changes your text. Every template is free."
       />
       <div className="mt-6">
         <TemplateGallery />

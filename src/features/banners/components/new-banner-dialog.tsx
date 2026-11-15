@@ -98,7 +98,7 @@ export function NewBannerDialog({ open, onOpenChange, fromResume = false, initia
         <DialogHeader>
           <DialogTitle>{fromResume ? "Create a banner from your resume" : "New design"}</DialogTitle>
           <DialogDescription>
-            {fromResume ? "Atlas reads your resume details to fill a template. Your resume is not changed; the banner is a separate, editable design." : "Choose a size and a starting template. Everything stays editable."}
+            {fromResume ? "Toolnest reads your resume details to fill a template. Your resume is not changed; the banner is a separate, editable design." : "Choose a size and a starting template. Everything stays editable."}
           </DialogDescription>
         </DialogHeader>
         <DialogBody className="grid gap-6 md:grid-cols-[1fr_1.1fr]">

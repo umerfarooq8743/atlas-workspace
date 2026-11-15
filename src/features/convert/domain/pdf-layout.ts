@@ -344,8 +344,8 @@ export async function modelToPdf(model: DocModel, options: DocPdfOptions = DEFAU
     }
   }
   if (model.title) doc.setTitle(fonts.clean(model.title));
-  doc.setCreator("Atlas Workspace");
-  doc.setProducer("Atlas Workspace (pdf-lib)");
+  doc.setCreator("Toolnest");
+  doc.setProducer("Toolnest (pdf-lib)");
   const warnings: string[] = [];
   const miss = missingGlyphWarning(fonts.missing());
   if (miss) warnings.push(miss);

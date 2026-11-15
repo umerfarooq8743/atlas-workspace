@@ -123,7 +123,7 @@ export async function modelToDocx(model: DocModel): Promise<DocxWriteResult> {
   if (children.length === 0) children.push(new d.Paragraph({ children: [] }));
 
   const doc = new d.Document({
-    creator: "Atlas Workspace",
+    creator: "Toolnest",
     title: model.title ? clean(model.title) : undefined,
     numbering: {
       config: [

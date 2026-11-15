@@ -1,6 +1,6 @@
 import { StorageError, toStorageError } from "./errors";
 
-/** Object stores used by Atlas Workspace. Every record has a string `id`. */
+/** Object stores used by Toolnest. Every record has a string `id`. */
 export const STORE_NAMES = ["resumes", "notes", "banners", "snippets", "assets", "quarantine", "datasets", "workbooks", "documents"] as const;
 export type StoreName = (typeof STORE_NAMES)[number];
 

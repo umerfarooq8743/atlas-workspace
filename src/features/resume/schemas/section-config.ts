@@ -126,7 +126,7 @@ export const SECTION_CONFIG: Record<SectionType, SectionTypeConfig> = {
     emptyTitle: "Untitled project",
     repeatable: false,
     fields: {
-      title: { label: "Project name", placeholder: "Atlas CLI" },
+      title: { label: "Project name", placeholder: "Toolnest CLI" },
       subtitle: { label: "Role or organisation", placeholder: "Creator & maintainer" },
       url: { label: "Link", placeholder: "https://github.com/you/project" },
       ...dateFields,

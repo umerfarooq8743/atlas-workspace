@@ -1,5 +1,5 @@
 {
-  "name": "atlas-workspace",
+  "name": "toolnest",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -17,6 +17,7 @@
     "test:all": "npm run lint && npm run typecheck && npm run test && npm run build && npm run test:e2e",
     "brand": "node scripts/generate-brand-assets.mjs",
     "test:mutation": "stryker run stryker.command.config.json",
+    "test:mutation:phase5": "stryker run stryker.phase5.config.json",
     "docs:catalog": "tsx scripts/generate-catalog.mts"
   },
   "dependencies": {

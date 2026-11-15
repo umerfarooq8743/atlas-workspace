@@ -649,7 +649,7 @@ export function PdfTableExtractorTool() {
                 void conv.run(async (report) => {
                   const { extractPdfText, tablesFromPages } = await pdfDomain();
                   const res = await extractPdfText(file, { pages: parsed.pages.map((p) => p + 1), onProgress: (d, t) => report(d, t, `Reading page ${d} of ${t}…`) });
-                  if (res.imageOnlyPages.length === res.pages.length) throw new Error("These pages have no extractable text (probably scanned). Atlas has no OCR, so tables in images cannot be read.");
+                  if (res.imageOnlyPages.length === res.pages.length) throw new Error("These pages have no extractable text (probably scanned). Toolnest has no OCR, so tables in images cannot be read.");
                   return { tables: tablesFromPages(res.pages, { gapFactor: Number(gap), mergeWrapped, dropRepeatedHeaders: dropHeaders }), imageOnly: res.imageOnlyPages };
                 })
               }
@@ -787,7 +787,7 @@ export function PdfOptimizeTool() {
         ) : (
           <Warnings
             title="No smaller file was produced"
-            items={[`This PDF is already compact: the optimised version would be ${formatBytes(r.after)} versus ${formatBytes(r.before)} now, so no file is offered. ${level === "safe" ? "Try “Rebuild pages”." : "Most of its size is probably images, which Atlas does not re-compress (that would lower quality)."}`]}
+            items={[`This PDF is already compact: the optimised version would be ${formatBytes(r.after)} versus ${formatBytes(r.before)} now, so no file is offered. ${level === "safe" ? "Try “Rebuild pages”." : "Most of its size is probably images, which Toolnest does not re-compress (that would lower quality)."}`]}
           />
         ))}
     </div>

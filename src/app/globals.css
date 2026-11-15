@@ -526,3 +526,54 @@
   .prose-atlas img { max-width: 100%; border-radius: var(--radius-md); }
   .prose-atlas input[type="checkbox"] { margin-right: 0.4em; }
 }
+
+/* ------------------------------ Writer editor ------------------------------ */
+@layer components {
+  .writer-page { padding: var(--pad-top) var(--pad-right) var(--pad-bottom) var(--pad-left); color-scheme: light; }
+  @media (max-width: 640px) {
+    /* Phones: keep the margins' proportions but leave room to type. */
+    .writer-page { padding: calc(var(--pad-top) * 0.4) calc(var(--pad-right) * 0.35) calc(var(--pad-bottom) * 0.4) calc(var(--pad-left) * 0.35); }
+  }
+  .writer-band { padding: 0 0 0.5rem; margin-bottom: 1rem; min-height: 1.25rem; }
+  .writer-page .writer-band:last-child { padding: 0.5rem 0 0; margin: 1rem 0 0; }
+  .writer-content { font-size: 11pt; line-height: 1.5; min-height: 12rem; caret-color: #111827; overflow-wrap: anywhere; }
+  .writer-content > * + * { margin-top: 0.6em; }
+  .writer-content h1 { font-size: 24pt; font-weight: 700; line-height: 1.2; }
+  .writer-content h2 { font-size: 18pt; font-weight: 700; line-height: 1.25; margin-top: 1em; }
+  .writer-content h3 { font-size: 15pt; font-weight: 650; margin-top: 0.9em; }
+  .writer-content h4 { font-size: 13pt; font-weight: 650; }
+  .writer-content h5 { font-size: 12pt; font-weight: 650; }
+  .writer-content h6 { font-size: 11pt; font-weight: 650; text-transform: uppercase; letter-spacing: 0.03em; }
+  .writer-content a { color: #1d4ed8; text-decoration: underline; text-underline-offset: 2px; cursor: text; }
+  .writer-content ul { list-style: disc; padding-left: 1.6em; }
+  .writer-content ul ul { list-style: circle; }
+  .writer-content ul ul ul { list-style: square; }
+  .writer-content ol { list-style: decimal; padding-left: 1.6em; }
+  .writer-content ol ol { list-style: lower-alpha; }
+  .writer-content ol ol ol { list-style: lower-roman; }
+  .writer-content li > p { margin: 0; }
+  .writer-content blockquote { border-left: 3px solid #cbd5e1; padding-left: 1em; color: #475569; }
+  .writer-content code { font-family: var(--font-mono); font-size: 0.9em; background: #f1f5f9; padding: 0.1em 0.3em; border-radius: 3px; }
+  .writer-content pre { background: #f3f4f6; border-radius: 4px; padding: 0.75em 1em; overflow-x: auto; }
+  .writer-content pre code { background: none; padding: 0; }
+  .writer-content hr { border: 0; border-top: 1px solid #94a3b8; margin: 1em 0; }
+  .writer-content mark { border-radius: 2px; padding: 0 0.1em; color: inherit; }
+  .writer-content table { width: 100%; border-collapse: collapse; table-layout: fixed; margin: 0.75em 0; overflow: hidden; }
+  .writer-content th, .writer-content td { border: 1px solid #cbd5e1; padding: 0.35em 0.5em; vertical-align: top; position: relative; min-width: 2em; }
+  .writer-content th { background: #f3f4f6; font-weight: 650; text-align: left; }
+  .writer-content .selectedCell::after { content: ""; position: absolute; inset: 0; background: rgb(59 130 246 / 0.15); pointer-events: none; }
+  .writer-content .column-resize-handle { position: absolute; right: -2px; top: 0; bottom: 0; width: 4px; background: #3b82f6; pointer-events: none; }
+  .writer-content.resize-cursor { cursor: col-resize; }
+  .writer-content .tableWrapper { overflow-x: auto; }
+  .writer-content img { max-width: 100%; height: auto; display: block; }
+  .writer-content [data-resize-handle] { width: 10px; height: 10px; background: #3b82f6; border: 2px solid #fff; border-radius: 2px; }
+  .writer-content .ProseMirror-selectednode img, .writer-content img.ProseMirror-selectednode { outline: 2px solid #3b82f6; outline-offset: 2px; }
+  .writer-content .writer-page-break { position: relative; height: 0; border-top: 2px dashed #94a3b8; margin: 1.5em 0; }
+  .writer-content .writer-page-break::after { content: "Page break"; position: absolute; left: 50%; top: -0.7em; transform: translateX(-50%); background: #fff; padding: 0 0.5em; font-size: 10px; color: #64748b; text-transform: uppercase; letter-spacing: 0.06em; }
+  .writer-content .writer-page-break.ProseMirror-selectednode { border-top-color: #3b82f6; }
+  .writer-content .writer-search-match { background: rgb(250 204 21 / 0.45); border-radius: 2px; }
+  .writer-content .writer-search-current { background: rgb(249 115 22 / 0.6); border-radius: 2px; }
+  .writer-content p.is-editor-empty:first-child::before { content: attr(data-placeholder); color: #94a3b8; float: left; height: 0; pointer-events: none; }
+  .writer-content:focus-visible { outline: none; }
+  .writer-page:focus-within { box-shadow: 0 0 0 2px var(--ring), 0 4px 16px rgb(0 0 0 / 0.08); }
+}

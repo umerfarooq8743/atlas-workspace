@@ -23,6 +23,7 @@ Everything runs in the browser. Nothing is uploaded.
 - [Notepad & Code editor](#notepad--code-editor)
 - [Smart Data Import & Insights](#smart-data-import--insights)
 - [Sheets](#sheets)
+- [Writer](#writer)
 
 ## Product areas
 
@@ -32,7 +33,7 @@ Everything runs in the browser. Nothing is uploaded.
 | **Developer** | JSON, YAML, TypeScript, regex, JWT, cron, hashes, UUIDs and more, with real parsers instead of fragile regex. | JSON Formatter `/tools/json/json-formatter/`<br>Regex Tester `/tools/developer/regex-tester/`<br>JSON to TypeScript `/tools/json/json-to-typescript/` |
 | **Writing** | Case conversion, word counts, diffs, Markdown conversion and a cleaner for text pasted from PDFs and Word. | Word Counter `/tools/text/word-counter/`<br>Text Compare `/tools/text/text-diff/`<br>Text Cleaner `/tools/text/text-cleaner/` |
 | **Design** | Banner Studio with 25+ editable templates, plus image compression, cropping, favicons, QR codes and palettes. | Banner Studio `/banners/`<br>Image Compressor `/tools/image/image-compressor/`<br>Favicon Generator `/tools/image/favicon-generator/` |
-| **PDF & Files** | Convert PDF, Word, Excel and CSV files, extract PDF tables, and merge, split, optimise and watermark PDFs. | Sheets `/sheets/`<br>Excel & CSV import `/data-import/`<br>PDF to Word `/tools/pdf/pdf-to-docx/`<br>Merge PDFs `/tools/pdf/pdf-merge/`<br>Excel to CSV `/tools/pdf/xlsx-to-csv/` |
+| **PDF & Files** | Convert PDF, Word, Excel and CSV files, extract PDF tables, and merge, split, optimise and watermark PDFs. | Writer `/writer/`<br>Sheets `/sheets/`<br>Excel & CSV import `/data-import/`<br>PDF to Word `/tools/pdf/pdf-to-docx/`<br>Merge PDFs `/tools/pdf/pdf-merge/`<br>Excel to CSV `/tools/pdf/xlsx-to-csv/` |
 | **Everyday** | Percentages, loans, dates, units, time zones, a Pomodoro timer and Markdown notes for daily work. | Notepad & code editor `/notes/`<br>Unit Converter `/tools/productivity/unit-converter/`<br>Pomodoro Timer `/tools/productivity/pomodoro-timer/` |
 
 ## Tools
@@ -374,3 +375,17 @@ Operators: `+ - * / ^ & = <> < > <= >=`, unary minus, `%`, parentheses; cell ref
 | Import | CSV/TSV, XLSX, XLS (or a Smart Data Import dataset) as a new workbook or as new sheets. |
 | Export | XLSX (values, formulas with results, number formats, widths, hidden columns, filters), CSV (formula-injection protected), PDF, and an Atlas file that keeps all formatting. |
 | Limits | 100,000 rows × 500 columns per sheet, 50 sheets, 500,000 filled cells per workbook, 32,767 characters per cell. |
+
+## Writer
+
+Open at `/writer/`. A Word-style editor that runs in the browser. It is not Microsoft Word and doesn't promise pixel-perfect compatibility.
+
+| Area | What you can do |
+| --- | --- |
+| Documents | Create, rename, duplicate, delete; autosave; restore unsaved work after a failed save; listed in My Documents and included in backups. |
+| Text | Bold, italic, underline, strikethrough, font size, text colour, highlight, alignment, indentation, line spacing; Normal, Heading 1–6, Quote and Code styles. |
+| Structure | Bulleted and numbered lists with nesting, tables (rows, columns, header row, merge/split, cell colour, resizing), images (insert, paste, drop, resize, alt text), links (web, email, phone only), page breaks, horizontal lines. |
+| Tools | Undo/redo, find & replace, word and character counts, keyboard shortcuts help (Ctrl+/). |
+| Page setup | A4 or Letter, portrait or landscape, margins, header and footer text, page numbers, no header/footer on the first page. The editor shows page width and manual breaks; exports decide the other page boundaries. |
+| Import | .docx (with an import report of what can't be kept, such as tracked changes, comments, fields, text boxes, columns, equations and macros), .txt and .md. |
+| Export | Editable .docx (styles, lists, tables, images, page setup, header/footer with page-number fields), PDF, plain text, and an Atlas file. |

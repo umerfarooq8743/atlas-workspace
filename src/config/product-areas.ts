@@ -92,6 +92,7 @@ export const PRODUCT_AREAS: ProductArea[] = [
     tone: "files",
     categories: ["pdf"],
     highlights: [
+      { label: "Writer", href: "/writer/" },
       { label: "Sheets", href: "/sheets/" },
       { label: "Excel & CSV import", href: "/data-import/" },
       { label: "PDF to Word", href: "/tools/pdf/pdf-to-docx/" },

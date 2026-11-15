@@ -8,6 +8,8 @@ import { blobToDataUrl, dataUrlToBlob } from "@/lib/export/download";
 import type { DocumentKind } from "@/lib/storage/repository";
 import { datasetRepository, type Dataset } from "@/features/data/schemas/dataset";
 import { workbookRepository, type WorkbookDocument } from "@/features/sheets/schemas/workbook";
+import { writerRepository, type WriterDocument } from "@/features/writer/schemas/document";
+import { countWords, docToText } from "@/features/writer/domain/content";
 import { snippetRepository, type Snippet } from "./snippets";
 
 /* ------------------------------ Unified listing ------------------------------ */
@@ -31,6 +33,7 @@ export const KIND_LABELS: Record<DocumentKind, string> = {
   snippet: "Snippet",
   dataset: "Dataset",
   workbook: "Workbook",
+  document: "Document",
 };
 
 export function resumeToItem(r: ResumeDocument): LibraryItem {
@@ -109,6 +112,19 @@ export function workbookToItem(w: WorkbookDocument): LibraryItem {
   };
 }
 
+export function writerToItem(d: WriterDocument): LibraryItem {
+  const words = countWords(docToText(d.content));
+  return {
+    id: d.id,
+    kind: "document",
+    title: d.title,
+    updatedAt: d.updatedAt,
+    createdAt: d.createdAt,
+    href: `/writer/?id=${encodeURIComponent(d.id)}`,
+    subtitle: `${words.toLocaleString()} word${words === 1 ? "" : "s"}${d.source ? ` · from ${d.source.fileName}` : ""}`,
+  };
+}
+
 /* ---------------------------------- Backup ----------------------------------- */
 
 export const BACKUP_FORMAT = "atlas-workspace-backup";
@@ -130,6 +146,7 @@ export interface WorkspaceBackup {
     snippets: unknown[];
     datasets: unknown[];
     workbooks: unknown[];
+    documents: unknown[];
   };
   assets: SerializedAsset[];
 }
@@ -141,6 +158,7 @@ export interface BackupSelection {
   snippets?: Snippet[];
   datasets?: Dataset[];
   workbooks?: WorkbookDocument[];
+  documents?: WriterDocument[];
 }
 
 /** Builds a portable JSON backup. Images used by banners are embedded as data URLs. */
@@ -151,6 +169,7 @@ export async function buildBackup(selection?: BackupSelection): Promise<Workspac
   const snippets = selection ? (selection.snippets ?? []) : await snippetRepository.list();
   const datasets = selection ? (selection.datasets ?? []) : await datasetRepository.list();
   const workbooks = selection ? (selection.workbooks ?? []) : await workbookRepository.list();
+  const documents = selection ? (selection.documents ?? []) : await writerRepository.list();
   const needed = new Set(banners.flatMap(referencedAssetIds));
   const assets: SerializedAsset[] = [];
   if (needed.size) {
@@ -165,7 +184,7 @@ export async function buildBackup(selection?: BackupSelection): Promise<Workspac
     version: BACKUP_VERSION,
     app: "Atlas Workspace",
     exportedAt: new Date().toISOString(),
-    documents: { resumes, notes, banners, snippets, datasets, workbooks },
+    documents: { resumes, notes, banners, snippets, datasets, workbooks, documents },
     assets,
   };
 }
@@ -182,6 +201,8 @@ const backupEnvelopeSchema = z.object({
     datasets: z.array(z.unknown()).default([]),
     // Added with Sheets (2026.10); older backups have none.
     workbooks: z.array(z.unknown()).default([]),
+    // Added with Writer; older backups have none.
+    documents: z.array(z.unknown()).default([]),
   }),
   assets: z
     .array(
@@ -206,12 +227,13 @@ export interface ParsedImport {
   snippets: Snippet[];
   datasets: Dataset[];
   workbooks: WorkbookDocument[];
+  documents: WriterDocument[];
   assets: Array<z.infer<typeof backupEnvelopeSchema>["assets"][number]>;
   invalid: Array<{ kind: DocumentKind | "file"; title: string; reason: string }>;
 }
 
 export function emptyImport(): ParsedImport {
-  return { resumes: [], notes: [], banners: [], snippets: [], datasets: [], workbooks: [], assets: [], invalid: [] };
+  return { resumes: [], notes: [], banners: [], snippets: [], datasets: [], workbooks: [], documents: [], assets: [], invalid: [] };
 }
 
 function titleOf(raw: unknown): string {
@@ -254,8 +276,8 @@ export function parseImport(text: string, fileName = "import"): ParsedImport {
   }
 
   const envelope = backupEnvelopeSchema.safeParse(data);
-  const add = <K extends "resumes" | "notes" | "banners" | "snippets" | "datasets" | "workbooks">(key: K, raw: unknown) => {
-    const repo = { resumes: resumeRepository, notes: noteRepository, banners: bannerRepository, snippets: snippetRepository, datasets: datasetRepository, workbooks: workbookRepository }[key];
+  const add = <K extends "resumes" | "notes" | "banners" | "snippets" | "datasets" | "workbooks" | "documents">(key: K, raw: unknown) => {
+    const repo = { resumes: resumeRepository, notes: noteRepository, banners: bannerRepository, snippets: snippetRepository, datasets: datasetRepository, workbooks: workbookRepository, documents: writerRepository }[key];
     const outcome = repo.validate(raw);
     if (outcome.ok && outcome.value) (result[key] as unknown[]).push(outcome.value);
     else result.invalid.push({ kind: repo.kind, title: titleOf(raw), reason: outcome.reason ?? "Invalid document" });
@@ -268,6 +290,7 @@ export function parseImport(text: string, fileName = "import"): ParsedImport {
     envelope.data.documents.snippets.forEach((r) => add("snippets", r));
     envelope.data.documents.datasets.forEach((r) => add("datasets", r));
     envelope.data.documents.workbooks.forEach((r) => add("workbooks", r));
+    envelope.data.documents.documents.forEach((r) => add("documents", r));
     result.assets = envelope.data.assets;
     return result;
   }
@@ -292,6 +315,7 @@ export function parseImport(text: string, fileName = "import"): ParsedImport {
   } else if (kind === "snippet") add("snippets", doc);
   else if (kind === "dataset") add("datasets", doc);
   else if (kind === "workbook") add("workbooks", doc);
+  else if (kind === "document") add("documents", doc);
   else result.invalid.push({ kind: "file", title: fileName, reason: "This file isn't an Atlas Workspace backup or document." });
   return result;
 }
@@ -304,7 +328,8 @@ export function importCounts(parsed: ParsedImport) {
     snippets: parsed.snippets.length,
     datasets: parsed.datasets.length,
     workbooks: parsed.workbooks.length,
-    total: parsed.resumes.length + parsed.notes.length + parsed.banners.length + parsed.snippets.length + parsed.datasets.length + parsed.workbooks.length,
+    documents: parsed.documents.length,
+    total: parsed.resumes.length + parsed.notes.length + parsed.banners.length + parsed.snippets.length + parsed.datasets.length + parsed.workbooks.length + parsed.documents.length,
     invalid: parsed.invalid.length,
   };
 }
@@ -317,15 +342,16 @@ export async function applyImport(parsed: ParsedImport, strategy: ImportStrategy
     const blob = await dataUrlToBlob(a.dataUrl);
     await putImageAsset({ id: a.id, name: a.name, mime: a.mime, size: a.size || blob.size, width: a.width, height: a.height, createdAt: a.createdAt || Date.now(), blob });
   }
-  const [resumes, notes, banners, snippets, datasets, workbooks] = await Promise.all([
+  const [resumes, notes, banners, snippets, datasets, workbooks, documents] = await Promise.all([
     resumeRepository.importMany(parsed.resumes, strategy),
     noteRepository.importMany(parsed.notes, strategy),
     bannerRepository.importMany(parsed.banners, strategy),
     snippetRepository.importMany(parsed.snippets, strategy),
     datasetRepository.importMany(parsed.datasets, strategy),
     workbookRepository.importMany(parsed.workbooks, strategy),
+    writerRepository.importMany(parsed.documents, strategy),
   ]);
-  return { resumes, notes, banners, snippets, datasets, workbooks };
+  return { resumes, notes, banners, snippets, datasets, workbooks, documents };
 }
 
 /** Deletes a banner and any images no other design uses. */
@@ -339,7 +365,7 @@ export async function deleteBannerWithAssets(id: string) {
 }
 
 export async function clearAllData() {
-  await Promise.all([resumeRepository.clear(), noteRepository.clear(), bannerRepository.clear(), snippetRepository.clear(), datasetRepository.clear(), workbookRepository.clear()]);
+  await Promise.all([resumeRepository.clear(), noteRepository.clear(), bannerRepository.clear(), snippetRepository.clear(), datasetRepository.clear(), workbookRepository.clear(), writerRepository.clear()]);
   const assets = await listImageAssets();
   await deleteImageAssets(assets.map((a) => a.id));
 }

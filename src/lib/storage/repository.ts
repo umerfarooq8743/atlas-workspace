@@ -5,12 +5,12 @@ import { getStorage } from "./database";
 import { StorageError, toStorageError } from "./errors";
 import { emitStorageChange } from "./events";
 
-export type DocumentKind = "resume" | "note" | "banner" | "snippet" | "dataset" | "workbook";
+export type DocumentKind = "resume" | "note" | "banner" | "snippet" | "dataset" | "workbook" | "document";
 
 /** Fields every locally stored document shares. */
 export const baseDocumentSchema = z.object({
   id: z.string().min(1),
-  kind: z.enum(["resume", "note", "banner", "snippet", "dataset", "workbook"]),
+  kind: z.enum(["resume", "note", "banner", "snippet", "dataset", "workbook", "document"]),
   schemaVersion: z.number().int().positive(),
   title: z.string(),
   createdAt: z.number(),

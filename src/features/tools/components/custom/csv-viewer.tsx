@@ -125,7 +125,7 @@ export default function CsvViewerTool() {
         )}
         {visible.length > PAGE && <p className="mt-2 text-xs text-muted-foreground">Showing the first {PAGE} of {visible.length.toLocaleString()} rows. The download includes every row.</p>}
       </Panel>
-      <PrivacyNote>Your file is parsed in this tab with PapaParse; nothing is uploaded. Very large files (hundreds of MB) may exceed browser memory.</PrivacyNote>
+      <PrivacyNote>Your file is parsed in this tab with PapaParse; nothing is uploaded. CSV downloads prefix formula-like text with an apostrophe to reduce spreadsheet formula-injection risk. Very large files (hundreds of MB) may exceed browser memory.</PrivacyNote>
     </div>
   );
 }

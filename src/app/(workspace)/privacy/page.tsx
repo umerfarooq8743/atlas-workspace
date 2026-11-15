@@ -4,7 +4,7 @@ import { Check, ShieldCheck, X } from "lucide-react";
 import { PageContainer, PageHeader } from "@/components/layout/page-header";
 import { Callout } from "@/components/ui/display";
 
-export const metadata: Metadata = pageMetadata({ title: "Privacy: Your Documents Stay in Your Browser", description: "Atlas Workspace processes and stores documents locally in your browser. No accounts, no uploads and no tracking of your content.", path: "/privacy/" });
+export const metadata: Metadata = pageMetadata({ title: "Privacy: Your Documents Stay in Your Browser", description: "Toolnest processes and stores documents locally in your browser. No accounts, no uploads and no tracking of your content.", path: "/privacy/" });
 
 const DOES = [
   "Stores resumes, notes, banners, images and snippets in your browser's IndexedDB on this device.",
@@ -24,11 +24,11 @@ const DOES_NOT = [
 export default function PrivacyPage() {
   return (
     <PageContainer width="narrow">
-      <PageHeader icon={<ShieldCheck />} title="Privacy" description="Atlas Workspace is local-first. Your documents stay in your browser unless you choose to export them." />
+      <PageHeader icon={<ShieldCheck />} title="Privacy" description="Toolnest is local-first. Your documents stay in your browser unless you choose to export them." />
       <div className="mt-8 grid gap-4 sm:grid-cols-2">
         <section className="rounded-xl border border-border bg-surface p-5 shadow-xs" aria-labelledby="does">
           <h2 id="does" className="text-sm font-semibold">
-            What Atlas does
+            What Toolnest does
           </h2>
           <ul className="mt-3 space-y-2.5">
             {DOES.map((d) => (
@@ -41,7 +41,7 @@ export default function PrivacyPage() {
         </section>
         <section className="rounded-xl border border-border bg-surface p-5 shadow-xs" aria-labelledby="doesnt">
           <h2 id="doesnt" className="text-sm font-semibold">
-            What Atlas doesn&apos;t do
+            What Toolnest doesn&apos;t do
           </h2>
           <ul className="mt-3 space-y-2.5">
             {DOES_NOT.map((d) => (
@@ -62,13 +62,13 @@ export default function PrivacyPage() {
         <p>Local storage is not encrypted. On a shared or public computer, avoid saving sensitive information, or delete all local data from Settings when you&apos;re done.</p>
         <h2 className="text-foreground">Network requests</h2>
         <p>
-          The application&apos;s pages, scripts and fonts are downloaded from the site that hosts Atlas Workspace, like any website. Your document content is never part of those requests. The HTML preview tools block remote images and scripts by default so that pasted markup cannot contact third-party servers.
+          The application&apos;s pages, scripts and fonts are downloaded from the site that hosts Toolnest, like any website. Your document content is never part of those requests. The HTML preview tools block remote images and scripts by default so that pasted markup cannot contact third-party servers.
         </p>
         <h2 className="text-foreground">Sensitive data</h2>
         <p>Don&apos;t store passwords, API keys or other secrets in notes or snippets. Tools such as the JWT decoder and hash generator run locally, but local storage is not a secure vault.</p>
       </div>
       <Callout tone="info" className="mt-8" title="Hosting operators">
-        If you deploy Atlas Workspace yourself, your web server may keep standard access logs (IP address, pages requested). Atlas itself adds no analytics or tracking scripts.
+        If you deploy Toolnest yourself, your web server may keep standard access logs (IP address, pages requested). Toolnest itself adds no analytics or tracking scripts.
       </Callout>
     </PageContainer>
   );

@@ -28,7 +28,7 @@ const layoutLabel = (t: TemplateDefinition) =>
   t.layout.kind === "single" ? "Single column" : `Two columns, ${t.layout.sidebar} sidebar${t.layout.headerInSidebar ? " with name" : ""}`;
 
 out(
-  "# Atlas Workspace catalog",
+  "# Toolnest catalog",
   "",
   "> Generated from the source registries by `npm run docs:catalog`. Do not edit by hand.",
   "",
@@ -155,7 +155,7 @@ out(
   "| Data | Sort A→Z/Z→A (blanks last, header row kept), filters by values, blank/non-blank or type, find & replace, go to cell. |",
   "| Charts | Column, bar, line and donut charts from a range, updated live, with a table view. |",
   "| Import | CSV/TSV, XLSX, XLS (or a Smart Data Import dataset) as a new workbook or as new sheets. |",
-  "| Export | XLSX (values, formulas with results, number formats, widths, hidden columns, filters), CSV (formula-injection protected), PDF, and an Atlas file that keeps all formatting. |",
+  "| Export | XLSX (values, formulas with results, number formats, widths, hidden columns, filters), CSV (formula-injection protected), PDF, and an Toolnest file that keeps all formatting. |",
   `| Limits | ${SHEET_LIMITS.maxRows.toLocaleString("en-US")} rows × ${SHEET_LIMITS.maxCols} columns per sheet, ${SHEET_LIMITS.maxSheets} sheets, ${SHEET_LIMITS.maxCells.toLocaleString("en-US")} filled cells per workbook, ${SHEET_LIMITS.maxCellChars.toLocaleString("en-US")} characters per cell. |`,
   "",
   "## Writer",
@@ -170,7 +170,7 @@ out(
   "| Tools | Undo/redo, find & replace, word and character counts, keyboard shortcuts help (Ctrl+/). |",
   "| Page setup | A4 or Letter, portrait or landscape, margins, header and footer text, page numbers, no header/footer on the first page. The editor shows page width and manual breaks; exports decide the other page boundaries. |",
   "| Import | .docx (with an import report of what can't be kept, such as tracked changes, comments, fields, text boxes, columns, equations and macros), .txt and .md. |",
-  "| Export | Editable .docx (styles, lists, tables, images, page setup, header/footer with page-number fields), PDF, plain text, and an Atlas file. |",
+  "| Export | Editable .docx (styles, lists, tables, images, page setup, header/footer with page-number fields), PDF, plain text, and an Toolnest file. |",
   "",
 );
 

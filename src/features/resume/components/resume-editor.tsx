@@ -269,7 +269,7 @@ export function ResumeEditor({ id }: { id: string }) {
               <DropdownMenuSeparator />
               <DropdownMenuItem
                 onSelect={() => {
-                  downloadJson(serializeResume(doc), `${resumePdfFilename(doc)}.atlas-resume`);
+                  downloadJson(serializeResume(doc), `${resumePdfFilename(doc)}.toolnest-resume`);
                   toast.success("Resume backup downloaded");
                 }}
               >

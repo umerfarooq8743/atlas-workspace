@@ -276,7 +276,7 @@ export async function exportDocxWithReport(doc: Pick<WriterDocument, "title" | "
   const page: PageSetup = doc.page;
   const portrait = { widthMm: Math.min(dims.widthMm, dims.heightMm), heightMm: Math.max(dims.widthMm, dims.heightMm) };
   const document = new d.Document({
-    creator: "Atlas Workspace",
+    creator: "Toolnest",
     title: clean(doc.title),
     numbering: {
       config: [

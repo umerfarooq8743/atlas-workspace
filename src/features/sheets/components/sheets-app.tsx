@@ -191,6 +191,7 @@ function WorkbookList() {
         </div>
       ) : sorted.length === 0 ? (
         <EmptyState
+          className="mt-6 rounded-2xl border border-dashed border-border-strong bg-surface/60"
           icon={<FileSpreadsheet />}
           title="No workbooks yet"
           description="Start with a blank workbook, or import a CSV or Excel file. Formulas such as SUM, AVERAGE, IF and ROUND are calculated as you type."
@@ -203,7 +204,7 @@ function WorkbookList() {
       ) : (
         <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3" aria-label="Workbooks">
           {sorted.map((doc) => (
-            <li key={doc.id} className="group relative flex items-start gap-3 rounded-xl border border-border bg-surface p-4 shadow-xs transition-shadow hover:shadow-md">
+            <li key={doc.id} className="group relative flex items-start gap-3 rounded-xl border border-border bg-surface p-4 shadow-xs transition-[box-shadow,border-color,translate] duration-200 hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-md">
               <FileSpreadsheet className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden />
               <div className="min-w-0 flex-1">
                 <Link href={`/sheets/?id=${encodeURIComponent(doc.id)}`} className="block truncate font-medium after:absolute after:inset-0 focus-visible:outline-none">

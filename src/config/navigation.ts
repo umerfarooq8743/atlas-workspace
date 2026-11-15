@@ -1,5 +1,5 @@
 import type { LucideIcon } from "lucide-react";
-import { FileSpreadsheet, FileText, Sheet, FileStack, FileUser, FolderOpen, HelpCircle, LayoutTemplate, NotebookPen, PenTool, Settings, ShieldCheck, Wrench } from "lucide-react";
+import { FileSpreadsheet, FileText, LayoutDashboard, Sheet, FileStack, FileUser, FolderOpen, HelpCircle, LayoutTemplate, NotebookPen, PenTool, Settings, ShieldCheck, Wrench } from "lucide-react";
 import { TOOL_CATEGORIES, categoryHref } from "./tool-registry";
 
 export interface NavItem {
@@ -20,25 +20,34 @@ export const NAV_GROUPS: NavGroup[] = [
   {
     label: "Workspace",
     items: [
+      { label: "Dashboard", href: "/dashboard/", icon: LayoutDashboard, description: "Recent documents, tools and quick starts" },
       { label: "My Documents", href: "/documents/", icon: FolderOpen, description: "Everything saved in this browser" },
-      { label: "Resume Builder", href: "/resume/", icon: FileUser, description: "Create and export resumes", match: ["/resume/edit"] },
-      { label: "Resume Templates", href: "/resume/templates/", icon: LayoutTemplate, description: "Browse 40+ original designs" },
-      { label: "Notepad & Code", href: "/notes/", icon: NotebookPen, description: "Markdown notes and a Notepad++-style code editor" },
-      { label: "Banner Studio", href: "/banners/", icon: PenTool, description: "Design social banners", match: ["/banners/edit"] },
-      { label: "Writer", href: "/writer/", icon: FileText, description: "Word-style documents with DOCX and PDF export" },
-      { label: "Sheets", href: "/sheets/", icon: Sheet, description: "Spreadsheets with formulas, formatting, filters and charts" },
-      { label: "Data Import & Insights", href: "/data-import/", icon: FileSpreadsheet, description: "Import CSV/Excel, check quality, clean and chart data" },
     ],
   },
   {
-    label: "Tools",
+    label: "Create",
+    items: [
+      { label: "Resume Builder", href: "/resume/", icon: FileUser, description: "Create and export resumes", match: ["/resume/edit"] },
+      { label: "Resume Templates", href: "/resume/templates/", icon: LayoutTemplate, description: "Browse 40+ original designs" },
+      { label: "Banner Studio", href: "/banners/", icon: PenTool, description: "Design social banners", match: ["/banners/edit"] },
+      { label: "Writer", href: "/writer/", icon: FileText, description: "Word-style documents with DOCX and PDF export" },
+      { label: "Sheets", href: "/sheets/", icon: Sheet, description: "Spreadsheets with formulas, formatting, filters and charts" },
+      { label: "Notepad & Code", href: "/notes/", icon: NotebookPen, description: "Markdown notes and a Notepad++-style code editor" },
+    ],
+  },
+  {
+    label: "Data",
+    items: [{ label: "Data Import & Insights", href: "/data-import/", icon: FileSpreadsheet, description: "Import CSV/Excel, check quality, clean and chart data" }],
+  },
+  {
+    label: "Explore tools",
     items: [
       { label: "All tools", href: "/tools/", icon: Wrench, description: "Browse every utility", match: [] },
       ...TOOL_CATEGORIES.map((c) => ({ label: c.name, href: categoryHref(c.id), icon: c.icon, description: c.description })),
     ],
   },
   {
-    label: "More",
+    label: "Preferences",
     items: [
       { label: "Settings", href: "/settings/", icon: Settings },
       { label: "Help & shortcuts", href: "/help/", icon: HelpCircle },

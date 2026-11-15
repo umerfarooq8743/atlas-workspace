@@ -18,10 +18,10 @@ function escapeWifi(s: string) {
 export default function QrGeneratorTool() {
   const [kind, setKind] = useState<Kind>("url");
   const [url, setUrl] = useState("https://example.com");
-  const [text, setText] = useState("Hello from Atlas Workspace");
+  const [text, setText] = useState("Hello from Toolnest");
   const [wifi, setWifi] = useState({ ssid: "Office", password: "", security: "WPA", hidden: false });
   const [email, setEmail] = useState({ to: "hello@example.com", subject: "Hi", body: "" });
-  const [vcard, setVcard] = useState({ name: "Zoë Okafor", org: "Atlas", title: "Designer", phone: "+44 20 7946 0321", email: "zoe@example.com", url: "https://zoe.design" });
+  const [vcard, setVcard] = useState({ name: "Zoë Okafor", org: "Toolnest", title: "Designer", phone: "+44 20 7946 0321", email: "zoe@example.com", url: "https://zoe.design" });
   const [ecl, setEcl] = useState<"L" | "M" | "Q" | "H">("M");
   const [size, setSize] = useState(320);
   const [fg, setFg] = useState("#111827");

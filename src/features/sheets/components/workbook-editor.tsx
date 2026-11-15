@@ -260,7 +260,7 @@ export function WorkbookEditor({ doc }: { doc: WorkbookDocument }) {
     try {
       await navigator.clipboard.writeText(text);
     } catch {
-      /* The internal clipboard still works for pasting inside Atlas. */
+      /* The internal clipboard still works for pasting inside Toolnest. */
     }
     refocus();
   };
@@ -513,7 +513,7 @@ export function WorkbookEditor({ doc }: { doc: WorkbookDocument }) {
         downloadText(exportCsv(wb, s, engine), `${name}-${safeFilename(sheet.name, "sheet")}`, "csv");
         toast.info(`Exported sheet “${sheet.name}” as CSV (values only). Text starting with = + - @ gets an apostrophe so spreadsheet apps don't run it.`, { duration: 8000 });
       } else {
-        downloadJson(await buildBackup({ workbooks: [payload] }), `${name}.atlas-workbook`);
+        downloadJson(await buildBackup({ workbooks: [payload] }), `${name}.toolnest-workbook`);
       }
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Export failed.");
@@ -723,7 +723,7 @@ export function WorkbookEditor({ doc }: { doc: WorkbookDocument }) {
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem onSelect={() => void exportAs("backup")}>
-                <FolderInput /> Atlas file (keeps all formatting)
+                <FolderInput /> Toolnest file (keeps all formatting)
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
@@ -866,7 +866,7 @@ export function WorkbookEditor({ doc }: { doc: WorkbookDocument }) {
       )}
       {isError(activeValue) && !editing && activeValue.message && <p className="border-b border-border bg-surface-sunken px-3 py-1 text-xs text-destructive">{activeValue.message}</p>}
       {activeCell?.f !== undefined && activeCell.c !== undefined && !editing && (
-        <p className="border-b border-border bg-surface-sunken px-3 py-1 text-xs text-muted-foreground">Atlas can&apos;t calculate this formula, so it shows the value saved in the imported file. Editing the cell replaces it.</p>
+        <p className="border-b border-border bg-surface-sunken px-3 py-1 text-xs text-muted-foreground">Toolnest can&apos;t calculate this formula, so it shows the value saved in the imported file. Editing the cell replaces it.</p>
       )}
 
       {findOpen && (

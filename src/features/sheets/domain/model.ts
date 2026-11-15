@@ -9,7 +9,7 @@ import type { Range } from "./address";
  *   cell copies only its row object, so undo history shares everything else.
  * - A cell holds a constant (`v`) or a formula (`f`, without the "="),
  *   never both. Formula results are computed, not stored, except `c`: the
- *   value an imported file had cached for a formula Atlas can't evaluate.
+ *   value an imported file had cached for a formula Toolnest can't evaluate.
  * - Styles live in a workbook-level table and cells refer to them by index,
  *   which keeps large formatted sheets small.
  * - Dates are numbers (days since 1899-12-30, like spreadsheets) shown with
@@ -25,7 +25,7 @@ export interface Cell {
   v?: Scalar;
   /** Formula text without the leading "=". */
   f?: string;
-  /** Cached result from an imported file, used when Atlas can't evaluate `f`. */
+  /** Cached result from an imported file, used when Toolnest can't evaluate `f`. */
   c?: Scalar;
   /** Index into `workbook.styles`. */
   s?: number;

@@ -135,8 +135,9 @@ test.describe("multi-tool platform", () => {
 
   test("theme choice applies and persists", async ({ page }) => {
     await page.goto("/");
-    await page.getByRole("button", { name: "Change theme" }).click();
-    await page.getByRole("menuitemradio", { name: /Dark/ }).click();
+    await page.getByRole("button", { name: "Switch to light theme", exact: true }).click();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+    await page.getByRole("button", { name: "Switch to dark theme", exact: true }).click();
     await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
     await page.reload();
     await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");

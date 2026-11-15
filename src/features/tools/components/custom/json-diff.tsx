@@ -7,8 +7,8 @@ import { describeParseError, diffJson, parseJson } from "../../transformations/j
 import { Pane, PaneGrid } from "../pane";
 import { useToolInput } from "../tool-context";
 
-const LEFT = JSON.stringify({ name: "Atlas", version: 1, features: ["resumes", "tools"], settings: { theme: "light", autosave: true } }, null, 2);
-const RIGHT = JSON.stringify({ name: "Atlas Workspace", version: 2, features: ["resumes", "tools", "notes"], settings: { theme: "dark" }, beta: true }, null, 2);
+const LEFT = JSON.stringify({ name: "Toolnest", version: 1, features: ["resumes", "tools"], settings: { theme: "light", autosave: true } }, null, 2);
+const RIGHT = JSON.stringify({ name: "Toolnest", version: 2, features: ["resumes", "tools", "notes"], settings: { theme: "dark" }, beta: true }, null, 2);
 
 const preview = (v: unknown) => {
   const s = JSON.stringify(v);

@@ -43,7 +43,7 @@ const HEX = /^#[0-9a-fA-F]{3,8}$/;
 const RGB = /^rgba?\(\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}\s*(,\s*(0|1|0?\.\d+)\s*)?\)$/;
 const safeColor = (v: unknown) => (typeof v === "string" && (HEX.test(v) || RGB.test(v)) ? v : null);
 
-/** Links Atlas will keep: web, email and phone links. Everything else (javascript:, data:, file:…) is removed. */
+/** Links Toolnest will keep: web, email and phone links. Everything else (javascript:, data:, file:…) is removed. */
 export function safeHref(href: unknown): string | null {
   if (typeof href !== "string") return null;
   const h = href.trim();
@@ -68,7 +68,7 @@ export function normalizeLinkInput(input: string): string | null {
 
 const IMAGE_DATA = /^data:image\/(png|jpeg|gif|webp);base64,([A-Za-z0-9+/]+={0,2})$/;
 
-/** Embedded image data Atlas will keep. Remote URLs are refused so nothing is fetched. */
+/** Embedded image data Toolnest will keep. Remote URLs are refused so nothing is fetched. */
 export function safeImageSrc(src: unknown): string | null {
   if (typeof src !== "string") return null;
   const m = IMAGE_DATA.exec(src);

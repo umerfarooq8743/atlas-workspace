@@ -343,8 +343,8 @@ export async function exportPdf(doc: Pick<WriterDocument, "title" | "content" | 
   });
 
   pdf.setTitle(fonts.clean(doc.title));
-  pdf.setCreator("Atlas Workspace");
-  pdf.setProducer("Atlas Workspace (pdf-lib)");
+  pdf.setCreator("Toolnest");
+  pdf.setProducer("Toolnest (pdf-lib)");
   const miss = missingGlyphWarning(fonts.missing());
   if (miss) warnings.push(miss);
   if (skippedImages) warnings.push(`${skippedImages} GIF or WebP image${skippedImages === 1 ? " was" : "s were"} left out of the PDF; PNG and JPEG images are included.`);

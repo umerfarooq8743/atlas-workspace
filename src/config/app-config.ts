@@ -19,12 +19,14 @@ function resolveSiteUrl(): string {
 }
 
 export const APP_CONFIG = {
-  name: "Atlas Workspace",
-  shortName: "Atlas",
-  tagline: "One workspace. Dozens of powerful tools. Endless possibilities.",
+  name: "Toolnest",
+  shortName: "Toolnest",
+  tagline: "Your everyday tools. One thoughtful workspace.",
   description:
     "Free all-in-one workspace: resume builder with 40+ templates, PDF tools, banner designer, Markdown notes and 100+ developer, text, image and everyday tools. Everything runs in your browser: no sign-up, nothing uploaded.",
   keywords: [
+    "Toolnest",
+    "Toolnest workspace",
     "resume builder",
     "free resume builder",
     "CV maker",
@@ -47,7 +49,7 @@ export const APP_CONFIG = {
     "no sign-up",
   ],
   siteUrl: resolveSiteUrl(),
-  themeColor: "#0f6e78",
+  themeColor: "#0f121c",
   version: "1.0.0",
   /** Optional search-console verification codes (set in your hosting environment). */
   verification: {

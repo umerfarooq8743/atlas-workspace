@@ -48,7 +48,7 @@ export const ATS_GUIDANCE = [
   "Keep important information in the main text rather than in images or graphics.",
   "Spell out acronyms at least once, e.g. “Search Engine Optimisation (SEO)”.",
   "Mirror relevant keywords from the job description where they honestly apply.",
-  "Export as a text-based PDF (Atlas does this) so text can be selected and parsed.",
+  "Export as a text-based PDF (Toolnest does this) so text can be selected and parsed.",
   "Avoid tables of skill ratings; list skills plainly instead.",
 ];
 

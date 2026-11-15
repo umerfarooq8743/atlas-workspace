@@ -26,7 +26,7 @@ export default function HttpHeadersTool() {
     <div className="grid gap-4 lg:grid-cols-2">
       <div className="space-y-3">
         <Pane id="headers-input" label="Raw headers" value={raw} onChange={setRaw} onClear={() => setRaw("")} onSample={() => setRaw(SAMPLE)} className="h-[26rem]" placeholder="Paste request or response headers, e.g. from your browser's network panel" />
-        <PrivacyNote>Paste headers you copied from developer tools or curl -I. Atlas only analyses the text; it never makes a request.</PrivacyNote>
+        <PrivacyNote>Paste headers you copied from developer tools or curl -I. Toolnest only analyses the text; it never makes a request.</PrivacyNote>
       </div>
       <div className="space-y-4" aria-live="polite">
         {parsed.startLine && (

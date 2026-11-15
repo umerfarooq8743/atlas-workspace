@@ -176,7 +176,7 @@ describe("preferences", () => {
   it("falls back to defaults for missing or corrupt data", () => {
     expect(parsePreferences(null)).toEqual(DEFAULT_PREFERENCES);
     expect(parsePreferences("{not json")).toEqual(DEFAULT_PREFERENCES);
-    expect(parsePreferences(JSON.stringify({ theme: "purple", editorFontSize: 999 }))).toMatchObject({ theme: "system", editorFontSize: 14 });
+    expect(parsePreferences(JSON.stringify({ theme: "purple", editorFontSize: 999 }))).toMatchObject({ theme: "dark", editorFontSize: 14 });
   });
 
   it("persists updates to localStorage", () => {

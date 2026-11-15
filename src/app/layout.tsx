@@ -1,7 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import { homeIntroInitScript } from "@/components/marketing/home-intro-script";
 import "@/features/resume/templates/templates.css";
-import { Providers, themeInitScript } from "@/components/providers";
+import { Providers } from "@/components/providers";
+import { themeInitScript } from "@/lib/theme-init";
 import { APP_CONFIG } from "@/config/app-config";
 import { SHARE_IMAGE } from "@/lib/seo";
 import { fontVariableClasses } from "@/styles/fonts";
@@ -49,17 +51,16 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#fbfaf7" },
-    { media: "(prefers-color-scheme: dark)", color: "#13161c" },
-  ],
+  themeColor: "#0f121c",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${fontVariableClasses} h-full antialiased`} suppressHydrationWarning>
+    <html lang="en" data-theme="dark" data-intro-boot="pending" className={`${fontVariableClasses} h-full antialiased`} suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+        <style dangerouslySetInnerHTML={{ __html: 'html[data-intro-boot="pending"] body{visibility:hidden;background:#0c1024}html[data-home-intro="active"] body{background:#0c1024}html[data-home-intro="active"] [data-home-intro-target]{visibility:hidden}#toolnest-home-intro:not([open]){display:none}#toolnest-home-intro[open]{display:flex}#toolnest-home-intro::backdrop{background:#0c1024}' }} />
+        <noscript><style>{'html[data-intro-boot="pending"] body{visibility:visible}'}</style></noscript>
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript + homeIntroInitScript + ';document.documentElement.removeAttribute("data-intro-boot");' }} />
       </head>
       <body className="min-h-full">
         <Providers>{children}</Providers>

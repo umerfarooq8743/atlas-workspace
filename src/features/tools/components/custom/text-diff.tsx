@@ -9,8 +9,8 @@ import { cn } from "@/lib/utils";
 import { Pane, PaneGrid } from "../pane";
 import { useToolInput } from "../tool-context";
 
-const LEFT = "Atlas Workspace is a private workspace.\nIt stores resumes in your browser.\nExport a backup regularly.\nThanks for reading!";
-const RIGHT = "Atlas Workspace is a private, local-first workspace.\nIt stores resumes and notes in your browser.\nThanks for reading!\nHave a great day.";
+const LEFT = "Toolnest is a private workspace.\nIt stores resumes in your browser.\nExport a backup regularly.\nThanks for reading!";
+const RIGHT = "Toolnest is a private, local-first workspace.\nIt stores resumes and notes in your browser.\nThanks for reading!\nHave a great day.";
 
 type Mode = "lines" | "words" | "chars";
 

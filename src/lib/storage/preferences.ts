@@ -7,7 +7,7 @@ import { z } from "zod";
 export const PREFERENCES_KEY = "atlas:preferences:v1";
 
 export const preferencesSchema = z.object({
-  theme: z.enum(["light", "dark", "system"]).catch("system"),
+  theme: z.enum(["light", "dark"]).catch("dark"),
   reduceMotion: z.boolean().catch(false),
   editorFontSize: z.number().int().min(11).max(22).catch(14),
   editorLineWrap: z.boolean().catch(true),
@@ -33,7 +33,7 @@ export const preferencesSchema = z.object({
 export type Preferences = z.infer<typeof preferencesSchema>;
 
 export const DEFAULT_PREFERENCES: Preferences = {
-  theme: "system",
+  theme: "dark",
   reduceMotion: false,
   editorFontSize: 14,
   editorLineWrap: true,

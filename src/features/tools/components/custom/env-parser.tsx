@@ -11,7 +11,7 @@ import { Panel } from "./shared";
 const SAMPLE = `# App settings
 NODE_ENV=production
 PORT=3000
-export APP_NAME="Atlas Workspace"
+export APP_NAME="Toolnest"
 DATABASE_URL='postgres://user:pass@localhost:5432/app'
 API_KEY=sk_test_1234567890 # inline comment
 GREETING="Hello\\nWorld"
@@ -28,7 +28,7 @@ export default function EnvParserTool() {
     <div className="grid gap-4 lg:grid-cols-2">
       <div className="space-y-3">
         <Pane id="env-input" label=".env file" value={raw} onChange={setRaw} onClear={() => setRaw("")} onSample={() => setRaw(SAMPLE)} upload=".env,text/plain" className="h-[24rem]" />
-        <PrivacyNote>Your variables are parsed in this tab only. Never paste production secrets into websites you don&apos;t trust; Atlas makes no network requests with this data.</PrivacyNote>
+        <PrivacyNote>Your variables are parsed in this tab only. Never paste production secrets into websites you don&apos;t trust; Toolnest makes no network requests with this data.</PrivacyNote>
       </div>
       <div className="space-y-4">
         {result.errors.length > 0 && <ErrorText>{result.errors.join(" · ")}</ErrorText>}

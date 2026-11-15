@@ -8,7 +8,7 @@ import { ConversionError } from "./errors";
  *    stops as soon as a size limit is crossed. Sizes declared in the
  *    headers are not trusted; a mismatch is treated as a damaged file.
  *  - Path traversal: entry names such as "../x" or "C:\x" are rejected.
- *    (Atlas never writes entries to disk, but such names only appear in
+ *    (Toolnest never writes entries to disk, but such names only appear in
  *    hostile or broken files.)
  *  - Encrypted entries, ZIP64 and unknown compression methods, which no
  *    Office file needs.
@@ -85,7 +85,7 @@ export function readZipDirectory(bytes: Uint8Array, limits: ZipLimits = OFFICE_Z
   const cdSize = dv.getUint32(eocd + 12, true);
   const cdOffset = dv.getUint32(eocd + 16, true);
   if (count === 0xffff || cdOffset === 0xffffffff || cdSize === 0xffffffff) {
-    throw new ConversionError("unsupported", "This archive uses the ZIP64 format, which Office documents of a size Atlas can open never need. The file may be damaged or not a real Office document.");
+    throw new ConversionError("unsupported", "This archive uses the ZIP64 format, which Office documents of a size Toolnest can open never need. The file may be damaged or not a real Office document.");
   }
   if (count > limits.maxEntries) throw new ConversionError("limit", `The document contains ${count.toLocaleString()} internal parts. The limit is ${limits.maxEntries.toLocaleString()}, so it was not opened.`);
   if (cdOffset + cdSize > bytes.length) throw new ConversionError("corrupt", "The file is damaged: its ZIP directory points outside the file.");

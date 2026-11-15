@@ -3,7 +3,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { toast } from "sonner";
-import { Laptop, Moon, Settings, Sun, Trash2 } from "lucide-react";
+import { Moon, Settings, Sun, Trash2 } from "lucide-react";
 import { PageContainer, PageHeader } from "@/components/layout/page-header";
 import { Button } from "@/components/ui/button";
 import { useConfirm } from "@/components/ui/confirm";
@@ -56,12 +56,11 @@ export function SettingsPage() {
             control={
               <Segmented
                 label="Theme"
-                value={prefs.theme}
+                value={prefs.theme === "light" ? "light" : "dark"}
                 onValueChange={(theme) => setPrefs({ theme })}
                 options={[
                   { value: "light", label: "Light", icon: <Sun /> },
                   { value: "dark", label: "Dark", icon: <Moon /> },
-                  { value: "system", label: "System", icon: <Laptop /> },
                 ]}
               />
             }
@@ -112,14 +111,14 @@ export function SettingsPage() {
           <h2 id="set-danger" className="text-sm font-semibold text-destructive">
             Danger zone
           </h2>
-          <p className="mt-1 text-[13px] text-muted-foreground">Permanently delete every resume, note, banner, snippet and image saved by Atlas Workspace in this browser, and reset preferences. This cannot be undone.</p>
+          <p className="mt-1 text-[13px] text-muted-foreground">Permanently delete every resume, note, banner, snippet and image saved by Toolnest in this browser, and reset preferences. This cannot be undone.</p>
           <Button
             variant="destructive"
             className="mt-4"
             onClick={async () => {
               const ok = await confirm({
                 title: "Delete all local data?",
-                description: "Make sure you have a backup. Everything stored by Atlas Workspace in this browser will be removed.",
+                description: "Make sure you have a backup. Everything stored by Toolnest in this browser will be removed.",
                 confirmLabel: "Delete everything",
                 tone: "destructive",
                 requireText: "DELETE",

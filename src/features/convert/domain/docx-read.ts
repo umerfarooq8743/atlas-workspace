@@ -233,6 +233,6 @@ export function htmlToModel(html: string): DocModel {
   const b = new Builder();
   Array.from(doc.body.children).forEach((el) => b.block(el));
   const warnings: string[] = [];
-  if (b.skippedImages) warnings.push(`${b.skippedImages} image${b.skippedImages === 1 ? " is" : "s are"} in a format Atlas can't convert (for example EMF, WMF, TIFF or SVG) and ${b.skippedImages === 1 ? "was" : "were"} left out.`);
+  if (b.skippedImages) warnings.push(`${b.skippedImages} image${b.skippedImages === 1 ? " is" : "s are"} in a format Toolnest can't convert (for example EMF, WMF, TIFF or SVG) and ${b.skippedImages === 1 ? "was" : "were"} left out.`);
   return { blocks: b.blocks, warnings };
 }

@@ -53,7 +53,7 @@ describe("workspace backup", () => {
 
   it("reports invalid files and documents without importing them", () => {
     expect(parseImport("{not json", "x.json").invalid[0]?.reason).toMatch(/Not valid JSON/);
-    expect(parseImport(JSON.stringify({ hello: "world" }), "x.json").invalid[0]?.reason).toMatch(/isn't an Atlas/);
+    expect(parseImport(JSON.stringify({ hello: "world" }), "x.json").invalid[0]?.reason).toMatch(/isn't a Toolnest/);
     expect(parseImport(JSON.stringify({ format: "atlas-workspace-backup", version: 1 }), "x.json").invalid[0]?.reason).toMatch(/damaged/);
     const mixed = parseImport(
       JSON.stringify({ format: "atlas-workspace-backup", version: 1, documents: { resumes: [createResume(), { id: "bad", kind: "resume", schemaVersion: 1 }], notes: [], banners: [], snippets: [] }, assets: [] }),

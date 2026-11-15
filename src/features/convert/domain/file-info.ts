@@ -28,7 +28,7 @@ export interface FileReport {
   warnings: string[];
   /** Set when the file is damaged or can't be checked. */
   error?: string;
-  /** Which Atlas converters accept this file. */
+  /** Which Toolnest converters accept this file. */
   convertWith: string[];
 }
 
@@ -59,7 +59,7 @@ export async function inspectFile(file: InputFile & { type?: string }): Promise<
     convertWith: CONVERTERS[format] ?? [],
   };
   if (report.extensionMismatch) report.warnings.push(`The name ends in “.${ext || "(none)"}”, but the file is actually a ${FORMAT_LABELS[format]}. Rename it before opening it elsewhere.`);
-  if (report.unsafeName) report.warnings.push(`The file name contains characters that are unsafe on some systems. Atlas would save it as “${safe}”.`);
+  if (report.unsafeName) report.warnings.push(`The file name contains characters that are unsafe on some systems. Toolnest would save it as “${safe}”.`);
   if (format === "empty") {
     report.error = "The file is empty (0 bytes).";
     return report;
@@ -101,7 +101,7 @@ async function addDetails(file: InputFile, format: DetectedFormat, r: FileReport
       const zip = inspectZip(file.bytes);
       add("Internal parts", zip.entries.length);
       add("Uncompressed size", `${(zip.totalBytes / 1024 / 1024).toFixed(1)} MB`);
-      if (zip.hasMacros) r.warnings.push("Contains macros (VBA). Atlas never runs them; be careful opening this file in Office.");
+      if (zip.hasMacros) r.warnings.push("Contains macros (VBA). Toolnest never runs them; be careful opening this file in Office.");
       if (format === "docx") {
         add("Pages (as last saved by Word)", officeAppProperty(file.bytes, "Pages"));
         add("Words (as last saved by Word)", officeAppProperty(file.bytes, "Words"));
@@ -137,7 +137,7 @@ async function addDetails(file: InputFile, format: DetectedFormat, r: FileReport
       break;
     }
     case "ole":
-      r.warnings.push("This is a legacy Office file (.doc, .xls, .ppt) or a password-protected Office document. Atlas's converters need .docx or .xlsx without a password.");
+      r.warnings.push("This is a legacy Office file (.doc, .xls, .ppt) or a password-protected Office document. Toolnest's converters need .docx or .xlsx without a password.");
       break;
     case "zip":
       inspectZip(file.bytes);

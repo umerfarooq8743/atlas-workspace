@@ -93,7 +93,7 @@ export function parseCsvText(text: string, delimiter: DelimiterChoice = "auto", 
   const rows = res.data;
   while (rows.length && rows[rows.length - 1]!.every((c) => c === "")) rows.pop();
   if (rows.length > limits.maxRows + 1) {
-    return { ok: false, error: `This file has more than ${limits.maxRows.toLocaleString()} rows, the most Atlas can import safely in the browser. Split it into smaller files (for example by year or region) and import them separately.` };
+    return { ok: false, error: `This file has more than ${limits.maxRows.toLocaleString()} rows, the most Toolnest can import safely in the browser. Split it into smaller files (for example by year or region) and import them separately.` };
   }
   const warnings: string[] = [];
   const quoteErrors = res.errors.filter((e) => e.type === "Quotes");
@@ -184,7 +184,7 @@ export async function parseWorkbook(bytes: Uint8Array, limits: ParseLimits = DEF
     while (rows.length && rows[rows.length - 1]!.every((c) => c === null || c === "")) rows.pop();
     const sizeError = checkSize(rows, limits);
     if (sizeError) return { ok: false, error: `Sheet “${name}”: ${sizeError}` };
-    if (formulaCells) warnings.push(`Sheet “${name}”: ${formulaCells} formula cell${formulaCells === 1 ? "" : "s"}. Atlas uses the values saved in the file and never runs formulas; if a value looks out of date, open the file in Excel, recalculate and save it again.`);
+    if (formulaCells) warnings.push(`Sheet “${name}”: ${formulaCells} formula cell${formulaCells === 1 ? "" : "s"}. Toolnest uses the values saved in the file and never runs formulas; if a value looks out of date, open the file in Excel, recalculate and save it again.`);
     if (errorCells) warnings.push(`Sheet “${name}”: ${errorCells} cell${errorCells === 1 ? " contains" : "s contain"} an Excel error such as #DIV/0!. They are imported as text and flagged during review.`);
     sheets.push({ name, rows, formulaCells });
   }

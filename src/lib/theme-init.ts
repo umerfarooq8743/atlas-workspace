@@ -1,0 +1,2 @@
+/** Server-safe bootstrap: do not export this through a use-client module. */
+export const themeInitScript = `(function(){try{var p=JSON.parse(localStorage.getItem("atlas:preferences:v1")||"{}");document.documentElement.dataset.theme=p.theme==="light"?"light":"dark";document.documentElement.dataset.reduceMotion=String(p.reduceMotion===true)}catch(e){document.documentElement.dataset.theme="dark"}})();`;

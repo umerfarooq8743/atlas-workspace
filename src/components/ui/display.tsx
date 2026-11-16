@@ -92,13 +92,16 @@ export function EmptyState({
   description,
   action,
   className,
+  headingLevel = 2,
 }: {
   icon?: React.ReactNode;
   title: string;
   description?: React.ReactNode;
   action?: React.ReactNode;
   className?: string;
+  headingLevel?: 1 | 2 | 3;
 }) {
+  const Heading = `h${headingLevel}` as "h1" | "h2" | "h3";
   return (
     <div className={cn("flex flex-col items-center justify-center px-6 py-14 text-center", className)}>
       {icon && (
@@ -106,7 +109,7 @@ export function EmptyState({
           {icon}
         </div>
       )}
-      <h3 className="text-[15px] font-semibold tracking-tight">{title}</h3>
+      <Heading className="text-[15px] font-semibold tracking-tight">{title}</Heading>
       {description && <p className="mt-1.5 max-w-sm text-sm text-muted-foreground text-pretty">{description}</p>}
       {action && <div className="mt-5 flex flex-wrap items-center justify-center gap-2">{action}</div>}
     </div>

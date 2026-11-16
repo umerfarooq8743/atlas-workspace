@@ -227,7 +227,7 @@ export function DataImportApp() {
         icon={<FileSpreadsheet />}
         breadcrumbs={[{ label: "Data Import & Insights" }]}
         title="Smart Data Import & Insights"
-        description="Import employee lists, leads, sales reports or any spreadsheet. Check data quality, choose and rename columns, clean values, explore charts and save a tidy dataset."
+        description="Turn CSV and Excel files into clean data, clear charts and useful insights. Follow the guided steps, review every change and save when you’re ready."
         actions={
           <div className="flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center gap-1.5 text-xs text-success">

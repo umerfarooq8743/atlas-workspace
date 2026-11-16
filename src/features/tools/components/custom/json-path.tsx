@@ -2,7 +2,8 @@
 
 import { useDeferredValue, useMemo, useState } from "react";
 import { Input } from "@/components/ui/input";
-import { describeParseError, parseJson, queryJsonPath } from "../../transformations/json";
+import { describeParseError, parseJson } from "../../transformations/json";
+import { useJsonAnalysis } from "./use-json-analysis";
 import { Pane, PaneGrid } from "../pane";
 import { useToolInput } from "../tool-context";
 
@@ -27,15 +28,10 @@ export default function JsonPathTool() {
   const [input, setInput] = useToolInput(SAMPLE);
   const [expr, setExpr] = useState(EXAMPLES[0]!);
   const deferred = useDeferredValue(input);
-  const parsed = useMemo(() => parseJson(deferred), [deferred]);
-  const result = useMemo(() => {
-    if (!parsed.ok) return { error: null as string | null, matches: [] as Array<{ path: string; value: unknown }> };
-    try {
-      return { error: null, matches: queryJsonPath(parsed.value, expr) };
-    } catch (e) {
-      return { error: e instanceof Error ? e.message : String(e), matches: [] };
-    }
-  }, [parsed, expr]);
+  const parsed = useMemo(() => parseJson(deferred.length <= 250000 ? deferred : "null"), [deferred]);
+  const request = useMemo(() => ({ kind: "path" as const, data: deferred, expression: expr }), [deferred, expr]);
+  const response = useJsonAnalysis(request);
+  const result = { error: response && !response.ok ? response.error : null, matches: response?.ok && response.kind === "path" ? response.matches : [] };
 
   const output = result.matches.length ? JSON.stringify(result.matches.map((m) => m.value), null, 2) : "";
 
@@ -55,7 +51,7 @@ export default function JsonPathTool() {
           ))}
         </div>
         <p id="jp-status" className="text-xs" aria-live="polite">
-          {result.error ? <span className="text-destructive">{result.error}</span> : <span className="text-muted-foreground">{result.matches.length} match{result.matches.length === 1 ? "" : "es"}. Filters are evaluated safely; no code is executed.</span>}
+          {result.error ? <span className="text-destructive">{result.error}</span> : <span className="text-muted-foreground">{response === null ? "Processing safely..." : `${result.matches.length} match${result.matches.length === 1 ? "" : "es"}. Filters run in a time-limited worker; no scripts are evaluated.`}</span>}
         </p>
       </div>
       <PaneGrid>

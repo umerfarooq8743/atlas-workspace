@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowDown, ArrowUp, FileText, Image as ImageIcon, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -404,6 +404,11 @@ async function toEmbeddable(file: File): Promise<ImageInput> {
 
 export function ImageToPdfTool() {
   const [images, setImages] = useState<Array<{ id: string; file: File; url: string }>>([]);
+  const imageUrls = useRef(new Set<string>());
+  useEffect(() => {
+    const urls = imageUrls.current;
+    return () => { urls.forEach((url) => URL.revokeObjectURL(url)); urls.clear(); };
+  }, []);
   const [size, setSize] = useState<ImagePageSize>("a4");
   const [landscape, setLandscape] = useState(false);
   const [margin, setMargin] = useState<number | "">(24);
@@ -415,7 +420,14 @@ export function ImageToPdfTool() {
         multiple
         maxBytes={40 * 1024 * 1024}
         validate={(f) => (f.type.startsWith("image/") ? null : `“${f.name}” is not an image.`)}
-        onFiles={(files) => setImages((list) => [...list, ...files.map((file) => ({ id: `${file.name}-${Math.random()}`, file, url: URL.createObjectURL(file) }))])}
+        onFiles={(files) => {
+          const added = files.map((file) => {
+            const url = URL.createObjectURL(file);
+            imageUrls.current.add(url);
+            return { id: `${file.name}-${Math.random()}`, file, url };
+          });
+          setImages((list) => [...list, ...added]);
+        }}
         title="Drop images or click to add"
         hint="PNG, JPEG, WebP, GIF… · one image per page · processed on your device"
       />
@@ -475,6 +487,7 @@ export function ImageToPdfTool() {
                     aria-label={`Remove ${img.file.name}`}
                     onClick={() => {
                       URL.revokeObjectURL(img.url);
+                      imageUrls.current.delete(img.url);
                       setImages((l) => l.filter((x) => x.id !== img.id));
                     }}
                   >

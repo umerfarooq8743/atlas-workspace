@@ -68,7 +68,7 @@ function SidebarToggleIcon({ collapsed }: { collapsed: boolean }) {
 
 function SidebarFooter({ collapsed }: { collapsed: boolean }) {
   return <div className={cn("shrink-0 border-t border-nav-border p-3", collapsed && "px-2.5")}>
-    <Link href="/privacy/" className={cn("sidebar-privacy flex items-center gap-3 rounded-xl border border-nav-border p-3 transition-colors hover:bg-nav-hover", collapsed && "justify-center border-transparent px-0")} aria-label="Private workspace: learn about privacy">
+    <Link href="/privacy/" className={cn("sidebar-privacy flex items-center gap-3 rounded-xl border border-nav-border p-3 transition-colors hover:bg-nav-hover", collapsed && "justify-center border-transparent px-0")} aria-label={collapsed ? "Private by design: learn about privacy" : undefined}>
       <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-nav-active text-nav-accent"><ShieldCheck className="size-4" aria-hidden /></span>
       {!collapsed && <span className="min-w-0"><span className="block text-xs font-semibold text-nav-fg">Private by design</span><span className="mt-0.5 block text-[10px] text-nav-muted">Your work stays on this device</span></span>}
     </Link>

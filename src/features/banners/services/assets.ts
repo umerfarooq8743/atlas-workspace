@@ -126,6 +126,8 @@ export function loadAssetImage(id: string): Promise<HTMLImageElement | ImageBitm
       return img;
     } catch {
       return null;
+    } finally {
+      URL.revokeObjectURL(url);
     }
   })();
   bitmapCache.set(id, promise);

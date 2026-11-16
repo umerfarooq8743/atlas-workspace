@@ -1,8 +1,8 @@
 "use client";
 
-import { useDeferredValue, useEffect, useMemo, useState } from "react";
+import { useDeferredValue, useMemo } from "react";
 import { CheckCircle2, XCircle } from "lucide-react";
-import { describeParseError, parseJson } from "../../transformations/json";
+import { useJsonAnalysis } from "./use-json-analysis";
 import { Pane, PaneGrid } from "../pane";
 import { useToolInput } from "../tool-context";
 
@@ -24,61 +24,20 @@ const SCHEMA = JSON.stringify(
 );
 const DATA = JSON.stringify({ name: "A", email: "not-an-email", age: 17, tags: ["x", "x"], extra: true }, null, 2);
 
-interface Issue {
-  path: string;
-  message: string;
-}
-
 export default function JsonSchemaValidatorTool() {
   const [data, setData] = useToolInput(DATA, "input");
   const [schema, setSchema] = useToolInput(SCHEMA, "secondary");
   const d = useDeferredValue(data);
   const s = useDeferredValue(schema);
-  // Parse errors are known synchronously; only Ajv (loaded on demand) is async.
-  const parsed = useMemo(() => {
-    const pd = parseJson(d);
-    const ps = parseJson(s);
-    if (!ps.ok) return { error: `Schema: ${describeParseError(ps.error)}` } as const;
-    if (!pd.ok) return { error: `Data: ${describeParseError(pd.error)}` } as const;
-    return { data: pd.value, schema: ps.value } as const;
-  }, [d, s]);
-
-  const [validation, setValidation] = useState<{ source: typeof parsed; status: "valid" | "invalid" | "error"; issues: Issue[]; message?: string } | null>(null);
-  useEffect(() => {
-    if ("error" in parsed) return;
-    let cancelled = false;
-    Promise.all([import("ajv"), import("./ajv-formats")])
-      .then(([{ default: Ajv }, formats]) => {
-        const ajv = new Ajv({ allErrors: true, strict: false });
-        formats.addBasicFormats(ajv);
-        const validate = ajv.compile(parsed.schema as object);
-        const ok = validate(parsed.data);
-        if (cancelled) return;
-        setValidation(
-          ok
-            ? { source: parsed, status: "valid", issues: [] }
-            : {
-                source: parsed,
-                status: "invalid",
-                issues: (validate.errors ?? []).map((e) => ({
-                  path: e.instancePath || "(root)",
-                  message: `${e.message ?? "is invalid"}${e.params && "additionalProperty" in e.params ? `: "${String((e.params as { additionalProperty: string }).additionalProperty)}"` : e.params && "allowedValues" in e.params ? `: ${JSON.stringify((e.params as { allowedValues: unknown }).allowedValues)}` : ""}`,
-                })),
-              },
-        );
-      })
-      .catch((e) => !cancelled && setValidation({ source: parsed, status: "error", issues: [], message: `Schema error: ${e instanceof Error ? e.message : String(e)}` }));
-    return () => {
-      cancelled = true;
-    };
-  }, [parsed]);
-
-  const state =
-    "error" in parsed
-      ? { status: "error" as const, issues: [] as Issue[], message: parsed.error }
-      : validation && validation.source === parsed
-        ? validation
-        : { status: "idle" as const, issues: [] as Issue[], message: undefined };
+  const request = useMemo(() => ({ kind: "schema" as const, data: d, schema: s }), [d, s]);
+  const response = useJsonAnalysis(request);
+  const state = response === null
+    ? { status: "idle" as const, issues: [], message: undefined }
+    : !response.ok
+      ? { status: "error" as const, issues: [], message: response.error }
+      : response.kind === "schema"
+        ? { status: response.valid ? "valid" as const : "invalid" as const, issues: response.issues, message: undefined }
+        : { status: "idle" as const, issues: [], message: undefined };
 
   return (
     <div className="space-y-4">
@@ -100,7 +59,7 @@ export default function JsonSchemaValidatorTool() {
         {state.status === "invalid" && (
           <>
             <p className="flex items-center gap-2 border-b border-border px-4 py-3 text-sm font-medium">
-              <XCircle className="size-4 text-destructive" aria-hidden /> {state.issues.length} validation error{state.issues.length === 1 ? "" : "s"}
+              <XCircle className="size-4 text-destructive" aria-hidden /> {state.issues.length} validation error{state.issues.length === 1 ? "" : "s"}{state.issues.length === 200 ? " (first 200 shown)" : ""}
             </p>
             <ul className="divide-y divide-border text-[13px]">
               {state.issues.map((issue, i) => (

@@ -107,9 +107,9 @@ export default function CodeEditorImpl({ value, onChange, language, readOnly, pl
           keymap.of([...defaultKeymap, ...historyKeymap, ...foldKeymap, indentWithTab]),
           baseTheme,
           cmPlaceholder(placeholder ?? ""),
-          EditorView.contentAttributes.of({ "aria-label": ariaLabel, ...(id ? { id } : {}) }),
+          EditorView.contentAttributes.of({ "aria-label": ariaLabel, role: "textbox", "aria-multiline": "true", tabindex: "0", ...(id ? { id } : {}) }),
           c.lang.of([]),
-          c.readOnly.of([EditorState.readOnly.of(Boolean(readOnly)), EditorView.editable.of(!readOnly)]),
+          c.readOnly.of([EditorState.readOnly.of(Boolean(readOnly)), EditorView.editable.of(!readOnly), EditorView.contentAttributes.of({ "aria-readonly": String(Boolean(readOnly)) })]),
           c.wrap.of(wrap ? EditorView.lineWrapping : []),
           c.errorLine.of([]),
           EditorView.updateListener.of((update) => {
@@ -145,7 +145,7 @@ export default function CodeEditorImpl({ value, onChange, language, readOnly, pl
   }, [language]);
 
   useEffect(() => {
-    viewRef.current?.dispatch({ effects: compartments.current.readOnly.reconfigure([EditorState.readOnly.of(Boolean(readOnly)), EditorView.editable.of(!readOnly)]) });
+    viewRef.current?.dispatch({ effects: compartments.current.readOnly.reconfigure([EditorState.readOnly.of(Boolean(readOnly)), EditorView.editable.of(!readOnly), EditorView.contentAttributes.of({ "aria-readonly": String(Boolean(readOnly)) })]) });
   }, [readOnly]);
 
   useEffect(() => {

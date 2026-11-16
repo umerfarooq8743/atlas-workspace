@@ -39,9 +39,9 @@ export function CopyField({ label, value, mono = true, className }: { label: str
 export function Panel({ title, children, actions, className }: { title?: ReactNode; children: ReactNode; actions?: ReactNode; className?: string }) {
   const id = useId();
   return (
-    <section className={cn("rounded-xl border border-border bg-surface shadow-xs", className)} aria-labelledby={title ? `${id}-title` : undefined}>
+    <section className={cn("min-w-0 max-w-full rounded-xl border border-border bg-surface shadow-xs", className)} aria-labelledby={title ? `${id}-title` : undefined}>
       {(title || actions) && (
-        <header className="flex min-h-11 items-center justify-between gap-2 border-b border-border px-4 py-2">
+        <header className="flex min-h-11 flex-wrap items-center justify-between gap-2 border-b border-border px-4 py-2">
           {title && (
             <h2 id={`${id}-title`} className="text-[13px] font-semibold">
               {title}

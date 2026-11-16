@@ -21,8 +21,10 @@ import { createDataset, datasetRepository, estimateDatasetBytes } from "../schem
 import { InsightsDashboard } from "./insights-dashboard";
 import { BarChart } from "./charts";
 import { DataGrid } from "./data-grid";
+import { DataReadiness, ImportOverview } from "./import-overview";
 
 const STEPS = ["Upload", "Profile", "Map columns", "Review & clean", "Analyse", "Import"] as const;
+const STEP_GUIDANCE = ["Choose a file and check which sheet and header row to use.", "Understand what is complete, repeated or worth a closer look.", "Choose the columns you need and confirm what each one means.", "Preview your changes and correct values before anything is saved.", "Explore patterns, compare a segment and review unusual values.", "Check the final preview, give it a name and confirm your import."] as const;
 type Step = 0 | 1 | 2 | 3 | 4 | 5;
 
 const TYPE_OPTIONS: Array<{ value: ColumnType; label: string }> = [
@@ -38,8 +40,9 @@ const ROLE_OPTIONS: SemanticRole[] = ["none", "id", "name", "email", "phone", "d
 
 function Stepper({ step, maxReached, onGo }: { step: Step; maxReached: Step; onGo: (s: Step) => void }) {
   return (
-    <nav aria-label="Import progress">
-      <ol className="flex flex-wrap gap-1.5">
+    <nav aria-label="Import progress" className="rounded-2xl border border-border bg-surface p-3 shadow-xs sm:p-4">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2"><p className="text-xs font-semibold">Step {step + 1} of {STEPS.length} <span className="mx-1 text-muted-foreground">/</span> {STEPS[step]}</p><span className="text-[11px] text-muted-foreground">Changes stay in preview until you confirm</span></div>
+      <ol className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
         {STEPS.map((label, i) => {
           const done = i < step;
           const reachable = i <= maxReached;
@@ -51,7 +54,7 @@ function Stepper({ step, maxReached, onGo }: { step: Step; maxReached: Step; onG
                 onClick={() => onGo(i as Step)}
                 aria-current={i === step ? "step" : undefined}
                 className={cn(
-                  "flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors",
+                  "flex min-h-11 w-full items-center gap-2 rounded-xl border px-3 py-2 text-xs font-medium transition-colors",
                   i === step ? "border-primary bg-primary text-primary-foreground" : done ? "border-primary/40 bg-primary-soft text-primary-soft-foreground" : "border-border text-muted-foreground",
                   reachable && i !== step && "hover:border-border-strong hover:text-foreground",
                   !reachable && "cursor-not-allowed opacity-60",
@@ -64,6 +67,7 @@ function Stepper({ step, maxReached, onGo }: { step: Step; maxReached: Step; onG
           );
         })}
       </ol>
+      <p className="mt-3 text-xs leading-relaxed text-muted-foreground">{STEP_GUIDANCE[step]}</p>
     </nav>
   );
 }
@@ -256,6 +260,7 @@ export function ImportWizard() {
   /* ------------------------------- Step 0: Upload ------------------------------ */
   const uploadStep = (
     <div className="space-y-5">
+      {!file && <ImportOverview onChoose={() => inputRef.current?.click()} busy={busy} />}
       <button
         type="button"
         onClick={() => inputRef.current?.click()}
@@ -270,9 +275,9 @@ export function ImportWizard() {
           const f = e.dataTransfer.files[0];
           if (f) void load(f);
         }}
-        className={cn("flex w-full flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed px-6 py-12 text-center transition-colors", dragging ? "border-primary bg-primary-soft/50" : "border-border-strong bg-surface hover:border-primary/60 hover:bg-accent/40")}
+        className={cn("group flex min-h-64 w-full flex-col items-center justify-center gap-3 rounded-3xl border-2 border-dashed px-5 py-10 text-center shadow-xs transition-colors sm:px-8", dragging ? "border-primary bg-primary-soft/50" : "border-primary/35 bg-[linear-gradient(140deg,var(--primary-soft),var(--surface)_60%)] hover:border-primary hover:bg-accent/40")}
       >
-        {busy ? <Loader2 className="size-9 animate-spin text-primary" aria-hidden /> : <Upload className="size-9 text-primary" aria-hidden />}
+        <span className="grid size-16 place-items-center rounded-2xl border border-primary/15 bg-surface text-primary shadow-sm">{busy ? <Loader2 className="size-7 animate-spin" aria-hidden /> : <Upload className="size-7" aria-hidden />}</span>
         <span className="text-base font-semibold">{busy ? "Reading your file…" : "Drop a CSV or Excel file, or click to choose"}</span>
         <span className="text-xs text-muted-foreground">.csv, .tsv, .xlsx, .xls · up to 25 MB, 100,000 rows and 500 columns</span>
         <span className="mt-1 inline-flex items-center gap-1.5 text-xs text-success">
@@ -433,13 +438,9 @@ export function ImportWizard() {
         <Stat label="Duplicate rows" value={exactDupes.toLocaleString()} hint="identical to an earlier row" tone={exactDupes ? "warn" : undefined} />
         <Stat label="Missing cells" value={pct(missingCells, totalCells)} hint={`${missingCells.toLocaleString()} of ${totalCells.toLocaleString()}`} tone={missingCells ? "warn" : undefined} />
       </div>
-      {result && (
-        <Callout tone="info" icon={<Info />} title={`Quality score: ${result.quality.score} / 100`}>
-          100 × (0.5 × completeness {pct(result.quality.completeness, 1)} + 0.3 × validity {pct(result.quality.validity, 1)} + 0.2 × uniqueness {pct(result.quality.uniqueness, 1)}). Calculated on the rows and columns that will be imported with the current settings.
-        </Callout>
-      )}
+      {result && <DataReadiness quality={result.quality} rows={result.rows.length} issues={result.issues.length} duplicates={exactDupes} onReview={() => go(3)} />}
       <Card title="Columns">
-        <div className="scrollbar-thin overflow-x-auto">
+        <div tabIndex={0} role="region" aria-label="Column profile table" className="scrollbar-thin overflow-x-auto">
           <table className="w-full min-w-[46rem] text-left text-[13px]">
             <caption className="sr-only">Column profile</caption>
             <thead className="text-xs text-muted-foreground">

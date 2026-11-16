@@ -3,8 +3,9 @@ import { seed } from "./fixtures";
 
 test("homepage intro skips with Escape and stays dismissed for the session", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  await page.clock.install();
-  await page.clock.pauseAt(new Date());
+  const clockStart = new Date("2026-01-01T00:00:00Z");
+  await page.clock.install({ time: clockStart });
+  await page.clock.pauseAt(new Date(clockStart.getTime() + 60000));
   await page.goto("/");
   await page.clock.runFor(100);
   await expect(page.getByRole("dialog", { name: "Toolnest" })).toBeVisible();
@@ -108,8 +109,9 @@ test("Toolnest branding and SEO metadata are consistent", async ({ page }) => {
 
 test("first homepage visit from the workspace shows the intro once", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  await page.clock.install();
-  await page.clock.pauseAt(new Date());
+  const clockStart = new Date("2026-01-01T00:00:00Z");
+  await page.clock.install({ time: clockStart });
+  await page.clock.pauseAt(new Date(clockStart.getTime() + 60000));
   await page.goto("/dashboard/");
   await page.getByRole("complementary", { name: "Workspace sidebar" }).getByRole("link", { name: "Toolnest home", exact: true }).click();
   await expect(page.getByRole("dialog", { name: "Toolnest", exact: true })).toBeVisible();
@@ -130,8 +132,9 @@ test("dark is the default and a single click switches themes without a menu", as
 
 test("intro remains visible for the longer duration before revealing content", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  await page.clock.install();
-  await page.clock.pauseAt(new Date());
+  const clockStart = new Date("2026-01-01T00:00:00Z");
+  await page.clock.install({ time: clockStart });
+  await page.clock.pauseAt(new Date(clockStart.getTime() + 60000));
   await page.goto("/");
   await page.clock.runFor(3000);
   await expect(page.getByRole("dialog", { name: "Toolnest", exact: true })).toBeVisible();

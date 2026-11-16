@@ -1,11 +1,15 @@
 "use client";
 
 import { useMemo, useRef, useState } from "react";
-import { AreaChart, BarChart3, BarChartHorizontal, ChevronDown, EyeOff, LineChart, PieChart, RotateCcw, SlidersHorizontal, Sparkles, Wand2 } from "lucide-react";
+import { AreaChart, BarChart3, BarChartHorizontal, ChevronDown, Download, EyeOff, LineChart, PieChart, RotateCcw, SlidersHorizontal, Sparkles, Wand2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Callout } from "@/components/ui/display";
 import { Checkbox } from "@/components/ui/primitives";
 import { cn } from "@/lib/utils";
+import { downloadText } from "@/lib/export/download";
+import { filterSegment, segmentOptions } from "../domain/exploration";
+import { InsightExplorer, OutlierSignals, type DataSegment } from "./insight-explorer";
+import { useOutlierReview } from "./use-outlier-review";
 import { computeSpec, describeGroups, describeHistogram, headlineStats, suggestCharts, type ChartSpec, type InsightColumn } from "../domain/insights";
 import type { CellValue, ColumnType } from "../domain/types";
 import { AnalyzePanel, type AnalyzeColumn, type BuilderPreset } from "./analyze-panel";
@@ -119,6 +123,14 @@ function InsightCard({ spec, columns, rows, onHide, onCustomize }: { spec: Chart
 export function InsightsDashboard({ columns, rows }: { columns: AnalyzeColumn[]; rows: CellValue[][] }) {
   const insightCols: InsightColumn[] = useMemo(() => columns.map((c) => ({ id: c.id, name: c.name, type: c.type, role: c.role ?? "none" })), [columns]);
   const base = useMemo(() => suggestCharts(insightCols, rows, { limit: 50 }), [insightCols, rows]);
+  const [segment, setSegment] = useState<DataSegment>({ columnId: "", value: "all" });
+  const segmentColumns = base.assessments.filter((a) => a.use === "dimension").map((a) => ({ id: a.id, name: a.name }));
+  const segmentIndex = columns.findIndex((c) => c.id === segment.columnId);
+  const options = useMemo(() => segmentIndex < 0 ? [] : segmentOptions(rows, segmentIndex), [rows, segmentIndex]);
+  const analysisRows = useMemo(() => filterSegment(rows, segmentIndex, segment.value), [rows, segmentIndex, segment.value]);
+  const analysis = useMemo(() => analysisRows === rows ? base : suggestCharts(insightCols, analysisRows, { limit: 50 }), [analysisRows, rows, base, insightCols]);
+  const outlierState = useOutlierReview(insightCols, analysisRows);
+  const outliers = outlierState.review;
   const usable = base.assessments.filter((a) => a.use !== "skip");
   const [chosen, setChosen] = useState<Set<string>>(() => new Set(usable.filter((a) => columns[a.index]?.analyze !== false).map((a) => a.id)));
   const [hidden, setHidden] = useState<Set<string>>(new Set());
@@ -127,10 +139,18 @@ export function InsightsDashboard({ columns, rows }: { columns: AnalyzeColumn[];
   const [showColumns, setShowColumns] = useState(true);
   const builderRef = useRef<HTMLElement>(null);
 
-  const suggested = useMemo(() => suggestCharts(insightCols, rows, { include: chosen, limit: 50 }).charts, [insightCols, rows, chosen]);
+  const suggested = useMemo(() => suggestCharts(insightCols, analysisRows, { include: chosen, limit: 50 }).charts, [insightCols, analysisRows, chosen]);
   const visible = suggested.filter((c) => !hidden.has(c.id));
   const shown = visible.slice(0, limit);
-  const stats = useMemo(() => headlineStats(insightCols, rows, base.assessments), [insightCols, rows, base.assessments]);
+  const stats = useMemo(() => headlineStats(insightCols, analysisRows, analysis.assessments), [insightCols, analysisRows, analysis.assessments]);
+  const exportInsights = () => {
+    const findings = shown.map((spec) => {
+      const computed = computeSpec(spec, analysisRows, insightCols[spec.dimIndex]!.type);
+      const summary = computed.kind === "histogram" ? describeHistogram(computed.values, insightCols[spec.dimIndex]!.name) : describeGroups(spec, computed.res, spec.measureIndex === undefined ? undefined : insightCols[spec.measureIndex]!.name);
+      return { title: spec.title, reason: spec.reason, summary };
+    });
+    downloadText(JSON.stringify({ format: "toolnest-insight-report", version: 1, generatedAt: new Date().toISOString(), sourceRows: rows.length, analysedRows: analysisRows.length, segment: segmentIndex < 0 || segment.value === "all" ? null : { column: columns[segmentIndex]!.name, value: options.find((o) => o.key === segment.value)?.value ?? null }, statistics: stats, findings, outlierReview: outliers, outlierError: outlierState.error, note: "Calculated from the current view. Findings describe association, not cause. Unusual values are review signals and are not automatically removed. The report includes the charts currently shown." }, null, 2), "data-insight-report", "json");
+  };
 
   const toggle = (id: string, on: boolean) =>
     setChosen((s) => {
@@ -153,6 +173,7 @@ export function InsightsDashboard({ columns, rows }: { columns: AnalyzeColumn[];
 
   return (
     <div className="space-y-6">
+      <InsightExplorer columns={segmentColumns} segment={segment} options={options} onChange={setSegment} total={rows.length} visible={analysisRows.length} />
       <section aria-labelledby="insights-title" className="overflow-hidden rounded-2xl border border-border bg-[linear-gradient(120deg,var(--cat-career-soft),var(--primary-soft)_55%,var(--cat-dev-soft))] p-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="max-w-2xl">
@@ -160,17 +181,17 @@ export function InsightsDashboard({ columns, rows }: { columns: AnalyzeColumn[];
               <Wand2 className="size-5 text-primary" aria-hidden /> Auto insights
             </h2>
             <p className="mt-1 text-sm text-muted-foreground text-pretty">
-              Toolnest looked at every column and picked the charts that best describe this data. Choose which columns to include below, hide charts you don&apos;t need, or open any chart in the builder to change it. All figures are calculated from your rows.
+              Your data, explained. These charts and findings are calculated from the current view. Choose your columns, change a chart or download a report to keep the findings.
             </p>
           </div>
-          <Button size="sm" variant="secondary" onClick={() => setShowColumns((s) => !s)} aria-expanded={showColumns} aria-controls="insight-columns">
+          <div className="flex flex-wrap gap-2"><Button size="sm" variant="secondary" disabled={outlierState.busy} onClick={exportInsights}><Download /> Download insight report</Button><Button size="sm" variant="secondary" onClick={() => setShowColumns((s) => !s)} aria-expanded={showColumns} aria-controls="insight-columns">
             <ChevronDown className={cn("transition-transform", showColumns && "rotate-180")} /> Columns to chart ({chosen.size})
-          </Button>
+          </Button></div>
         </div>
         <dl className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
           {stats.map((s) => (
             <div key={s.label} className="rounded-xl border border-border/70 bg-surface/90 px-4 py-3 shadow-xs backdrop-blur-sm">
-              <dt className="truncate text-xs text-muted-foreground">{s.label}</dt>
+              <dt className="break-words text-xs text-muted-foreground">{s.label}</dt>
               <dd className="mt-1 truncate text-xl font-semibold tabular-nums tracking-tight" title={s.value}>
                 {s.value}
               </dd>
@@ -179,6 +200,7 @@ export function InsightsDashboard({ columns, rows }: { columns: AnalyzeColumn[];
           ))}
         </dl>
       </section>
+      {outliers ? <OutlierSignals review={outliers} /> : <section aria-label="Unusual values to review" aria-busy={outlierState.busy} className="rounded-2xl border border-border bg-surface p-5"><p role={outlierState.error ? "alert" : "status"} className="text-sm text-muted-foreground">{outlierState.error ?? "Checking numeric ranges on your device… You can keep exploring while this runs."}</p></section>}
 
       {showColumns && (
         <section id="insight-columns" aria-labelledby="insight-columns-title" className="rounded-2xl border border-border bg-surface p-4 shadow-xs">
@@ -227,7 +249,7 @@ export function InsightsDashboard({ columns, rows }: { columns: AnalyzeColumn[];
       ) : (
         <div className="grid gap-4 lg:grid-cols-2" aria-live="polite">
           {shown.map((spec) => (
-            <InsightCard key={spec.id} spec={spec} columns={insightCols} rows={rows} onHide={() => setHidden((h) => new Set(h).add(spec.id))} onCustomize={() => customize(spec)} />
+            <InsightCard key={spec.id} spec={spec} columns={insightCols} rows={analysisRows} onHide={() => setHidden((h) => new Set(h).add(spec.id))} onCustomize={() => customize(spec)} />
           ))}
         </div>
       )}
@@ -252,7 +274,7 @@ export function InsightsDashboard({ columns, rows }: { columns: AnalyzeColumn[];
           </h2>
           <p className="text-sm text-muted-foreground">Pick any column to group by, a number to measure and how to combine it.</p>
         </div>
-        <AnalyzePanel key={preset.key} columns={columns} rows={rows} preset={preset.value} />
+        <AnalyzePanel key={preset.key} columns={columns} rows={analysisRows} preset={preset.value} />
       </section>
     </div>
   );

@@ -21,14 +21,14 @@ export function OptionsBar({ options, values, onChange, idPrefix, className }: {
             );
           case "segmented":
             return (
-              <div key={o.key} className="flex items-center gap-2">
+              <div key={o.key} className="flex min-w-0 max-w-full flex-wrap items-center gap-2">
                 <span className="text-[13px] text-muted-foreground">{o.label}</span>
                 <Segmented label={o.label} value={String(values[o.key])} onValueChange={(v) => onChange(o.key, v)} options={o.options} />
               </div>
             );
           case "select":
             return (
-              <div key={o.key} className="flex items-center gap-2">
+              <div key={o.key} className="flex min-w-0 max-w-full flex-wrap items-center gap-2">
                 <label htmlFor={id} className="text-[13px] text-muted-foreground">
                   {o.label}
                 </label>

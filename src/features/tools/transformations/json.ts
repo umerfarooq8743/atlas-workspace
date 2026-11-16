@@ -583,7 +583,9 @@ function compare(a: unknown, op: string | undefined, b: unknown): boolean {
     case ">=":
       return typeof a === typeof b && (a as number) >= (b as number);
     case "=~":
-      return typeof a === "string" && b instanceof RegExp && b.test(a);
+      if (typeof a !== "string" || !(b instanceof RegExp)) return false;
+      b.lastIndex = 0;
+      return b.test(a);
     default:
       return false;
   }
@@ -599,7 +601,7 @@ export function queryJsonPath(root: JsonValue, expression: string, limit = 10000
       for (const s of scope) {
         switch (seg.type) {
           case "key":
-            if (s.value && typeof s.value === "object" && !Array.isArray(s.value) && seg.key in s.value) next.push({ value: (s.value as Record<string, JsonValue>)[seg.key] as JsonValue, path: [...s.path, seg.key] });
+            if (s.value && typeof s.value === "object" && !Array.isArray(s.value) && Object.hasOwn(s.value, seg.key)) next.push({ value: (s.value as Record<string, JsonValue>)[seg.key] as JsonValue, path: [...s.path, seg.key] });
             break;
           case "wildcard":
             next.push(...childrenOf(s.value, s.path));
@@ -625,7 +627,7 @@ export function queryJsonPath(root: JsonValue, expression: string, limit = 10000
           case "filter":
             for (const child of childrenOf(s.value, s.path)) {
               let target: unknown = child.value;
-              for (const p of seg.path) target = target && typeof target === "object" && !Array.isArray(target) ? (target as Record<string, unknown>)[p] : undefined;
+              for (const p of seg.path) target = target && typeof target === "object" && !Array.isArray(target) && Object.hasOwn(target, p) ? (target as Record<string, unknown>)[p] : undefined;
               if (compare(target, seg.op, seg.value)) next.push(child);
             }
             break;

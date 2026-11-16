@@ -101,8 +101,10 @@ test.describe("Writer", () => {
     await page.getByRole("button", { name: "Apply" }).click();
     await expect(body(page).locator('a[href="https://example.com/"]')).toBeVisible();
     await expect(body(page)).toBeFocused();
+    await expect.poll(() => page.evaluate(() => window.getSelection()?.isCollapsed)).toBe(true);
     await page.keyboard.press("End");
     await page.keyboard.press("Enter");
+    await expect(body(page)).toContainText("Visit our site for the cat report.");
     await page.getByRole("button", { name: "Insert table" }).click();
     await page.getByRole("button", { name: "Insert" }).click();
     await expect(body(page)).toBeFocused();

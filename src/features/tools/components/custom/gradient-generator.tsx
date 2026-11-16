@@ -28,8 +28,8 @@ export default function GradientGeneratorTool() {
   const update = (id: string, patch: Partial<GradientStop>) => setStops((s) => s.map((x) => (x.id === id ? { ...x, ...patch } : x)));
 
   return (
-    <div className="grid gap-4 lg:grid-cols-[1.2fr_1fr]">
-      <div className="space-y-4">
+    <div className="grid min-w-0 gap-4 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
+      <div className="min-w-0 space-y-4">
         <div className="h-72 rounded-xl border border-border shadow-sm sm:h-96" style={{ background: css }} role="img" aria-label="Gradient preview" />
         <CopyField label="CSS" value={`background: ${css};`} />
         <div className="flex flex-wrap gap-2">

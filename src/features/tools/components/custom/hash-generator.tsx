@@ -82,7 +82,7 @@ export default function HashGeneratorTool() {
           </label>
         </div>
       </Panel>
-      <div className="space-y-4">
+      <div className="min-w-0 space-y-4">
         <Panel title="Digests">
           <div className="space-y-2">
             {Object.entries(hashes).map(([alg, h]) => (

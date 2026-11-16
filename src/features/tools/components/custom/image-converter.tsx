@@ -23,11 +23,13 @@ export default function ImageConverterTool() {
   useEffect(() => {
     if (!file) return;
     let cancelled = false;
+    let loaded: HTMLImageElement | null = null;
     loadImage(file)
-      .then((i) => !cancelled && setImg(i))
-      .catch((e) => toast.error(e.message));
+      .then((i) => { if (cancelled) URL.revokeObjectURL(i.src); else { loaded = i; setImg(i); } })
+      .catch((e) => !cancelled && toast.error(e.message));
     return () => {
       cancelled = true;
+      if (loaded) URL.revokeObjectURL(loaded.src);
     };
   }, [file]);
 
@@ -41,10 +43,7 @@ export default function ImageConverterTool() {
     canvasToBlob(canvas, format, fmt.lossy ? quality : undefined).then(
       (blob) => {
         if (cancelled) return;
-        setResult((prev) => {
-          if (prev) URL.revokeObjectURL(prev.url);
-          return { blob, url: URL.createObjectURL(blob), key: `${format}|${quality}|${bg}`, img };
-        });
+        setResult({ blob, url: URL.createObjectURL(blob), key: `${format}|${quality}|${bg}`, img });
       },
       (e) => !cancelled && toast.error(e.message),
     );
@@ -52,6 +51,7 @@ export default function ImageConverterTool() {
       cancelled = true;
     };
   }, [img, format, quality, bg, fmt.lossy]);
+  useEffect(() => () => { if (result) URL.revokeObjectURL(result.url); }, [result]);
   const busy = Boolean(img) && (result?.key !== settingsKey || result?.img !== img);
 
   const webp = typeof document !== "undefined" ? supportsWebpEncoding() : true;

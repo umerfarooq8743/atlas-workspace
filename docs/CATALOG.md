@@ -86,7 +86,7 @@ Format, validate, explore, query, diff and convert JSON to and from CSV, YAML an
 | 9 | **YAML to JSON** | Convert YAML documents into JSON. | `/tools/json/yaml-to-json/` | — |
 | 10 | **JSON Path Query** | Query JSON with path expressions such as $.users[*].email. | `/tools/json/json-path/` | — |
 | 11 | **JSON Diff** | Structurally compare two JSON documents and list added, removed and changed values. | `/tools/json/json-diff/` | — |
-| 12 | **JSON Schema Validator** | Validate JSON data against a JSON Schema (draft-07 and 2019-09+ keywords). | `/tools/json/json-schema-validator/` | — |
+| 12 | **JSON Schema Validator** | Validate JSON data against JSON Schema draft-07 with common format checks. | `/tools/json/json-schema-validator/` | — |
 | 13 | **JSON Escape / Unescape** | Escape text into a JSON string literal or unescape it back. | `/tools/json/json-escape/` | — |
 | 14 | **JSON Array ↔ Object** | Turn arrays into keyed objects, objects into entry arrays, and more. | `/tools/json/json-array-object/` | — |
 | 15 | **JSON to TypeScript** 🆕 | Generate TypeScript interfaces or types from a JSON sample, with optional and nullable fields inferred. | `/tools/json/json-to-typescript/` | Developer |

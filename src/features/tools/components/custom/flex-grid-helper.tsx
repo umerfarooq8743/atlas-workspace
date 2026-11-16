@@ -51,9 +51,9 @@ export default function FlexGridHelperTool() {
   const css = `.container {\n${cssText}\n}`;
 
   return (
-    <div className="grid gap-4 lg:grid-cols-[1.4fr_1fr]">
-      <div className="space-y-4">
-        <div className="bg-dots min-h-80 rounded-xl border border-border bg-surface p-4" style={style}>
+    <div className="grid min-w-0 gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+      <div className="min-w-0 space-y-4">
+        <div className="bg-dots min-h-80 overflow-auto rounded-xl border border-border bg-surface p-4" style={style}>
           {Array.from({ length: items }, (_, i) => (
             <div key={i} className="flex min-h-14 min-w-14 items-center justify-center rounded-lg bg-primary font-semibold text-primary-foreground shadow-sm" style={{ padding: i % 3 === 1 ? "24px 16px" : "12px 16px" }}>
               {i + 1}
@@ -61,7 +61,7 @@ export default function FlexGridHelperTool() {
           ))}
         </div>
         <CopyField label="CSS" value={css.replace(/\n/g, " ")} />
-        <pre className="overflow-x-auto rounded-xl border border-border bg-code-bg p-4 font-mono text-[13px]">{css}</pre>
+        <pre tabIndex={0} className="overflow-x-auto rounded-xl border border-border bg-code-bg p-4 font-mono text-[13px]">{css}</pre>
       </div>
       <Panel title="Container">
         <div className="space-y-4">

@@ -863,6 +863,9 @@ function LinkDialog({ editor, onClose }: { editor: Editor; onClose: () => void }
             const c = editor.chain().focus();
             if (hasSelection) c.extendMarkRange("link").setLink({ href }).run();
             else c.insertContent({ type: "text", text: textValue.trim() || href, marks: [{ type: "link", attrs: { href } }] }).run();
+            // Continue after the link. Leaving its whole range selected can
+            // replace the text on the first Enter after dialog focus returns.
+            editor.commands.setTextSelection(editor.state.selection.to);
             onClose();
           }}
         >

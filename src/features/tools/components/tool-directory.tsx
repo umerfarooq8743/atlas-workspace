@@ -122,13 +122,13 @@ export function ToolDirectory({ category }: { category?: ToolCategoryId }) {
       ) : results.length === 0 ? (
         <EmptyState icon={<Search />} title="No tools found" description={`Nothing matches “${query}”. Try a broader term like “json” or “case”.`} />
       ) : (
-        <ul className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        <section aria-label="Matching tools" className="mt-8"><h2 className="sr-only">Available tools</h2><ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {results.map((t) => (
             <li key={t.slug}>
               <ToolCard slug={t.slug} />
             </li>
           ))}
-        </ul>
+        </ul></section>
       )}
     </div>
   );

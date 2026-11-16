@@ -25,6 +25,7 @@ function useLoadedImage(file: File | null) {
       .then((i) => {
         loaded = i;
         if (active) setImg(i);
+        else URL.revokeObjectURL(i.src);
       })
       .catch((e: Error) => toast.error(e.message));
     return () => {
@@ -58,10 +59,7 @@ export function ImageCompressorTool() {
         const blob = await canvasToBlob(canvas, format, quality);
         if (cancelled) return;
         setError(null);
-        setResult((old) => {
-          if (old) URL.revokeObjectURL(old.url);
-          return { blob, url: URL.createObjectURL(blob), width: w, height: h };
-        });
+        setResult({ blob, url: URL.createObjectURL(blob), width: w, height: h });
       } catch (e) {
         if (!cancelled) setError(e instanceof Error ? e.message : "Compression failed");
       }
@@ -71,6 +69,7 @@ export function ImageCompressorTool() {
       clearTimeout(t);
     };
   }, [img, format, quality, maxWidth]);
+  useEffect(() => () => { if (result) URL.revokeObjectURL(result.url); }, [result]);
 
   if (!file || !img) return <ImageDropzone onFile={setFile} className="min-h-72" />;
   const summary = result ? compressionSummary(file.size, result.blob.size) : null;

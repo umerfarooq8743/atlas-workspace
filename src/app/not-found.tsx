@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 
 export default function NotFound() {
   return (
-    <div className="flex min-h-dvh flex-col items-center justify-center px-6 text-center">
+    <main className="flex min-h-dvh flex-col items-center justify-center px-6 text-center">
       <Logo />
       <Compass className="mt-12 size-10 text-primary" aria-hidden />
       <h1 className="mt-4 font-display text-5xl tracking-tight">Off the map</h1>
@@ -18,6 +18,6 @@ export default function NotFound() {
           <Link href="/documents/">My Documents</Link>
         </Button>
       </div>
-    </div>
+    </main>
   );
 }

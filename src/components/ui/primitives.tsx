@@ -108,7 +108,8 @@ export const Slider = React.forwardRef<
       {Array.from({ length: count }, (_, i) => (
         <SliderPrimitive.Thumb
           key={i}
-          aria-label={thumbLabel}
+          aria-label={thumbLabel ?? props["aria-label"]}
+          aria-labelledby={props["aria-labelledby"]}
           className="block size-4 rounded-full border-2 border-primary bg-white shadow-sm transition-shadow hover:ring-4 hover:ring-primary/15 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring/30"
         />
       ))}
@@ -208,7 +209,7 @@ export function Segmented<T extends string>({
       value={value}
       onValueChange={(v) => v && onValueChange(v as T)}
       aria-label={label}
-      className={cn("inline-flex items-center gap-0.5 rounded-lg bg-muted p-0.5", className)}
+      className={cn("inline-flex min-w-0 max-w-full flex-wrap items-center gap-0.5 rounded-lg bg-muted p-0.5", className)}
     >
       {options.map((opt) => (
         <ToggleGroupPrimitive.Item

@@ -579,10 +579,10 @@ function Stopwatch() {
   return (
     <div className="grid gap-4 lg:grid-cols-[1fr_20rem]">
       <div className="flex flex-col items-center justify-center rounded-2xl border border-border bg-surface px-6 py-14 shadow-xs">
-        <p className="font-mono text-6xl tabular-nums tracking-tight sm:text-7xl" aria-live="off">
+        <p className="font-mono text-5xl tabular-nums tracking-tight sm:text-7xl" aria-live="off">
           {formatDuration(sw.elapsed, true)}
         </p>
-        <div className="mt-8 flex gap-2">
+        <div className="mt-8 flex flex-wrap justify-center gap-2">
           <Button size="lg" variant="primary" onClick={sw.running ? sw.pause : sw.start}>
             {sw.running ? <Pause /> : <Play />} {sw.running ? "Pause" : sw.elapsed ? "Resume" : "Start"}
           </Button>
@@ -644,8 +644,8 @@ function Countdown() {
 
   return (
     <div className="flex flex-col items-center rounded-2xl border border-border bg-surface px-6 py-12 shadow-xs">
-      <div className="relative grid size-64 place-items-center rounded-full" style={{ background: `conic-gradient(var(--primary) ${pct}%, var(--muted) 0)` }}>
-        <div className="grid size-56 place-items-center rounded-full bg-surface">
+      <div className="relative grid size-52 place-items-center rounded-full sm:size-64" style={{ background: `conic-gradient(var(--primary) ${pct}%, var(--muted) 0)` }}>
+        <div className="grid size-44 place-items-center rounded-full bg-surface sm:size-56">
           <p className={cn("font-mono text-5xl tabular-nums", done && "text-primary")} role="timer" aria-live={done ? "assertive" : "off"}>
             {done ? "Done" : formatDuration(remaining)}
           </p>
@@ -672,7 +672,7 @@ function Countdown() {
           </div>
         </div>
       )}
-      <div className="mt-6 flex gap-2">
+      <div className="mt-6 flex flex-wrap justify-center gap-2">
         <Button size="lg" variant="primary" disabled={!total || done} onClick={sw.running ? sw.pause : sw.start}>
           {sw.running ? <Pause /> : <Play />} {sw.running ? "Pause" : sw.elapsed ? "Resume" : "Start"}
         </Button>
@@ -715,14 +715,14 @@ export function PomodoroTool() {
     <div className="grid gap-4 lg:grid-cols-[1fr_20rem]">
       <div className="flex flex-col items-center rounded-2xl border border-border bg-surface px-6 py-10 shadow-xs" data-tone={phase === "focus" ? "career" : "writing"}>
         <p className="tone-text text-sm font-semibold uppercase tracking-widest">{PHASE_LABEL[phase]}</p>
-        <div className="relative mt-4 grid size-64 place-items-center rounded-full" style={{ background: `conic-gradient(var(--tone) ${pct}%, var(--muted) 0)` }}>
-          <div className="grid size-56 place-items-center rounded-full bg-surface">
+        <div className="relative mt-4 grid size-52 place-items-center rounded-full sm:size-64" style={{ background: `conic-gradient(var(--tone) ${pct}%, var(--muted) 0)` }}>
+          <div className="grid size-44 place-items-center rounded-full bg-surface sm:size-56">
             <p className="font-mono text-5xl tabular-nums" role="timer">
               {formatDuration(remaining)}
             </p>
           </div>
         </div>
-        <div className="mt-6 flex gap-2">
+        <div className="mt-6 flex flex-wrap justify-center gap-2">
           <Button size="lg" variant="primary" onClick={sw.running ? sw.pause : sw.start}>
             {sw.running ? <Pause /> : <Play />} {sw.running ? "Pause" : "Start"}
           </Button>

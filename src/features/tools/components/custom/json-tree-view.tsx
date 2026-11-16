@@ -74,7 +74,7 @@ export const JsonNode = memo(function JsonNode({ name, value, path, depth, defau
   return (
     <li role="treeitem" aria-expanded={open} aria-selected={false} className="py-0.5">
       <div className="group flex items-center gap-1">
-        <button type="button" onClick={() => setOpen((o) => !o)} className="flex items-center gap-1 rounded-sm text-left hover:bg-accent" aria-label={`${open ? "Collapse" : "Expand"} ${name ?? "root"}`}>
+        <button type="button" onClick={() => setOpen((o) => !o)} className="flex items-center gap-1 rounded-sm text-left hover:bg-accent" aria-expanded={open} aria-label={`${open ? "Collapse" : "Expand"} ${name === null ? "root" : typeof name === "number" ? name : JSON.stringify(name)}${name === null ? "" : ":"} ${summary}`}>
           <ChevronRight className={cn("size-4 shrink-0 text-muted-foreground transition-transform", open && "rotate-90")} aria-hidden />
           {label}
           <span className="text-muted-foreground">{summary}</span>

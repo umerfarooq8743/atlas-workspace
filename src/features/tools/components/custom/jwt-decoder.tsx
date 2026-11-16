@@ -45,10 +45,10 @@ export default function JwtDecoderTool() {
       {result?.ok && (
         <div className="grid gap-4 lg:grid-cols-2">
           <Panel title={<span className="text-[var(--syntax-tag)]">Header</span>}>
-            <pre className="overflow-x-auto font-mono text-[13px]">{JSON.stringify(result.jwt.header, null, 2)}</pre>
+            <pre tabIndex={0} className="overflow-x-auto font-mono text-[13px]">{JSON.stringify(result.jwt.header, null, 2)}</pre>
           </Panel>
           <Panel title={<span className="text-[var(--syntax-keyword)]">Payload</span>}>
-            <pre className="scrollbar-thin max-h-80 overflow-auto font-mono text-[13px]">{JSON.stringify(result.jwt.payload, null, 2)}</pre>
+            <pre tabIndex={0} className="scrollbar-thin max-h-80 overflow-auto font-mono text-[13px]">{JSON.stringify(result.jwt.payload, null, 2)}</pre>
           </Panel>
           {result.jwt.claims.length > 0 && (
             <Panel title="Registered claims" className="lg:col-span-2">
@@ -66,7 +66,7 @@ export default function JwtDecoderTool() {
               </ul>
             </Panel>
           )}
-          <div className="lg:col-span-2">
+          <div className="min-w-0 lg:col-span-2">
             <CopyField label="Signature" value={result.jwt.signature} />
             <p className="mt-2 text-xs text-muted-foreground">The signature is shown but not verified. Verification requires the issuer&apos;s secret or public key and must happen on a trusted server.</p>
           </div>

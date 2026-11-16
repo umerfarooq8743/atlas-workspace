@@ -82,7 +82,7 @@ export function TemplateGallery() {
               )}
             >
               {c.label}
-              <span className="ml-1.5 text-xs opacity-70">{c.id === "all" ? TEMPLATE_LIST.length : counts[c.id]}</span>
+              <span className="ml-1.5 text-xs">{c.id === "all" ? TEMPLATE_LIST.length : counts[c.id]}</span>
             </button>
           ))}
         </div>

@@ -43,7 +43,7 @@ Additional tests sample animation frames to assert the homepage never paints bef
 
 23 scoped mutation survivors can be strengthened in follow-up tests. The mutation run preceded the final extra extension-length validation; that added guard and the subsequent theme/splash changes were verified with unit/browser checks rather than claimed as mutation-covered. Structured dataset comparison and EXIF/GPS editing were deliberately deferred; archive encryption/ZIP64/RAR/7z and OCR remain unsupported. Canonical URLs continue to use the existing environment configuration; set `NEXT_PUBLIC_SITE_URL` to the actual production domain when publishing. No new domain or deployment is claimed.
 
-Phase 5 ends here. Phase 6 full-application acceptance QA requires the user's explicit approval and has not been started.
+The user subsequently authorized Phase 6 full-application acceptance QA and an advanced Smart Data Import & Insights upgrade. Current evidence and release limitations are tracked in [PHASE6-RELEASE-REPORT.md](PHASE6-RELEASE-REPORT.md).
 
 ## Latest card/dashboard refinement
 

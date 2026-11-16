@@ -183,7 +183,7 @@ export function ColumnChart({ title, description, data, valueLabel = "Value", li
               ) : (
                 <rect x={x} y={Math.min(y(d.value), y(0))} width={bw} height={Math.max(d.value === 0 ? 0 : 1, Math.abs(y(0) - y(d.value)))} rx={Math.min(4, bw / 2)} fill={`url(#${gid}-col)`} opacity={active === null || active === i ? 1 : 0.55} />
               )}
-              <rect x={pad.l + step * i} y={pad.t} width={step} height={ih} fill="transparent" tabIndex={0} aria-label={`${d.label}: ${fmt(d.value)}`} onFocus={() => setActive(i)} onBlur={() => setActive(null)} />
+              <rect role="img" x={pad.l + step * i} y={pad.t} width={step} height={ih} fill="transparent" tabIndex={0} aria-label={`${d.label}: ${fmt(d.value)}`} onFocus={() => setActive(i)} onBlur={() => setActive(null)} />
               {i % labelEvery === 0 && (
                 <text x={pad.l + step * i + step / 2} y={H - pad.b + 14} textAnchor="end" fontSize={10} fill="var(--muted-foreground)" transform={`rotate(-30 ${pad.l + step * i + step / 2} ${H - pad.b + 14})`}>
                   {d.label.length > 14 ? `${d.label.slice(0, 13)}…` : d.label}

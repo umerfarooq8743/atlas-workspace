@@ -47,7 +47,7 @@ describe("insights dashboard", () => {
     render(<InsightsDashboard columns={COLUMNS} rows={ROWS} />);
     const id = screen.getByRole("checkbox", { name: "Chart Order ID" });
     expect(id).toBeDisabled();
-    expect(screen.getByText(/identifier/)).toBeInTheDocument();
+    expect(within(id.closest("li")!).getByText(/identifier/)).toBeInTheDocument();
     await user.click(screen.getByRole("checkbox", { name: "Chart Date" }));
     expect(cards()).not.toContain("Total over time");
     expect(cards()).not.toContain("Rows per month (Date)");

@@ -215,7 +215,7 @@ export const TOOLS: ToolMeta[] = [
   { slug: "yaml-to-json", name: "YAML to JSON", category: "json", icon: FileCode2, description: "Convert YAML documents into JSON.", keywords: ["yaml", "yml", "convert", "parse"] },
   { slug: "json-path", name: "JSON Path Query", category: "json", icon: FileSearch, description: "Query JSON with path expressions such as $.users[*].email.", keywords: ["jsonpath", "query", "select", "filter"] },
   { slug: "json-diff", name: "JSON Diff", category: "json", icon: ArrowLeftRight, description: "Structurally compare two JSON documents and list added, removed and changed values.", keywords: ["diff", "compare", "changes"] },
-  { slug: "json-schema-validator", name: "JSON Schema Validator", category: "json", icon: Shield, description: "Validate JSON data against a JSON Schema (draft-07 and 2019-09+ keywords).", keywords: ["schema", "ajv", "validate", "contract"] },
+  { slug: "json-schema-validator", name: "JSON Schema Validator", category: "json", icon: Shield, description: "Validate JSON data against JSON Schema draft-07 with common format checks.", keywords: ["schema", "ajv", "validate", "contract"] },
   { slug: "json-escape", name: "JSON Escape / Unescape", category: "json", icon: Code2, description: "Escape text into a JSON string literal or unescape it back.", keywords: ["escape", "unescape", "string", "quotes"] },
   { slug: "json-array-object", name: "JSON Array ↔ Object", category: "json", icon: Layers, description: "Turn arrays into keyed objects, objects into entry arrays, and more.", keywords: ["array", "object", "entries", "key by", "convert"] },
 

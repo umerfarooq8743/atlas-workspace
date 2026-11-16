@@ -36,8 +36,8 @@ export default function BoxShadowGeneratorTool() {
   const update = (patch: Partial<ShadowLayer>) => setLayers((ls) => ls.map((l) => (l.id === active.id ? { ...l, ...patch } : l)));
 
   return (
-    <div className="grid gap-4 lg:grid-cols-[1.2fr_1fr]">
-      <div className="space-y-4">
+    <div className="grid min-w-0 gap-4 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
+      <div className="min-w-0 space-y-4">
         <div className="flex h-80 items-center justify-center rounded-xl border border-border sm:h-96" style={{ background: bg }}>
           <div className="size-40 bg-white sm:size-48" style={{ boxShadow: css, borderRadius: radius }} />
         </div>

@@ -3,7 +3,7 @@
 // directories serve index.html and unknown paths serve 404.html.
 import { createServer } from "node:http";
 import { createReadStream, existsSync, statSync } from "node:fs";
-import { extname, join, normalize, resolve } from "node:path";
+import { extname, isAbsolute, join, normalize, relative, resolve, sep } from "node:path";
 
 const root = resolve(process.argv[2] ?? "out");
 const port = Number(process.env.PORT ?? process.argv[3] ?? 4173);
@@ -32,10 +32,17 @@ if (!existsSync(root)) {
 }
 
 createServer((req, res) => {
-  const url = new URL(req.url ?? "/", "http://localhost");
-  let path = normalize(decodeURIComponent(url.pathname)).replace(/^([/\\])+/, "");
+  let path;
+  try {
+    const url = new URL(req.url ?? "/", "http://localhost");
+    path = normalize(decodeURIComponent(url.pathname)).replace(/^([/\\])+/, "");
+  } catch {
+    res.writeHead(400).end("Bad request");
+    return;
+  }
   let file = join(root, path);
-  if (!file.startsWith(root)) {
+  const withinRoot = relative(root, file);
+  if (withinRoot === ".." || withinRoot.startsWith(`..${sep}`) || isAbsolute(withinRoot)) {
     res.writeHead(403).end("Forbidden");
     return;
   }
@@ -46,9 +53,15 @@ createServer((req, res) => {
     status = 404;
     file = join(root, "404.html");
   }
+  if (!existsSync(file) || !statSync(file).isFile()) {
+    res.writeHead(404).end("Not found");
+    return;
+  }
   res.writeHead(status, {
     "Content-Type": TYPES[extname(file)] ?? "application/octet-stream",
     "Cache-Control": file.includes("_next/static") ? "public, max-age=31536000, immutable" : "no-cache",
   });
-  createReadStream(file).pipe(res);
+  const stream = createReadStream(file);
+  stream.on("error", () => { if (!res.headersSent) res.writeHead(500); res.end(); });
+  stream.pipe(res);
 }).listen(port, () => console.log(`Serving ${root} at http://localhost:${port}`));

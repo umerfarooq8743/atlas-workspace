@@ -29,8 +29,8 @@ export default function SemverCompareTool() {
   return (
     <div className="grid gap-4 lg:grid-cols-2">
       <Panel title="Compare two versions">
-        <div className="flex items-end gap-2">
-          <TextField label="Version A" value={a} onChange={setA} mono className="flex-1" />
+        <div className="flex flex-wrap items-end gap-2">
+          <TextField label="Version A" value={a} onChange={setA} mono className="min-w-0 flex-1 basis-24" />
           <Button
             size="icon"
             variant="subtle"
@@ -42,7 +42,7 @@ export default function SemverCompareTool() {
           >
             <ArrowLeftRight />
           </Button>
-          <TextField label="Version B" value={b} onChange={setB} mono className="flex-1" />
+          <TextField label="Version B" value={b} onChange={setB} mono className="min-w-0 flex-1 basis-24" />
         </div>
         <div className="mt-4" aria-live="polite">
           {!va || !vb ? (

@@ -368,4 +368,6 @@ export async function clearAllData() {
   await Promise.all([resumeRepository.clear(), noteRepository.clear(), bannerRepository.clear(), snippetRepository.clear(), datasetRepository.clear(), workbookRepository.clear(), writerRepository.clear()]);
   const assets = await listImageAssets();
   await deleteImageAssets(assets.map((a) => a.id));
+  const { getStorage } = await import("@/lib/storage/database");
+  await (await getStorage()).clear("intelligence");
 }

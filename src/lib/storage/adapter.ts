@@ -1,7 +1,7 @@
 import { StorageError, toStorageError } from "./errors";
 
 /** Object stores used by Toolnest. Every record has a string `id`. */
-export const STORE_NAMES = ["resumes", "notes", "banners", "snippets", "assets", "quarantine", "datasets", "workbooks", "documents"] as const;
+export const STORE_NAMES = ["resumes", "notes", "banners", "snippets", "assets", "quarantine", "datasets", "workbooks", "documents", "intelligence"] as const;
 export type StoreName = (typeof STORE_NAMES)[number];
 
 export interface StoredRecord {
@@ -17,6 +17,7 @@ export interface StoredRecord {
 export interface StorageAdapter {
   readonly kind: "indexeddb" | "memory";
   getAll(store: StoreName): Promise<unknown[]>;
+  keys?(store: StoreName): Promise<string[]>;
   get(store: StoreName, id: string): Promise<unknown | undefined>;
   put(store: StoreName, record: StoredRecord): Promise<void>;
   putMany(store: StoreName, records: StoredRecord[]): Promise<void>;
@@ -52,6 +53,7 @@ export function createMemoryAdapter(): StorageAdapter {
 
   return {
     kind: "memory",
+    async keys(store) { return [...table(store).keys()]; },
     async getAll(store) {
       return [...table(store).values()].map(clone);
     },
@@ -78,8 +80,8 @@ export function createMemoryAdapter(): StorageAdapter {
 /* ------------------------------ IndexedDB adapter ----------------------------- */
 
 export const DB_NAME = "atlas-workspace";
-/** v2 adds the "datasets" store, v3 "workbooks", v4 "documents". Upgrades only ever add stores. */
-export const DB_VERSION = 4;
+/** v2 datasets, v3 workbooks, v4 documents, v5 intelligence. Upgrades only add stores. */
+export const DB_VERSION = 5;
 
 function promisify<T>(request: IDBRequest<T>): Promise<T> {
   return new Promise((resolve, reject) => {
@@ -159,6 +161,7 @@ export function createIndexedDbAdapter(db: IDBDatabase): StorageAdapter {
 
   return {
     kind: "indexeddb",
+    async keys(store) { return ((await run<IDBValidKey[]>(store, "readonly", (s) => s.getAllKeys())) ?? []).map(String); },
     async getAll(store) {
       return ((await run<unknown[]>(store, "readonly", (s) => s.getAll())) ?? []) as unknown[];
     },

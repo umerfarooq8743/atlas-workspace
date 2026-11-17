@@ -153,9 +153,9 @@ export function DataReadiness({
             }}
           >
             <div className="grid size-[68px] place-items-center rounded-full bg-surface">
-              <span className="text-2xl font-semibold tabular-nums">
-                {quality.score}
-                <span className="text-xs font-normal text-muted-foreground">
+              <span className="flex flex-col items-center gap-0.5 tabular-nums" aria-label={`${quality.score} out of 100`}>
+                <span className="text-2xl font-semibold leading-none">{quality.score}</span>
+                <span className="text-[10px] font-normal leading-none text-muted-foreground">
                   /100
                 </span>
               </span>

@@ -1,5 +1,5 @@
 /*
- * Generates docs/CATALOG.md from the live registries, so the list of tools
+ * Updates the catalog block in DOCUMENTATION.md from the live registries.
  * and templates in the docs can never drift from what the app ships.
  * Run with: npm run docs:catalog
  */
@@ -12,6 +12,8 @@ import { BANNER_CATEGORIES, BANNER_TEMPLATES } from "../src/features/banners/tem
 import { TEMPLATE_CATEGORIES, TEMPLATE_LIST, type TemplateDefinition } from "../src/features/resume/templates/registry";
 import { SUPPORTED_FUNCTIONS } from "../src/features/sheets/domain/formula/evaluate";
 import { SHEET_LIMITS } from "../src/features/sheets/domain/model";
+import { RECIPES } from "../src/features/intelligence/domain/recipes";
+import { COMMANDS } from "../src/features/intelligence/domain/commands";
 
 /** GitHub heading anchor: lowercase, drop punctuation, spaces become hyphens. */
 const anchor = (s: string) => s.toLowerCase().replace(/[^a-z0-9 -]/g, "").replace(/ /g, "-");
@@ -48,6 +50,7 @@ out(
   "- [Smart Data Import & Insights](#smart-data-import--insights)",
   "- [Sheets](#sheets)",
   "- [Writer](#writer)",
+  "- [Toolnest Intelligence](#toolnest-intelligence)",
   "",
   "## Product areas",
   "",
@@ -174,7 +177,12 @@ out(
   "",
 );
 
-const file = path.join(process.cwd(), "docs", "CATALOG.md");
-fs.mkdirSync(path.dirname(file), { recursive: true });
-fs.writeFileSync(file, lines.join("\n"));
-console.log(`Wrote ${path.relative(process.cwd(), file)}: ${TOOLS.length} tools, ${TEMPLATE_LIST.length} resume templates, ${BANNER_TEMPLATES.length} banner templates.`);
+out("## Toolnest Intelligence", "", `Local workspace reviews at \`/intelligence/\`, ${COMMANDS.length} predefined command intents at \`/intelligence/ask/\`, and ${RECIPES.length} recipes at \`/intelligence/automations/\`. Scans use actual saved records, explain findings and disclose checks not performed. Dataset cleaning and document organization create approved copies; originals stay unchanged. No LLM, remote inference, server or account. See [Intelligence guide](INTELLIGENCE.md) for methods, limits and privacy.`, "", "| Recipe | Category | Behavior |", "| --- | --- | --- |", ...RECIPES.map((r) => `| **${r.name}** | ${r.category} | ${r.description} |`), "", "Supported command examples: " + COMMANDS.map((c) => `\`${c.label}\``).join("; ") + ".", "");
+
+const file = path.join(process.cwd(), "DOCUMENTATION.md");
+const original = fs.readFileSync(file, "utf8");
+const marker = /<!-- BEGIN:TOOLNEST-CATALOG -->[\s\S]*?<!-- END:TOOLNEST-CATALOG -->/;
+if (!marker.test(original)) throw new Error("DOCUMENTATION.md is missing its catalog markers; no additional Markdown file was created.");
+const catalog = lines.map((line, index) => index === 0 ? "## Full catalog" : /^#{1,5} /.test(line) ? `#${line}` : line).join("\n").replaceAll("(INTELLIGENCE.md)", "(DOCUMENTATION.md#intelligence-guide)");
+fs.writeFileSync(file, original.replace(marker, `<!-- BEGIN:TOOLNEST-CATALOG -->\n${catalog}\n<!-- END:TOOLNEST-CATALOG -->`));
+console.log(`Updated ${path.relative(process.cwd(), file)}: ${TOOLS.length} tools, ${TEMPLATE_LIST.length} resume templates, ${BANNER_TEMPLATES.length} banner templates.`);

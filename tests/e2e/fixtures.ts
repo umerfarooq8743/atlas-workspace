@@ -1,7 +1,7 @@
 import type { Page } from "@playwright/test";
 
 /** Writes records straight into the app's IndexedDB (the app creates the database on load). */
-export async function seed(page: Page, store: "resumes" | "notes" | "banners" | "snippets", records: unknown[]) {
+export async function seed(page: Page, store: "resumes" | "notes" | "banners" | "snippets" | "datasets" | "workbooks" | "documents", records: unknown[]) {
   await page.goto("/documents/");
   await page.getByRole("heading", { name: "My Documents" }).waitFor();
   await page.evaluate(

@@ -75,6 +75,10 @@ test("sidebar collapse persists and keeps navigation accessible", async ({ page 
 });
 
 test("intro covers the page before delayed hydration and never opens late", async ({ page }) => {
+  // Keep the independent auto-dismiss timer from expiring while screenshots
+  // or delayed hydration run slowly. Duration behavior has separate tests.
+  await page.clock.install();
+  await page.clock.pauseAt(Date.now() + 1000);
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.route("**/_next/static/chunks/*.js", async (route) => {
     await new Promise((resolve) => setTimeout(resolve, 1500));
@@ -85,6 +89,7 @@ test("intro covers the page before delayed hydration and never opens late", asyn
   await expect(page.locator("[data-home-intro-target]").first()).toBeHidden();
   await page.screenshot({ path: "reports/ui/toolnest-intro.png" });
   await page.getByRole("button", { name: /Skip intro/ }).click();
+  await page.clock.resume();
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await expect(page.getByRole("dialog", { name: "Toolnest", exact: true })).toHaveCount(0);
   await page.waitForLoadState("networkidle");

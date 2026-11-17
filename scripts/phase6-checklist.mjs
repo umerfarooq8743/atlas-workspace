@@ -50,5 +50,10 @@ const workflows = [
 ];
 for (const row of workflows) lines.push(`| ${row.map(escape).join(" | ")} |`);
 lines.push("", "Not exhaustively checked: every combination of every tool control, physical devices, other browser engines, assistive technologies, maximum files, long-running memory behavior, native print dialogs and all concurrent-tab races. See [the release report](PHASE6-RELEASE-REPORT.md) for remaining limits and manual acceptance steps.", "");
-await writeFile("docs/PHASE6-CHECKLIST.md", lines.join("\n"));
+const target = "AUDIT-REPORT.md";
+const original = await readFile(target, "utf8");
+const marker = /<!-- BEGIN:TOOLNEST-CHECKLIST -->[\s\S]*?<!-- END:TOOLNEST-CHECKLIST -->/;
+if (!marker.test(original)) throw new Error("AUDIT-REPORT.md is missing its checklist markers; no additional Markdown file was created.");
+const checklist = lines.map((line, index) => index === 0 ? "## Phase 6 route and workflow checklist" : /^#{1,5} /.test(line) ? `#${line}` : line).join("\n").replaceAll("(../tests/", "(tests/").replaceAll("(PHASE6-RELEASE-REPORT.md)", "(AUDIT-REPORT.md#historical-phase-6-release-verification)");
+await writeFile(target, original.replace(marker, `<!-- BEGIN:TOOLNEST-CHECKLIST -->\n${checklist}\n<!-- END:TOOLNEST-CHECKLIST -->`));
 console.log(`Checklist: ${TOOLS.length} tools, ${desktop.routes.length} routes, ${results.length} route/view checks, ${data.length} populated accessibility checks.`);

@@ -23,6 +23,7 @@
 /playwright-report/
 /blob-report/
 /playwright/.cache/
+/.stryker-native-verification/
 
 # logs
 *.log

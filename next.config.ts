@@ -9,6 +9,8 @@ import type { NextConfig } from "next";
  * processed and stored in the browser.
  */
 const nextConfig: NextConfig = {
+  // Keep project documentation in the two canonical files requested by the owner.
+  agentRules: false,
   output: "export",
   trailingSlash: true,
   images: { unoptimized: true },

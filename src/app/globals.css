@@ -907,3 +907,26 @@
   .dashboard-storage { background-image: radial-gradient(ellipse at top right, var(--primary-soft), transparent 85%); }
   .dashboard-category { background-image: linear-gradient(130deg, color-mix(in oklch, var(--tone-soft) 40%, transparent), transparent 70%); }
 }
+
+/* Hero showcase slider */
+@keyframes hero-showcase-in { from { opacity: 0; transform: translateY(10px) scale(0.985); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes hero-showcase-fill { from { width: 0%; } to { width: 100%; } }
+@layer components {
+  .hero-showcase-aura {
+    background: radial-gradient(ellipse 70% 45% at 85% 0%, color-mix(in oklch, var(--tone) 16%, transparent), transparent 70%);
+    transition: background 700ms var(--ease-out);
+  }
+  .hero-showcase-head { animation: hero-showcase-in 520ms var(--ease-out) both; }
+  .hero-showcase-tile { animation: hero-showcase-in 560ms var(--ease-out) both; animation-delay: calc(var(--i, 0) * 60ms + 60ms); }
+  .hero-showcase-track { background: color-mix(in oklch, var(--muted-foreground) 18%, transparent); }
+  .hero-showcase-fill { width: 0%; background: linear-gradient(90deg, var(--primary), color-mix(in oklch, var(--primary) 55%, var(--cat-design))); }
+  .hero-showcase-fill[data-state="done"] { width: 100%; opacity: 0.55; }
+  .hero-showcase-fill[data-state="active"] { animation: hero-showcase-fill var(--duration, 5500ms) linear both; animation-play-state: paused; }
+  .hero-showcase[data-running="true"] .hero-showcase-fill[data-state="active"] { animation-play-state: running; }
+  .hero-showcase[data-running="false"] .hero-showcase-fill[data-state="active"] { width: 100%; animation: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-showcase-head, .hero-showcase-tile { animation: none; }
+}
+[data-reduce-motion="true"] .hero-showcase-head,
+[data-reduce-motion="true"] .hero-showcase-tile { animation: none; }

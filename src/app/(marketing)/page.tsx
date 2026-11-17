@@ -8,10 +8,6 @@ import {
   Code2,
   Command,
   FileDown,
-  FileText,
-  FileUser,
-  Sheet,
-  LayoutDashboard,
   MousePointer2,
   Download,
   FileStack,
@@ -28,9 +24,9 @@ import {
   WifiOff,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { DecorativeIcon } from "@/components/common/decorative-icon";
 import { Badge } from "@/components/ui/display";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/primitives";
+import { HeroShowcase } from "@/components/marketing/hero-showcase";
 import { HomeIntro } from "@/components/marketing/home-intro";
 import { ToolSearch } from "@/components/marketing/tool-search";
 import { APP_CONFIG } from "@/config/app-config";
@@ -99,54 +95,6 @@ function SectionHeading({ eyebrow, title, body, id, tone }: { eyebrow: string; t
   );
 }
 
-const WORKSPACE_STARTS = [
-  { name: "Resume builder", detail: "A resume you can be proud of", action: "Build a resume", href: "/resume/", icon: FileUser, tone: "career" },
-  { name: "Writer", detail: "Documents, beautifully written", action: "Write a document", href: "/writer/", icon: FileText, tone: "writing" },
-  { name: "Sheets", detail: "Bring your numbers together", action: "Open a spreadsheet", href: "/sheets/", icon: Sheet, tone: "productivity" },
-  { name: "Banner studio", detail: "Make your next idea stand out", action: "Design a banner", href: "/banners/", icon: PenTool, tone: "design" },
-  { name: "PDF & file tools", detail: "Merge, split and convert files", action: "Work with files", href: "/tools/pdf/", icon: FileStack, tone: "files" },
-  { name: "Notes & code", detail: "A home for your thoughts", action: "Take a note", href: "/notes/", icon: NotebookPen, tone: "dev" },
-] as const;
-
-/** Working shortcuts, not fictional user activity or a screenshot. */
-function HeroVisual() {
-  return (
-    <div className="home-workspace-preview relative overflow-hidden rounded-2xl border border-border bg-surface shadow-lg">
-      <div className="flex items-center justify-between gap-3 border-b border-border bg-surface-sunken/70 px-5 py-3.5">
-        <span className="flex gap-1.5" aria-hidden><span className="size-2 rounded-full bg-rose-400/80" /><span className="size-2 rounded-full bg-amber-400/80" /><span className="size-2 rounded-full bg-emerald-400/80" /></span>
-        <span className="font-mono text-[10px] text-muted-foreground">TOOLNEST / YOUR WORKSPACE</span>
-        <LayoutDashboard className="size-3.5 text-muted-foreground" aria-hidden />
-      </div>
-      <div className="p-5 sm:p-7">
-        <div className="mb-6 flex items-start justify-between gap-3">
-          <div><p className="eyebrow">Make room for good work</p><h2 className="mt-2 font-display text-xl sm:text-2xl">What will you create today?</h2></div>
-          <span className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-primary/20 bg-primary-soft text-primary"><Sparkles className="size-4" aria-hidden /></span>
-        </div>
-        <ul className="grid grid-cols-2 gap-3 sm:gap-3.5">
-          {WORKSPACE_STARTS.map((item, index) => (
-            <li key={item.href} className="min-w-0">
-              <Link href={item.href} data-tone={item.tone} className="home-preview-tile group relative flex h-full min-h-36 flex-col overflow-hidden rounded-2xl border border-border bg-surface p-3.5 sm:min-h-40 sm:p-4">
-                <DecorativeIcon icon={item.icon} align="top" />
-                <span className="relative flex items-start justify-between gap-2">
-                  <span className="home-preview-icon icon-tile size-8 sm:size-9"><item.icon className="size-4" aria-hidden /></span>
-                  <span aria-hidden className="home-preview-index font-mono text-[10px] tracking-wider">0{index + 1}</span>
-                </span>
-                <span className="relative mt-3 font-display text-[13px] leading-snug sm:text-sm">{item.name}</span>
-                <span className="relative mt-1 max-w-[22ch] text-[11px] leading-snug text-muted-foreground">{item.detail}</span>
-                <span className="home-preview-action relative mt-auto flex items-center justify-between gap-2 pt-2.5 text-[10px] font-semibold sm:text-[11px]">
-                  <span>{item.action}</span><span className="home-preview-arrow flex size-5 shrink-0 items-center justify-center rounded-full"><ArrowRight className="size-3" aria-hidden /></span>
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-        <Link href="/dashboard/" className="mt-5 flex items-center justify-between rounded-xl bg-primary-soft px-4 py-3 text-xs font-medium text-primary-soft-foreground">Your tools. One organised workspace.<ArrowRight className="size-4" aria-hidden /></Link>
-      </div>
-      <div className="flex items-center gap-2 border-t border-border px-5 py-3 text-[11px] text-muted-foreground"><ShieldCheck className="size-3.5 text-success" aria-hidden /> Private by design. Your files stay in your browser.</div>
-    </div>
-  );
-}
-
 const AREA_COPY: Record<string, { title: string; body: string; action: string }> = {
   career: { title: "Build a better resume", body: "Choose a template, add your experience and download a polished PDF. Your details stay on your device.", action: "Open resume builder" },
   developer: { title: "Make code work for you", body: "Format JSON, compare changes, test patterns and decode data with practical tools for everyday development.", action: "Explore developer tools" },
@@ -178,18 +126,18 @@ export default function HomePage() {
       <section className="home-hero relative overflow-hidden border-b border-border/60">
         <div aria-hidden className="bg-glow pointer-events-none absolute inset-0" />
         <div aria-hidden className="bg-grid-fade pointer-events-none absolute inset-0 opacity-50 [mask-image:radial-gradient(ellipse_at_top,black_25%,transparent_70%)]" />
-        <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-4 pb-14 pt-12 sm:px-6 lg:grid-cols-[1.05fr_1fr] lg:gap-16 lg:px-8 lg:pb-20 lg:pt-20">
+        <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-4 pb-14 pt-12 sm:px-6 lg:min-h-[calc(100svh-4rem)] lg:grid-cols-[0.95fr_1.05fr] lg:gap-12 lg:px-8 lg:py-8 xl:gap-16 [@media(min-width:1024px)_and_(max-height:720px)]:py-5">
           <div>
             <Badge tone="primary" className="enter h-7 px-3 text-xs" style={{ "--i": 0 } as React.CSSProperties}>
               <Sparkles /> Your free, private productivity workspace
             </Badge>
-            <h1 className="enter mt-6 font-display text-[2.65rem] leading-[1.07] tracking-tight sm:text-6xl lg:text-[4.15rem]" style={{ "--i": 1 } as React.CSSProperties}>
+            <h1 className="enter mt-5 font-display text-[2.65rem] leading-[1.05] tracking-tight sm:text-6xl lg:text-[3.4rem] xl:text-[3.9rem] [@media(min-width:1024px)_and_(max-height:720px)]:text-[3rem]" style={{ "--i": 1 } as React.CSSProperties}>
               Create. Convert.<br /><span className="text-accent-gradient">Get things done.</span>
             </h1>
-            <p className="enter mt-6 max-w-xl text-lg text-muted-foreground text-pretty" style={{ "--i": 2 } as React.CSSProperties}>
+            <p className="enter mt-5 max-w-xl text-lg text-muted-foreground text-pretty lg:text-base xl:text-lg" style={{ "--i": 2 } as React.CSSProperties}>
               Build a resume. Write a document. Edit a spreadsheet. Design a banner or convert a PDF. All the tools for your day, together in one place.
             </p>
-            <div className="enter mt-8 flex flex-wrap gap-3" style={{ "--i": 3 } as React.CSSProperties}>
+            <div className="enter mt-7 flex flex-wrap gap-3" style={{ "--i": 3 } as React.CSSProperties}>
               <Button asChild variant="primary" size="lg">
                 <Link href="/dashboard/">
                   Open your workspace <ArrowRight />
@@ -199,7 +147,7 @@ export default function HomePage() {
                 <Link href="/tools/">Explore all tools</Link>
               </Button>
             </div>
-            <ul className="enter mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted-foreground" style={{ "--i": 4 } as React.CSSProperties}>
+            <ul className="enter mt-7 flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted-foreground" style={{ "--i": 4 } as React.CSSProperties}>
               {[
                 { icon: FolderLock, label: "No account needed" },
                 { icon: FileDown, label: "Export your work" },
@@ -211,7 +159,7 @@ export default function HomePage() {
               ))}
             </ul>
           </div>
-          <div className="enter min-w-0" style={{ "--i": 3 } as React.CSSProperties}><HeroVisual /></div>
+          <div className="enter min-w-0" style={{ "--i": 3 } as React.CSSProperties}><HeroShowcase /></div>
         </div>
       </section>
 

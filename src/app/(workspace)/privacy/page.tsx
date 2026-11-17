@@ -7,6 +7,7 @@ import { Callout } from "@/components/ui/display";
 export const metadata: Metadata = pageMetadata({ title: "Privacy: Your Documents Stay in Your Browser", description: "Toolnest processes and stores documents locally in your browser. No accounts, no uploads and no tracking of your content.", path: "/privacy/" });
 
 const DOES = [
+  "Runs Toolnest Intelligence reviews and predefined commands locally. Scan evidence, command history and approved workflow history are saved in this browser; downloaded reports can contain private evidence.",
   "Stores resumes, notes, banners, images and snippets in your browser's IndexedDB on this device.",
   "Stores small preferences (theme, editor settings) in localStorage.",
   "Processes every tool, conversion, PDF and image export inside your browser.",

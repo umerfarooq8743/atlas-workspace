@@ -1,5 +1,5 @@
 import type { LucideIcon } from "lucide-react";
-import { FileSpreadsheet, FileText, LayoutDashboard, Sheet, FileStack, FileUser, FolderOpen, HelpCircle, LayoutTemplate, NotebookPen, PenTool, Settings, ShieldCheck, Wrench } from "lucide-react";
+import { BrainCircuit, MessageSquare, Workflow, FileSpreadsheet, FileText, LayoutDashboard, Sheet, FileStack, FileUser, FolderOpen, HelpCircle, LayoutTemplate, NotebookPen, PenTool, Settings, ShieldCheck, Wrench } from "lucide-react";
 import { TOOL_CATEGORIES, categoryHref } from "./tool-registry";
 
 export interface NavItem {
@@ -22,6 +22,9 @@ export const NAV_GROUPS: NavGroup[] = [
     items: [
       { label: "Dashboard", href: "/dashboard/", icon: LayoutDashboard, description: "Recent documents, tools and quick starts" },
       { label: "My Documents", href: "/documents/", icon: FolderOpen, description: "Everything saved in this browser" },
+      { label: "Intelligence", href: "/intelligence/", icon: BrainCircuit, description: "Local workspace reviews and evidence-based findings" },
+      { label: "Ask Toolnest", href: "/intelligence/ask/", icon: MessageSquare, description: "Run predefined workspace commands" },
+      { label: "Automation Studio", href: "/intelligence/automations/", icon: Workflow, description: "Preview and approve safe local workflows" },
     ],
   },
   {

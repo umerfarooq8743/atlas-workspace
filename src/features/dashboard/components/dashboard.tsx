@@ -32,6 +32,7 @@ interface QuickStart {
 }
 
 const QUICK_STARTS: QuickStart[] = [
+  { label: "Intelligence", description: "Review saved work and run local automations", href: "/intelligence/", icon: Sparkles, tone: "dev" },
   { label: "Resume", description: "Build a resume from 40+ templates", href: "/resume/?new=1", icon: FileUser, tone: "career" },
   { label: "Document", description: "Write with headings, tables and images", href: "/writer/", icon: FileText, tone: "writing" },
   { label: "Spreadsheet", description: "Formulas, filters and charts", href: "/sheets/", icon: Sheet, tone: "productivity" },

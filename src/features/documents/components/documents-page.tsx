@@ -298,6 +298,9 @@ export function DocumentsPage() {
                           </Button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent className="w-48">
+                            <DropdownMenuItem onSelect={() => router.push(`/intelligence/?kind=${item.kind}&id=${encodeURIComponent(item.id)}`)}>
+                              <Search /> Review with Intelligence
+                            </DropdownMenuItem>
                           <DropdownMenuItem onSelect={() => router.push(item.href)}>
                             <Icon /> Open
                           </DropdownMenuItem>

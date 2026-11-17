@@ -10,6 +10,7 @@ import { downloadText } from "@/lib/export/download";
 import { filterSegment, segmentOptions } from "../domain/exploration";
 import { InsightExplorer, OutlierSignals, type DataSegment } from "./insight-explorer";
 import { useOutlierReview } from "./use-outlier-review";
+import { PatternDiscovery } from "./pattern-discovery";
 import { computeSpec, describeGroups, describeHistogram, headlineStats, suggestCharts, type ChartSpec, type InsightColumn } from "../domain/insights";
 import type { CellValue, ColumnType } from "../domain/types";
 import { AnalyzePanel, type AnalyzeColumn, type BuilderPreset } from "./analyze-panel";
@@ -174,6 +175,7 @@ export function InsightsDashboard({ columns, rows }: { columns: AnalyzeColumn[];
   return (
     <div className="space-y-6">
       <InsightExplorer columns={segmentColumns} segment={segment} options={options} onChange={setSegment} total={rows.length} visible={analysisRows.length} />
+      <PatternDiscovery columns={insightCols} rows={analysisRows} />
       <section aria-labelledby="insights-title" className="overflow-hidden rounded-2xl border border-border bg-[linear-gradient(120deg,var(--cat-career-soft),var(--primary-soft)_55%,var(--cat-dev-soft))] p-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="max-w-2xl">

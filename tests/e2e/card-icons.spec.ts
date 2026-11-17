@@ -11,7 +11,8 @@ for (const width of [320, 1440]) {
       for (const route of ["/", "/dashboard/"]) {
         await page.goto(route);
         const decorations = page.locator("[data-decorative-icon]");
-        await expect(decorations).toHaveCount(6);
+        // Dashboard includes the Intelligence quick start; home retains six product areas.
+        await expect(decorations).toHaveCount(route === "/" ? 6 : 7);
         const geometry = await decorations.evaluateAll((nodes) => nodes.map((node) => {
           const style = getComputedStyle(node);
           const card = node.closest("a")!;

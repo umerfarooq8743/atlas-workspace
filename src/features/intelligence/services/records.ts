@@ -5,7 +5,7 @@ import { snippetRepository } from "@/features/documents/services/snippets";
 import { datasetRepository } from "@/features/data/schemas/dataset";
 import { workbookRepository } from "@/features/sheets/schemas/workbook";
 import { writerRepository } from "@/features/writer/schemas/document";
-import type { DocumentKind } from "@/lib/storage/repository";
+import type { ReviewableKind as DocumentKind } from "../schemas/state";
 import type { RecordRef } from "../schemas/state";
 
 export const repositories = {

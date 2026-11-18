@@ -15,13 +15,17 @@ export type FontId =
   | "bebas"
   | "dm-serif"
   | "geist"
-  | "instrument";
+  | "instrument"
+  | "great-vibes"
+  | "cormorant"
+  | "amiri"
+  | "nastaliq";
 
 export interface FontDefinition {
   id: FontId;
   label: string;
   cssVar: string;
-  category: "sans" | "serif" | "mono" | "display";
+  category: "sans" | "serif" | "mono" | "display" | "script" | "arabic";
   fallback: string;
   /** Weights that render with a real face (not synthesised). */
   weights: number[];
@@ -40,6 +44,10 @@ export const FONTS: Record<FontId, FontDefinition> = {
   "dm-serif": { id: "dm-serif", label: "DM Serif Display", cssVar: "--font-dm-serif", category: "display", fallback: "Georgia, serif", weights: [400] },
   geist: { id: "geist", label: "Geist", cssVar: "--font-geist-sans", category: "sans", fallback: "system-ui, sans-serif", weights: [300, 400, 500, 600, 700, 800] },
   instrument: { id: "instrument", label: "Instrument Serif", cssVar: "--font-instrument-serif", category: "display", fallback: "Georgia, serif", weights: [400] },
+  "great-vibes": { id: "great-vibes", label: "Great Vibes (script)", cssVar: "--font-great-vibes", category: "script", fallback: "cursive", weights: [400] },
+  cormorant: { id: "cormorant", label: "Cormorant Garamond", cssVar: "--font-cormorant", category: "serif", fallback: "Georgia, serif", weights: [400, 500, 600, 700] },
+  amiri: { id: "amiri", label: "Amiri (Arabic)", cssVar: "--font-amiri", category: "arabic", fallback: "'Traditional Arabic', serif", weights: [400, 700] },
+  nastaliq: { id: "nastaliq", label: "Noto Nastaliq Urdu", cssVar: "--font-nastaliq", category: "arabic", fallback: "'Jameel Noori Nastaleeq', serif", weights: [400, 700] },
 };
 
 export const FONT_IDS = Object.keys(FONTS) as FontId[];

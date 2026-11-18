@@ -1,14 +1,18 @@
 import {
+  Amiri,
   Bebas_Neue,
+  Cormorant_Garamond,
   DM_Serif_Display,
   Geist,
   Geist_Mono,
+  Great_Vibes,
   IBM_Plex_Sans,
   Instrument_Serif,
   Inter,
   JetBrains_Mono,
   Lora,
   Manrope,
+  Noto_Nastaliq_Urdu,
   Playfair_Display,
   Plus_Jakarta_Sans,
   Source_Serif_4,
@@ -49,6 +53,12 @@ export const spaceGrotesk = Space_Grotesk({ variable: "--font-space-grotesk", su
 export const bebasNeue = Bebas_Neue({ variable: "--font-bebas", subsets: ["latin", "latin-ext"], weight: "400", preload: false });
 export const dmSerif = DM_Serif_Display({ variable: "--font-dm-serif", subsets: ["latin", "latin-ext"], weight: "400", style: ["normal", "italic"], preload: false });
 
+/* Card Studio: script and elegant serifs for invitations, plus Arabic and Urdu (Nastaliq) faces. */
+export const greatVibes = Great_Vibes({ variable: "--font-great-vibes", subsets: ["latin", "latin-ext"], weight: "400", preload: false });
+export const cormorant = Cormorant_Garamond({ variable: "--font-cormorant", subsets: ["latin", "latin-ext"], weight: ["400", "500", "600", "700"], style: ["normal", "italic"], preload: false });
+export const amiri = Amiri({ variable: "--font-amiri", subsets: ["arabic", "latin"], weight: ["400", "700"], preload: false });
+export const nastaliq = Noto_Nastaliq_Urdu({ variable: "--font-nastaliq", subsets: ["arabic", "latin"], weight: ["400", "700"], preload: false });
+
 export const fontVariableClasses = [
   geistSans,
   geistMono,
@@ -64,6 +74,10 @@ export const fontVariableClasses = [
   spaceGrotesk,
   bebasNeue,
   dmSerif,
+  greatVibes,
+  cormorant,
+  amiri,
+  nastaliq,
 ]
   .map((f) => f.variable)
   .join(" ");

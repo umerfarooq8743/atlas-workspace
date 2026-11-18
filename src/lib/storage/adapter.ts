@@ -1,7 +1,7 @@
 import { StorageError, toStorageError } from "./errors";
 
 /** Object stores used by Toolnest. Every record has a string `id`. */
-export const STORE_NAMES = ["resumes", "notes", "banners", "snippets", "assets", "quarantine", "datasets", "workbooks", "documents", "intelligence"] as const;
+export const STORE_NAMES = ["resumes", "notes", "banners", "snippets", "assets", "quarantine", "datasets", "workbooks", "documents", "intelligence", "invoices"] as const;
 export type StoreName = (typeof STORE_NAMES)[number];
 
 export interface StoredRecord {
@@ -80,8 +80,8 @@ export function createMemoryAdapter(): StorageAdapter {
 /* ------------------------------ IndexedDB adapter ----------------------------- */
 
 export const DB_NAME = "atlas-workspace";
-/** v2 datasets, v3 workbooks, v4 documents, v5 intelligence. Upgrades only add stores. */
-export const DB_VERSION = 5;
+/** v2 datasets, v3 workbooks, v4 documents, v5 intelligence, v6 invoices. Upgrades only add stores. */
+export const DB_VERSION = 6;
 
 function promisify<T>(request: IDBRequest<T>): Promise<T> {
   return new Promise((resolve, reject) => {

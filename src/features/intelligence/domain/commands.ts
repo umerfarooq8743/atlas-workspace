@@ -1,4 +1,4 @@
-import type { DocumentKind } from "@/lib/storage/repository";
+import type { ReviewableKind as DocumentKind } from "../schemas/state";
 import type { RecordRef } from "../schemas/state";
 import { normalizeText, tokenize } from "./similarity";
 

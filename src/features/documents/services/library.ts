@@ -9,6 +9,8 @@ import type { DocumentKind } from "@/lib/storage/repository";
 import { datasetRepository, type Dataset } from "@/features/data/schemas/dataset";
 import { workbookRepository, type WorkbookDocument } from "@/features/sheets/schemas/workbook";
 import { writerRepository, type WriterDocument } from "@/features/writer/schemas/document";
+import { invoiceRepository, DOC_TYPES, type InvoiceDocument } from "@/features/invoices/schemas/invoice";
+import { computeTotals, formatMoney } from "@/features/invoices/domain/calc";
 import { countWords, docToText } from "@/features/writer/domain/content";
 import { snippetRepository, type Snippet } from "./snippets";
 
@@ -34,6 +36,7 @@ export const KIND_LABELS: Record<DocumentKind, string> = {
   dataset: "Dataset",
   workbook: "Workbook",
   document: "Document",
+  invoice: "Invoice",
 };
 
 export function resumeToItem(r: ResumeDocument): LibraryItem {
@@ -125,6 +128,19 @@ export function writerToItem(d: WriterDocument): LibraryItem {
   };
 }
 
+export function invoiceToItem(d: InvoiceDocument): LibraryItem {
+  const totals = computeTotals(d);
+  return {
+    id: d.id,
+    kind: "invoice",
+    title: d.title,
+    updatedAt: d.updatedAt,
+    createdAt: d.createdAt,
+    href: `/invoices/?id=${encodeURIComponent(d.id)}`,
+    subtitle: `${DOC_TYPES[d.docType].label} · ${formatMoney(totals.total, d.currency)}${d.client.name ? ` · ${d.client.name}` : ""}`,
+  };
+}
+
 /* ---------------------------------- Backup ----------------------------------- */
 
 export const BACKUP_FORMAT = "atlas-workspace-backup";
@@ -147,6 +163,7 @@ export interface WorkspaceBackup {
     datasets: unknown[];
     workbooks: unknown[];
     documents: unknown[];
+    invoices: unknown[];
   };
   assets: SerializedAsset[];
 }
@@ -159,6 +176,7 @@ export interface BackupSelection {
   datasets?: Dataset[];
   workbooks?: WorkbookDocument[];
   documents?: WriterDocument[];
+  invoices?: InvoiceDocument[];
 }
 
 /** Builds a portable JSON backup. Images used by banners are embedded as data URLs. */
@@ -170,6 +188,7 @@ export async function buildBackup(selection?: BackupSelection): Promise<Workspac
   const datasets = selection ? (selection.datasets ?? []) : await datasetRepository.list();
   const workbooks = selection ? (selection.workbooks ?? []) : await workbookRepository.list();
   const documents = selection ? (selection.documents ?? []) : await writerRepository.list();
+  const invoices = selection ? (selection.invoices ?? []) : await invoiceRepository.list();
   const needed = new Set(banners.flatMap(referencedAssetIds));
   const assets: SerializedAsset[] = [];
   if (needed.size) {
@@ -184,7 +203,7 @@ export async function buildBackup(selection?: BackupSelection): Promise<Workspac
     version: BACKUP_VERSION,
     app: "Toolnest",
     exportedAt: new Date().toISOString(),
-    documents: { resumes, notes, banners, snippets, datasets, workbooks, documents },
+    documents: { resumes, notes, banners, snippets, datasets, workbooks, documents, invoices },
     assets,
   };
 }
@@ -203,6 +222,8 @@ const backupEnvelopeSchema = z.object({
     workbooks: z.array(z.unknown()).default([]),
     // Added with Writer; older backups have none.
     documents: z.array(z.unknown()).default([]),
+    // Added with Invoice Studio; older backups have none.
+    invoices: z.array(z.unknown()).default([]),
   }),
   assets: z
     .array(
@@ -228,12 +249,13 @@ export interface ParsedImport {
   datasets: Dataset[];
   workbooks: WorkbookDocument[];
   documents: WriterDocument[];
+  invoices: InvoiceDocument[];
   assets: Array<z.infer<typeof backupEnvelopeSchema>["assets"][number]>;
   invalid: Array<{ kind: DocumentKind | "file"; title: string; reason: string }>;
 }
 
 export function emptyImport(): ParsedImport {
-  return { resumes: [], notes: [], banners: [], snippets: [], datasets: [], workbooks: [], documents: [], assets: [], invalid: [] };
+  return { resumes: [], notes: [], banners: [], snippets: [], datasets: [], workbooks: [], documents: [], invoices: [], assets: [], invalid: [] };
 }
 
 function titleOf(raw: unknown): string {
@@ -276,8 +298,8 @@ export function parseImport(text: string, fileName = "import"): ParsedImport {
   }
 
   const envelope = backupEnvelopeSchema.safeParse(data);
-  const add = <K extends "resumes" | "notes" | "banners" | "snippets" | "datasets" | "workbooks" | "documents">(key: K, raw: unknown) => {
-    const repo = { resumes: resumeRepository, notes: noteRepository, banners: bannerRepository, snippets: snippetRepository, datasets: datasetRepository, workbooks: workbookRepository, documents: writerRepository }[key];
+  const add = <K extends "resumes" | "notes" | "banners" | "snippets" | "datasets" | "workbooks" | "documents" | "invoices">(key: K, raw: unknown) => {
+    const repo = { resumes: resumeRepository, notes: noteRepository, banners: bannerRepository, snippets: snippetRepository, datasets: datasetRepository, workbooks: workbookRepository, documents: writerRepository, invoices: invoiceRepository }[key];
     const outcome = repo.validate(raw);
     if (outcome.ok && outcome.value) (result[key] as unknown[]).push(outcome.value);
     else result.invalid.push({ kind: repo.kind, title: titleOf(raw), reason: outcome.reason ?? "Invalid document" });
@@ -291,6 +313,7 @@ export function parseImport(text: string, fileName = "import"): ParsedImport {
     envelope.data.documents.datasets.forEach((r) => add("datasets", r));
     envelope.data.documents.workbooks.forEach((r) => add("workbooks", r));
     envelope.data.documents.documents.forEach((r) => add("documents", r));
+    envelope.data.documents.invoices.forEach((r) => add("invoices", r));
     result.assets = envelope.data.assets;
     return result;
   }
@@ -316,6 +339,7 @@ export function parseImport(text: string, fileName = "import"): ParsedImport {
   else if (kind === "dataset") add("datasets", doc);
   else if (kind === "workbook") add("workbooks", doc);
   else if (kind === "document") add("documents", doc);
+  else if (kind === "invoice") add("invoices", doc);
   else result.invalid.push({ kind: "file", title: fileName, reason: "This file isn't a Toolnest backup or document." });
   return result;
 }
@@ -329,7 +353,8 @@ export function importCounts(parsed: ParsedImport) {
     datasets: parsed.datasets.length,
     workbooks: parsed.workbooks.length,
     documents: parsed.documents.length,
-    total: parsed.resumes.length + parsed.notes.length + parsed.banners.length + parsed.snippets.length + parsed.datasets.length + parsed.workbooks.length + parsed.documents.length,
+    invoices: parsed.invoices.length,
+    total: parsed.resumes.length + parsed.notes.length + parsed.banners.length + parsed.snippets.length + parsed.datasets.length + parsed.workbooks.length + parsed.documents.length + parsed.invoices.length,
     invalid: parsed.invalid.length,
   };
 }
@@ -342,7 +367,7 @@ export async function applyImport(parsed: ParsedImport, strategy: ImportStrategy
     const blob = await dataUrlToBlob(a.dataUrl);
     await putImageAsset({ id: a.id, name: a.name, mime: a.mime, size: a.size || blob.size, width: a.width, height: a.height, createdAt: a.createdAt || Date.now(), blob });
   }
-  const [resumes, notes, banners, snippets, datasets, workbooks, documents] = await Promise.all([
+  const [resumes, notes, banners, snippets, datasets, workbooks, documents, invoices] = await Promise.all([
     resumeRepository.importMany(parsed.resumes, strategy),
     noteRepository.importMany(parsed.notes, strategy),
     bannerRepository.importMany(parsed.banners, strategy),
@@ -350,8 +375,9 @@ export async function applyImport(parsed: ParsedImport, strategy: ImportStrategy
     datasetRepository.importMany(parsed.datasets, strategy),
     workbookRepository.importMany(parsed.workbooks, strategy),
     writerRepository.importMany(parsed.documents, strategy),
+    invoiceRepository.importMany(parsed.invoices, strategy),
   ]);
-  return { resumes, notes, banners, snippets, datasets, workbooks, documents };
+  return { resumes, notes, banners, snippets, datasets, workbooks, documents, invoices };
 }
 
 /** Deletes a banner and any images no other design uses. */
@@ -365,7 +391,7 @@ export async function deleteBannerWithAssets(id: string) {
 }
 
 export async function clearAllData() {
-  await Promise.all([resumeRepository.clear(), noteRepository.clear(), bannerRepository.clear(), snippetRepository.clear(), datasetRepository.clear(), workbookRepository.clear(), writerRepository.clear()]);
+  await Promise.all([resumeRepository.clear(), noteRepository.clear(), bannerRepository.clear(), snippetRepository.clear(), datasetRepository.clear(), workbookRepository.clear(), writerRepository.clear(), invoiceRepository.clear()]);
   const assets = await listImageAssets();
   await deleteImageAssets(assets.map((a) => a.id));
   const { getStorage } = await import("@/lib/storage/database");

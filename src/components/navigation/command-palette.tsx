@@ -4,7 +4,7 @@ import { Command } from "cmdk";
 import { useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { Dialog as DialogPrimitive } from "radix-ui";
-import { CornerDownLeft, FilePlus2, FileUser, Moon, NotebookPen, PenTool, Search, Sun } from "lucide-react";
+import { CornerDownLeft, FilePlus2, FileUser, Moon, NotebookPen, IdCard, PenTool, ReceiptText, Search, Sun } from "lucide-react";
 import { NAV_GROUPS } from "@/config/navigation";
 import { TOOLS, toolHref } from "@/config/tool-registry";
 import { bannerRepository } from "@/features/banners/schemas/banner";
@@ -94,6 +94,12 @@ export function CommandPaletteProvider({ children }: { children: ReactNode }) {
                   </Command.Item>
                   <Command.Item className={itemClass} value="new banner design create" onSelect={() => go("/banners/?new=1")}>
                     <PenTool /> New banner
+                  </Command.Item>
+                  <Command.Item className={itemClass} value="new invoice create bill quote receipt" onSelect={() => go("/invoices/?new=invoice")}>
+                    <ReceiptText /> New invoice
+                  </Command.Item>
+                  <Command.Item className={itemClass} value="new card business card visiting card wedding nikkah invitation eid" onSelect={() => go("/cards/")}>
+                    <IdCard /> New card or invitation
                   </Command.Item>
                   <Command.Item
                     className={itemClass}

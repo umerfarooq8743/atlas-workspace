@@ -85,6 +85,8 @@ export const stateSchema = z.object({
     .max(50),
   automations: z.array(automationSchema).max(50),
 });
+/** Document kinds the reviewer understands (a subset of storage kinds; invoices are not scanned yet). */
+export type ReviewableKind = z.infer<typeof kindSchema>;
 export type RecordRef = z.infer<typeof recordRefSchema>;
 export type Finding = z.infer<typeof findingSchema>;
 export type Review = z.infer<typeof reviewSchema>;

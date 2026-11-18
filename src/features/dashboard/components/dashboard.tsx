@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { ArrowRight, ArrowUpRight, Clock, Code2, FileSpreadsheet, FileText, FileUser, FolderOpen, HardDrive, NotebookPen, PenTool, Sheet, ShieldCheck, Sparkles, Table2 } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Clock, Code2, FileSpreadsheet, FileText, FileUser, FolderOpen, HardDrive, NotebookPen, IdCard, PenTool, ReceiptText, Sheet, ShieldCheck, Sparkles, Table2 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DecorativeIcon } from "@/components/common/decorative-icon";
@@ -35,14 +35,16 @@ const QUICK_STARTS: QuickStart[] = [
   { label: "Intelligence", description: "Review saved work and run local automations", href: "/intelligence/", icon: Sparkles, tone: "dev" },
   { label: "Resume", description: "Build a resume from 40+ templates", href: "/resume/?new=1", icon: FileUser, tone: "career" },
   { label: "Document", description: "Write with headings, tables and images", href: "/writer/", icon: FileText, tone: "writing" },
+  { label: "Invoice", description: "Invoices, quotes and receipts with PDF", href: "/invoices/?new=invoice", icon: ReceiptText, tone: "files" },
+  { label: "Card or invite", description: "Business cards, Nikkah & Eid cards", href: "/cards/", icon: IdCard, tone: "design" },
   { label: "Spreadsheet", description: "Formulas, filters and charts", href: "/sheets/", icon: Sheet, tone: "productivity" },
   { label: "Banner", description: "Social covers and posts", href: "/banners/?new=1", icon: PenTool, tone: "design" },
   { label: "Import data", description: "Clean and chart CSV or Excel", href: "/data-import/", icon: FileSpreadsheet, tone: "files" },
   { label: "Note", description: "Markdown notes and code", href: "/notes/?new=1", icon: NotebookPen, tone: "dev" },
 ];
 
-const KIND_ICON: Record<DocumentKind, LucideIcon> = { resume: FileUser, note: NotebookPen, banner: PenTool, snippet: Code2, dataset: Table2, workbook: Sheet, document: FileText };
-const KIND_TONE: Record<DocumentKind, string> = { resume: "career", note: "dev", banner: "design", snippet: "dev", dataset: "files", workbook: "productivity", document: "writing" };
+const KIND_ICON: Record<DocumentKind, LucideIcon> = { resume: FileUser, note: NotebookPen, banner: PenTool, snippet: Code2, dataset: Table2, workbook: Sheet, document: FileText, invoice: ReceiptText };
+const KIND_TONE: Record<DocumentKind, string> = { resume: "career", note: "dev", banner: "design", snippet: "dev", dataset: "files", workbook: "productivity", document: "writing", invoice: "files" };
 
 function greeting(hour: number) {
   return hour < 5 ? "Working late" : hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";

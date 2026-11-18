@@ -27,6 +27,8 @@ export interface BannerPreset {
   /** Where templates should anchor text so it avoids covered areas. */
   textAnchor: "left" | "center" | "right";
   note?: string;
+  /** Physical size for print presets (pixels are 300 DPI). Enables print-ready PDF export. */
+  print?: { widthMm: number; heightMm: number };
 }
 
 export const BANNER_PRESETS: BannerPreset[] = [
@@ -89,7 +91,24 @@ export const BANNER_PRESETS: BannerPreset[] = [
   },
   { id: "website-hero", label: "Website hero banner", platform: "Web", width: 1920, height: 640, textAnchor: "left", zones: [] },
   { id: "og-image", label: "Link preview (Open Graph)", platform: "Web", width: 1200, height: 630, textAnchor: "left", zones: [] },
+  ...CARD_PRESETS(),
 ];
+
+/** Print cards at 300 DPI (1 mm ≈ 11.811 px) plus phone-sized digital invitations. */
+function CARD_PRESETS(): BannerPreset[] {
+  const mm = (v: number) => Math.round((v / 25.4) * 300);
+  const card = (id: string, label: string, widthMm: number, heightMm: number, note?: string): BannerPreset => ({ id, label, platform: "Print", width: mm(widthMm), height: mm(heightMm), textAnchor: "center", zones: [{ kind: "safe", label: "Print safe area (3 mm)", x: mm(3), y: mm(3), width: mm(widthMm - 6), height: mm(heightMm - 6) }], note, print: { widthMm, heightMm } });
+  return [
+    card("card-business-us", "Business card (3.5 × 2 in)", 88.9, 50.8, "Standard US/Pakistan size. Keep text inside the dashed safe area."),
+    card("card-business-eu", "Business card (85 × 55 mm)", 85, 55, "Standard European size."),
+    card("card-business-vertical", "Business card, vertical (2 × 3.5 in)", 50.8, 88.9),
+    card("card-invite-5x7", "Invitation card (5 × 7 in)", 127, 177.8, "The classic wedding and Nikkah invitation size."),
+    card("card-invite-a5", "Invitation card (A5)", 148, 210),
+    card("card-invite-square", "Square invitation (5.5 in)", 139.7, 139.7),
+    card("card-4x6", "Save the date / greeting (4 × 6 in)", 101.6, 152.4),
+    { id: "card-digital", label: "Digital invitation (WhatsApp, phone)", platform: "Digital", width: 1080, height: 1920, textAnchor: "center", zones: [], note: "Sized for sharing on WhatsApp and Instagram stories." },
+  ];
+}
 
 export const PRESET_BY_ID = new Map(BANNER_PRESETS.map((p) => [p.id, p]));
 

@@ -91,11 +91,21 @@ export function layoutText(ctx: Measurer, el: TextElement): TextLayout {
   return { lines, lineHeightPx, height: Math.max(lineHeightPx, lines.length * lineHeightPx) };
 }
 
+/** Hebrew, Arabic, Urdu, Persian and related scripts (incl. presentation forms). */
+const RTL_CHARS = /[֐-ࣿיִ-﷿ﹰ-﻿]/;
+
+export function isRtlText(text: string): boolean {
+  return RTL_CHARS.test(text);
+}
+
 function drawSpacedText(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, spacing: number, mode: "fill" | "stroke") {
   // Older Safari/Firefox lack ctx.letterSpacing; detect at runtime.
   const supportsNative = typeof (ctx as { letterSpacing?: unknown }).letterSpacing === "string";
-  if (!spacing || supportsNative) {
-    if (supportsNative) (ctx as { letterSpacing: string }).letterSpacing = `${spacing}px`;
+  // Joined scripts (Arabic, Urdu) must be drawn as whole runs: per-character
+  // drawing would break letter shaping, so spacing is skipped there.
+  const rtl = isRtlText(text);
+  if (!spacing || supportsNative || rtl) {
+    if (supportsNative) (ctx as { letterSpacing: string }).letterSpacing = rtl ? "0px" : `${spacing}px`;
     if (mode === "fill") ctx.fillText(text, x, y);
     else ctx.strokeText(text, x, y);
     return;
@@ -327,6 +337,8 @@ export function renderDesign(ctx: CanvasRenderingContext2D, design: Pick<BannerD
         applyShadow(ctx, el);
         layout.lines.forEach((line, i) => {
           const y = el.y + i * layout.lineHeightPx + baselineOffset;
+          // Bidi ordering for Arabic/Urdu lines; alignment stays absolute (left/center/right).
+          ctx.direction = isRtlText(line.text) ? "rtl" : "ltr";
           if (el.border && el.border.width > 0) {
             ctx.lineWidth = el.border.width * 2;
             ctx.lineJoin = "round";

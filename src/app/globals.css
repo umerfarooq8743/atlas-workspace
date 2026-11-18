@@ -930,3 +930,30 @@
 }
 [data-reduce-motion="true"] .hero-showcase-head,
 [data-reduce-motion="true"] .hero-showcase-tile { animation: none; }
+
+/* Invoice Studio */
+@layer components {
+  .invoice-stage {
+    background:
+      radial-gradient(ellipse 80% 60% at 50% 0%, color-mix(in oklch, var(--primary) 10%, transparent), transparent 70%),
+      repeating-linear-gradient(45deg, color-mix(in oklch, var(--muted-foreground) 5%, transparent) 0 1px, transparent 1px 12px),
+      var(--surface-sunken);
+  }
+  .invoice-section { transition: border-color 200ms, box-shadow 200ms; }
+  .invoice-section:focus-within { border-color: color-mix(in oklch, var(--primary) 35%, var(--border)); box-shadow: 0 0 0 4px color-mix(in oklch, var(--primary) 7%, transparent), var(--shadow-xs); }
+  .invoice-item { transition: border-color 200ms, background-color 200ms; }
+  .invoice-item:focus-within { border-color: color-mix(in oklch, var(--primary) 30%, var(--border)); background: var(--surface); }
+  .invoice-template-card:hover { transform: translateY(-2px); }
+  .invoice-stat { transition: transform 220ms var(--ease-out), box-shadow 220ms; }
+  .invoice-stat:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+}
+.invoice-print-root { display: none; }
+@media print {
+  html.invoice-printing body > *:not(.invoice-print-root) { display: none !important; }
+  html.invoice-printing, html.invoice-printing body { background: #fff !important; }
+  html.invoice-printing .invoice-print-root { display: block !important; }
+  html.invoice-printing .invoice-paper { width: 210mm; min-height: 297mm; box-shadow: none !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  html.invoice-printing .invoice-paper .break-inside-avoid { break-inside: avoid; }
+}
+@media (prefers-reduced-motion: reduce) { .invoice-template-card:hover, .invoice-stat:hover { transform: none; } }
+[data-reduce-motion="true"] .invoice-template-card:hover, [data-reduce-motion="true"] .invoice-stat:hover { transform: none; }

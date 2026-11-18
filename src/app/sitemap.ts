@@ -6,7 +6,7 @@ export const dynamic = "force-static";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const base = APP_CONFIG.siteUrl.replace(/\/$/, "");
-  const pages = ["/", "/resume/", "/resume/templates/", "/tools/", "/notes/", "/banners/", "/writer/", "/sheets/", "/data-import/", "/help/", "/privacy/"];
+  const pages = ["/", "/resume/", "/resume/templates/", "/tools/", "/notes/", "/banners/", "/writer/", "/sheets/", "/invoices/", "/cards/", "/data-import/", "/help/", "/privacy/"];
   return [
     ...pages.map((p) => ({ url: `${base}${p}`, changeFrequency: "monthly" as const, priority: p === "/" ? 1 : 0.8 })),
     ...TOOL_CATEGORIES.map((c) => ({ url: `${base}${categoryHref(c.id)}`, changeFrequency: "monthly" as const, priority: 0.7 })),

@@ -31,10 +31,11 @@ const itemClass =
 export const DropdownMenuItem = React.forwardRef<
   React.ComponentRef<typeof Menu.Item>,
   React.ComponentPropsWithoutRef<typeof Menu.Item> & { destructive?: boolean; shortcut?: string }
->(function DropdownMenuItem({ className, destructive, shortcut, children, ...props }, ref) {
+>(function DropdownMenuItem({ className, destructive, shortcut, children, asChild, ...props }, ref) {
   return (
     <Menu.Item
       ref={ref}
+      asChild={asChild}
       className={cn(
         itemClass,
         destructive && "text-destructive data-[highlighted]:bg-destructive-soft [&_svg]:text-destructive",
@@ -42,8 +43,15 @@ export const DropdownMenuItem = React.forwardRef<
       )}
       {...props}
     >
-      {children}
-      {shortcut && <span className="ml-auto pl-4 text-[11px] tracking-wide text-muted-foreground">{shortcut}</span>}
+      {/* With asChild, Radix Slot needs exactly one element child (e.g. a <Link>), so no shortcut slot is added. */}
+      {asChild ? (
+        children
+      ) : (
+        <>
+          {children}
+          {shortcut && <span className="ml-auto pl-4 text-[11px] tracking-wide text-muted-foreground">{shortcut}</span>}
+        </>
+      )}
     </Menu.Item>
   );
 });

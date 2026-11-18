@@ -1,6 +1,6 @@
 import { getStorage, estimateStorage } from "@/lib/storage/database";
 import type { StorageAdapter } from "@/lib/storage/adapter";
-import type { DocumentKind } from "@/lib/storage/repository";
+import type { ReviewableKind as DocumentKind } from "../schemas/state";
 import { createId } from "@/lib/id";
 import {
   reviewSchema,

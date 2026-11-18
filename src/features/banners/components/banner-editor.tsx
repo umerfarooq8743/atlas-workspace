@@ -29,6 +29,7 @@ import {
   Trash2,
   Type,
   Undo2,
+  Printer,
 } from "lucide-react";
 import { BANNER_PRESETS, CUSTOM_SIZE_LIMITS, presetFor, scaleZones } from "@/config/banner-presets";
 import { SaveStatus } from "@/components/common/save-status";
@@ -52,6 +53,7 @@ import { bannerRepository, type BannerBackground, type BannerDesign, type Banner
 import { getImageAsset, saveImageAsset } from "../services/assets";
 import { ColorInput, ElementProperties, NumberInput, Section } from "./properties-panel";
 import { BannerStage } from "./banner-stage";
+import { layoutSheet, SHEETS, type SheetId } from "@/features/cards/domain/imposition";
 
 function isDarkBackground(bg: BannerBackground): boolean {
   const hex = (bg.type === "solid" ? bg.color : bg.from).slice(1, 7);
@@ -131,6 +133,73 @@ function ExportDialog({ design, open, onOpenChange }: { design: BannerDesign; op
   );
 }
 
+/** Print-ready PDF for designs made at a print preset size (Card Studio). */
+function PrintDialog({ design, physical, open, onOpenChange }: { design: BannerDesign; physical: { widthMm: number; heightMm: number }; open: boolean; onOpenChange: (o: boolean) => void }) {
+  const [mode, setMode] = useState<"sheet" | "single">("sheet");
+  const [sheet, setSheet] = useState<SheetId>("a4");
+  const [busy, setBusy] = useState(false);
+  const layout = layoutSheet(physical.widthMm, physical.heightMm, sheet);
+  const perSheet = layout.placements.length;
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent size="sm">
+        <DialogHeader>
+          <DialogTitle>Print-ready PDF</DialogTitle>
+          <DialogDescription>
+            Exact size: {physical.widthMm} × {physical.heightMm} mm at 300 DPI. Print at 100% (“Actual size”), not “Fit to page”.
+          </DialogDescription>
+        </DialogHeader>
+        <DialogBody className="space-y-4">
+          <Segmented
+            label="Layout"
+            value={mode}
+            onValueChange={setMode}
+            options={[
+              { value: "sheet", label: perSheet > 1 ? `${perSheet} per sheet` : "On a sheet" },
+              { value: "single", label: "Single card" },
+            ]}
+          />
+          {mode === "sheet" && (
+            <>
+              <Segmented label="Paper" value={sheet} onValueChange={setSheet} options={(Object.keys(SHEETS) as SheetId[]).map((k) => ({ value: k, label: SHEETS[k].label }))} />
+              <p className="text-xs text-muted-foreground">
+                {perSheet ? `${layout.columns} × ${layout.rows} grid with crop marks, ${layout.pageWidth > layout.pageHeight ? "landscape" : "portrait"}. Cut along the marks.` : "This card is bigger than the paper. Use a single-card PDF."}
+              </p>
+            </>
+          )}
+          {mode === "single" && <p className="text-xs text-muted-foreground">One card per page at its exact size: ideal for print shops.</p>}
+        </DialogBody>
+        <DialogFooter>
+          <Button variant="secondary" onClick={() => onOpenChange(false)}>
+            Cancel
+          </Button>
+          <Button
+            variant="primary"
+            loading={busy}
+            disabled={mode === "sheet" && perSheet === 0}
+            onClick={async () => {
+              setBusy(true);
+              try {
+                const { buildPrintPdf } = await import("@/features/cards/services/print-pdf");
+                const bytes = await buildPrintPdf(design, physical, mode, sheet);
+                downloadBlob(new Blob([bytes.slice().buffer], { type: "application/pdf" }), `${safeFilename(design.title, "card")}${mode === "sheet" ? `-${perSheet}up` : ""}.pdf`);
+                toast.success("Print-ready PDF downloaded");
+                onOpenChange(false);
+              } catch (err) {
+                toast.error(err instanceof Error ? err.message : "Couldn't create the PDF");
+              } finally {
+                setBusy(false);
+              }
+            }}
+          >
+            <Printer /> Download PDF
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
 export function BannerEditor({ id }: { id: string }) {
   const history = useHistory<BannerDesign | null>(null);
   const design = history.value;
@@ -143,6 +212,7 @@ export function BannerEditor({ id }: { id: string }) {
   const [showGuides, setShowGuides] = useState(true);
   const [showZones, setShowZones] = useState(true);
   const [exportOpen, setExportOpen] = useState(false);
+  const [printOpen, setPrintOpen] = useState(false);
   const viewportRef = useRef<HTMLDivElement>(null);
   const textRef = useRef<HTMLTextAreaElement>(null);
   const clipboard = useRef<BannerElement | null>(null);
@@ -271,6 +341,8 @@ export function BannerEditor({ id }: { id: string }) {
   );
 
   const preset = design ? presetFor(design.presetId) : undefined;
+  // Physical size only applies while the canvas still matches the print preset.
+  const printSize = preset?.print && design && design.width === preset.width && design.height === preset.height ? preset.print : null;
   const zones = useMemo(() => (preset && design ? scaleZones(preset.zones, preset.width, preset.height, design.width, design.height) : []), [preset, design]);
 
   if (loading) return <Skeleton className="m-6 h-[70vh]" />;
@@ -359,6 +431,11 @@ export function BannerEditor({ id }: { id: string }) {
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent className="w-56">
+              {printSize && (
+                <DropdownMenuItem onSelect={() => setPrintOpen(true)}>
+                  <Printer /> Print-ready PDF…
+                </DropdownMenuItem>
+              )}
               <DropdownMenuItem onSelect={() => setExportOpen(true)}>
                 <Download /> PNG, JPEG or WebP…
               </DropdownMenuItem>
@@ -582,6 +659,7 @@ export function BannerEditor({ id }: { id: string }) {
         </aside>
       </div>
       <ExportDialog design={design} open={exportOpen} onOpenChange={setExportOpen} />
+      {printSize && <PrintDialog design={design} physical={printSize} open={printOpen} onOpenChange={setPrintOpen} />}
     </div>
   );
 }

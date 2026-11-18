@@ -18,6 +18,7 @@
     "brand": "node scripts/generate-brand-assets.mjs",
     "test:mutation": "stryker run stryker.command.config.json",
     "test:mutation:phase5": "stryker run stryker.phase5.config.json",
+    "test:mutation:studios": "stryker run stryker.studios.config.json",
     "docs:catalog": "tsx scripts/generate-catalog.mts"
   },
   "dependencies": {

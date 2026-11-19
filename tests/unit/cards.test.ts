@@ -100,7 +100,7 @@ describe("print imposition", () => {
 });
 
 describe("ornaments", () => {
-  const kinds: OrnamentKind[] = ["arch", "stars", "florals", "mandala", "confetti", "crescent", "lanterns", "frame", "divider", "roses", "garland", "floralArch", "drapes", "chandelier", "skyline", "wash", "bokeh", "sparkles", "balloons", "bunting", "ornate", "leaves", "cornerBlooms", "sideLanterns", "couple", "floralBorder", "archBand", "floorCandles"];
+  const kinds: OrnamentKind[] = ["arch", "stars", "florals", "mandala", "confetti", "crescent", "lanterns", "frame", "divider", "roses", "garland", "floralArch", "drapes", "chandelier", "skyline", "wash", "bokeh", "sparkles", "balloons", "bunting", "ornate", "leaves", "cornerBlooms", "sideLanterns", "couple", "floralBorder", "archBand", "floorCandles", "guilloche", "seal", "laurel", "ribbon", "badge", "techBands", "circuit", "cornerGeo", "halftone", "burst", "blobs", "stripes", "chalk", "dotGrid"];
   it.each(kinds)("%s renders well-formed SVG with no scripts or remote content", (kind) => {
     const svg = ornamentSvg({ kind, color: "#d4af37", color2: "#ffffff", palette: ["#f00", "#0f0"], x: 0, y: 0, w: 1, h: 1, name: kind }, 600, 800);
     expect(svg.startsWith("<svg")).toBe(true);
@@ -147,10 +147,13 @@ describe("card templates", () => {
     qr: (x, y, size) => (withImages ? createImage({ width: 100, height: 100 }, "qr", { width: size, height: size }, { x, y, width: size, height: size }) : null),
   });
 
-  it("ships 50+ unique templates in every category with valid presets", () => {
+  it("ships a full catalogue per category, with unique ids and valid presets and sizes", () => {
     expect(new Set(CARD_TEMPLATES.map((t) => t.id)).size).toBe(CARD_TEMPLATES.length);
-    expect(CARD_CATEGORIES.map((c) => c.id)).toEqual(["business", "wedding", "islamic", "birthday", "celebration"]);
-    for (const c of CARD_CATEGORIES) expect(CARD_TEMPLATES.filter((t) => t.category === c.id).length).toBeGreaterThanOrEqual(50);
+    expect(CARD_CATEGORIES.map((c) => c.id)).toEqual(["business", "wedding", "islamic", "birthday", "celebration", "certificate", "menu", "post", "poster"]);
+    const minimum: Record<string, number> = { business: 50, wedding: 50, islamic: 50, birthday: 50, celebration: 50, certificate: 40, menu: 30, post: 40, poster: 40 };
+    for (const c of CARD_CATEGORIES) expect(CARD_TEMPLATES.filter((t) => t.category === c.id).length).toBeGreaterThanOrEqual(minimum[c.id]!);
+    for (const t of CARD_TEMPLATES) for (const size of t.sizes ?? []) expect(presetFor(size), `${t.id} → ${size}`).toBeDefined();
+    for (const t of CARD_TEMPLATES) if (t.sizes) expect(t.sizes[0]).toBe(t.presetId);
     // Names are distinct within a category, so the gallery never shows look-alike labels.
     for (const c of CARD_CATEGORIES) {
       const names = CARD_TEMPLATES.filter((t) => t.category === c.id).map((t) => `${t.name}|${t.subcategory ?? ""}`);

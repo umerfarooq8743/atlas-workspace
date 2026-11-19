@@ -1,6 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
+  Award,
+  FileText,
+  FileUser,
+  Heart,
+  ReceiptText,
+  UtensilsCrossed,
+  Wrench,
   ArrowRight,
   BookOpenCheck,
   Briefcase,
@@ -27,6 +34,8 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/display";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/primitives";
 import { HeroShowcase } from "@/components/marketing/hero-showcase";
+import { CARD_TEMPLATES } from "@/features/cards/templates";
+import { INVOICE_TEMPLATES } from "@/features/invoices/domain/templates";
 import { HomeIntro } from "@/components/marketing/home-intro";
 import { ToolSearch } from "@/components/marketing/tool-search";
 import { APP_CONFIG } from "@/config/app-config";
@@ -104,6 +113,20 @@ const AREA_COPY: Record<string, { title: string; body: string; action: string }>
   productivity: { title: "Make everyday tasks easier", body: "Convert units, calculate percentages, plan across time zones and find a little more focus in your day.", action: "Explore everyday tools" },
 };
 
+/** Live template counts, so the hero never drifts from what the app really offers. */
+const countOf = (...cats: string[]) => CARD_TEMPLATES.filter((t) => cats.includes(t.category)).length;
+const HERO_STUDIOS = [
+  { label: "Resumes", href: "/resume/", icon: FileUser, count: TEMPLATE_LIST.length, tone: "career" },
+  { label: "Invoices & quotes", href: "/invoices/", icon: ReceiptText, count: INVOICE_TEMPLATES.length, tone: "files" },
+  { label: "Certificates", href: "/certificates/", icon: Award, count: countOf("certificate"), tone: "career" },
+  { label: "Menus", href: "/menus/", icon: UtensilsCrossed, count: countOf("menu"), tone: "files" },
+  { label: "Invitations & cards", href: "/cards/", icon: Heart, count: countOf("business", "wedding", "islamic", "birthday", "celebration"), tone: "design" },
+  { label: "Posts & posters", href: "/marketing/", icon: Megaphone, count: countOf("post", "poster"), tone: "design" },
+  { label: "Writer & Sheets", href: "/writer/", icon: FileText, count: null, tone: "writing" },
+  { label: "PDF & dev tools", href: "/tools/", icon: Wrench, count: TOOLS.length, tone: "dev" },
+] as const;
+const DESIGN_TEMPLATES = CARD_TEMPLATES.length + INVOICE_TEMPLATES.length + TEMPLATE_LIST.length;
+
 export default function HomePage() {
   const recentlyAdded = TOOLS.filter(isNewTool).slice(0, 8);
   const popular = TOOLS.filter((t) => t.popular).slice(0, 8);
@@ -129,28 +152,41 @@ export default function HomePage() {
         <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-4 pb-14 pt-12 sm:px-6 lg:min-h-[calc(100svh-4rem)] lg:grid-cols-[0.95fr_1.05fr] lg:gap-12 lg:px-8 lg:py-8 xl:gap-16 [@media(min-width:1024px)_and_(max-height:720px)]:py-5">
           <div>
             <Badge tone="primary" className="enter h-7 px-3 text-xs" style={{ "--i": 0 } as React.CSSProperties}>
-              <Sparkles /> Your free, private productivity workspace
+              <Sparkles /> 100% free · No sign-up · Your files never leave your device
             </Badge>
-            <h1 className="enter mt-5 font-display text-[2.65rem] leading-[1.05] tracking-tight sm:text-6xl lg:text-[3.4rem] xl:text-[3.9rem] [@media(min-width:1024px)_and_(max-height:720px)]:text-[3rem]" style={{ "--i": 1 } as React.CSSProperties}>
-              Create. Convert.<br /><span className="text-accent-gradient">Get things done.</span>
+            <h1 className="enter mt-5 font-display text-[2.5rem] leading-[1.05] tracking-tight text-balance sm:text-[3.4rem] lg:text-[3.1rem] xl:text-[3.6rem] [@media(min-width:1024px)_and_(max-height:720px)]:text-[2.7rem]" style={{ "--i": 1 } as React.CSSProperties}>
+              One workspace for <span className="text-accent-gradient">everything you make.</span>
             </h1>
-            <p className="enter mt-5 max-w-xl text-lg text-muted-foreground text-pretty lg:text-base xl:text-lg" style={{ "--i": 2 } as React.CSSProperties}>
-              Build a resume. Write a document. Edit a spreadsheet. Design a banner or convert a PDF. All the tools for your day, together in one place.
+            <p className="enter mt-4 max-w-xl text-lg text-muted-foreground text-pretty lg:text-base xl:text-[17px]" style={{ "--i": 2 } as React.CSSProperties}>
+              Design resumes, invoices, certificates, restaurant menus, wedding cards and social posts from <strong className="font-semibold text-foreground">{DESIGN_TEMPLATES}+ templates</strong>, write documents and spreadsheets, and get work done with <strong className="font-semibold text-foreground">{TOOLS.length}+ PDF, image and developer tools</strong>. All in your browser.
             </p>
-            <div className="enter mt-7 flex flex-wrap gap-3" style={{ "--i": 3 } as React.CSSProperties}>
+            <ul className="enter mt-5 flex flex-wrap gap-2" aria-label="What you can make" style={{ "--i": 3 } as React.CSSProperties}>
+              {HERO_STUDIOS.map((st) => (
+                <li key={st.href} data-tone={st.tone}>
+                  <Link href={st.href} className="hero-studio-chip group inline-flex h-9 items-center gap-2 rounded-full border border-border bg-surface/80 pl-1.5 pr-3 text-[13px] font-medium shadow-xs backdrop-blur transition-all hover:-translate-y-0.5 hover:border-[var(--tone)] hover:shadow-sm [@media(min-width:1024px)_and_(max-height:720px)]:h-8">
+                    <span className="flex size-6 items-center justify-center rounded-full bg-[var(--tone-soft)] text-[var(--tone)]">
+                      <st.icon className="size-3.5" aria-hidden />
+                    </span>
+                    {st.label}
+                    {st.count !== null && <span className="text-xs tabular-nums text-muted-foreground group-hover:text-foreground">{st.count}</span>}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <div className="enter mt-6 flex flex-wrap gap-3" style={{ "--i": 4 } as React.CSSProperties}>
               <Button asChild variant="primary" size="lg">
                 <Link href="/dashboard/">
-                  Open your workspace <ArrowRight />
+                  Start creating free <ArrowRight />
                 </Link>
               </Button>
               <Button asChild variant="secondary" size="lg">
-                <Link href="/tools/">Explore all tools</Link>
+                <Link href="/tools/">Browse all {TOOLS.length} tools</Link>
               </Button>
             </div>
-            <ul className="enter mt-7 flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted-foreground" style={{ "--i": 4 } as React.CSSProperties}>
+            <ul className="enter mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted-foreground [@media(min-width:1024px)_and_(max-height:720px)]:hidden" style={{ "--i": 5 } as React.CSSProperties}>
               {[
                 { icon: FolderLock, label: "No account needed" },
-                { icon: FileDown, label: "Export your work" },
+                { icon: FileDown, label: "Print-ready PDF export" },
                 { icon: WifiOff, label: "Works offline once loaded" },
               ].map((i) => (
                 <li key={i.label} className="flex items-center gap-2">

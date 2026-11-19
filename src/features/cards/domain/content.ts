@@ -3,7 +3,7 @@
  * into editable design layers; nothing here touches the DOM.
  */
 
-export type CardKind = "business" | "event";
+export type CardKind = "business" | "event" | "certificate" | "menu" | "promo";
 
 export interface BusinessContent {
   name: string;
@@ -38,10 +38,75 @@ export interface EventContent {
   mapLink: string;
 }
 
+export interface CertificateContent {
+  /** "Certificate" / "Certificate of Completion" / "Award". */
+  title: string;
+  subtitle: string;
+  /** "This certificate is proudly presented to". */
+  preamble: string;
+  recipient: string;
+  /** "for successfully completing". */
+  reason: string;
+  achievement: string;
+  description: string;
+  /** The organisation issuing it (the user's own company). */
+  issuer: string;
+  date: string;
+  certificateId: string;
+  signer1: string;
+  signer1Title: string;
+  signer2: string;
+  signer2Title: string;
+  /** Verification page; `{id}` is replaced by the certificate ID. */
+  verifyUrl: string;
+}
+
+export interface MenuItem {
+  name: string;
+  description: string;
+  price: string;
+}
+
+export interface MenuSection {
+  title: string;
+  items: MenuItem[];
+}
+
+export interface MenuContent {
+  restaurant: string;
+  tagline: string;
+  sections: MenuSection[];
+  /** Address, phone, opening hours. */
+  footer: string;
+  /** Small print, e.g. "All prices include tax". */
+  note: string;
+  /** Online menu / ordering link for the QR. */
+  website: string;
+}
+
+export interface PromoContent {
+  brand: string;
+  /** Small line above the headline, e.g. "Limited time". */
+  eyebrow: string;
+  headline: string;
+  subheadline: string;
+  /** The big number or badge, e.g. "50% OFF". */
+  offer: string;
+  details: string;
+  /** Button text, e.g. "Order now". */
+  cta: string;
+  date: string;
+  contact: string;
+  website: string;
+}
+
 export interface CardContent {
   business: BusinessContent;
   event: EventContent;
-  /** Add a QR code (vCard for business cards, map link for events). */
+  certificate: CertificateContent;
+  menu: MenuContent;
+  promo: PromoContent;
+  /** Add a QR code (vCard, map, verification, menu or website link). */
   qr: boolean;
 }
 
@@ -72,8 +137,123 @@ export const SAMPLE_EVENT: EventContent = {
   mapLink: "https://maps.google.com/?q=Pearl+Continental+Karachi",
 };
 
+export const SAMPLE_CERTIFICATE: CertificateContent = {
+  title: "Certificate",
+  subtitle: "of Completion",
+  preamble: "This certificate is proudly presented to",
+  recipient: "Ayesha Rahman",
+  reason: "for successfully completing the course",
+  achievement: "Advanced Web Development",
+  description: "A 40-hour programme covering modern JavaScript, React, accessibility and performance.",
+  issuer: "Northwind Academy",
+  date: "2026-11-20",
+  certificateId: "NWA-2026-0001",
+  signer1: "Imran Siddiqui",
+  signer1Title: "Programme Director",
+  signer2: "Sara Ahmed",
+  signer2Title: "Lead Instructor",
+  verifyUrl: "https://northwind.academy/verify/{id}",
+};
+
+export const SAMPLE_MENU: MenuContent = {
+  restaurant: "Saffron House",
+  tagline: "Desi kitchen · Since 1998",
+  sections: [
+    {
+      title: "Starters",
+      items: [
+        { name: "Chicken Samosa", description: "Crisp pastry, spiced chicken, mint chutney", price: "350" },
+        { name: "Dahi Bhallay", description: "Lentil dumplings, sweet yoghurt, tamarind", price: "420" },
+        { name: "Seekh Kebab", description: "Charcoal-grilled minced beef, onion salad", price: "690" },
+      ],
+    },
+    {
+      title: "Mains",
+      items: [
+        { name: "Chicken Karahi", description: "Tomato, ginger, green chilli, served sizzling", price: "1,650" },
+        { name: "Mutton Biryani", description: "Aged basmati, slow-cooked mutton, raita", price: "1,450" },
+        { name: "Daal Makhni", description: "Black lentils, butter, cream", price: "790" },
+        { name: "Palak Paneer", description: "Spinach, cottage cheese, garlic tadka", price: "890" },
+      ],
+    },
+    {
+      title: "Breads",
+      items: [
+        { name: "Garlic Naan", description: "", price: "180" },
+        { name: "Roghni Naan", description: "", price: "150" },
+      ],
+    },
+    {
+      title: "Desserts & Drinks",
+      items: [
+        { name: "Gulab Jamun", description: "Warm, with pistachio", price: "390" },
+        { name: "Kheer", description: "Rice pudding, cardamom, almonds", price: "420" },
+        { name: "Mint Margarita", description: "", price: "450" },
+      ],
+    },
+  ],
+  footer: "MM Alam Road, Lahore · 0300 1234567 · Open daily 12 pm – 12 am",
+  note: "Prices in PKR, inclusive of tax.",
+  website: "https://saffronhouse.pk/menu",
+};
+
+export const SAMPLE_PROMO: PromoContent = {
+  brand: "Northwind Studio",
+  eyebrow: "Limited time",
+  headline: "Big Winter Sale",
+  subheadline: "Fresh styles for the season, up to half price.",
+  offer: "50% OFF",
+  details: "On all jackets, knitwear and boots. In store and online.",
+  cta: "Shop now",
+  date: "2026-12-01",
+  contact: "0300 1234567",
+  website: "northwind.studio",
+};
+
 export function defaultContent(): CardContent {
-  return { business: { ...SAMPLE_BUSINESS }, event: { ...SAMPLE_EVENT }, qr: true };
+  return {
+    business: { ...SAMPLE_BUSINESS },
+    event: { ...SAMPLE_EVENT },
+    certificate: { ...SAMPLE_CERTIFICATE },
+    menu: { ...SAMPLE_MENU, sections: SAMPLE_MENU.sections.map((sec) => ({ ...sec, items: sec.items.map((i) => ({ ...i })) })) },
+    promo: { ...SAMPLE_PROMO },
+    qr: true,
+  };
+}
+
+/** Verification link for one certificate (`{id}` → its ID); only http(s) is allowed. */
+export function verifyLink(c: Pick<CertificateContent, "verifyUrl" | "certificateId">): string | null {
+  const url = c.verifyUrl.replace(/\{id\}/g, encodeURIComponent(c.certificateId.trim()));
+  return safeMapLink(url);
+}
+
+/**
+ * Certificate IDs for a bulk run: keeps the base ID's prefix and numbering
+ * width and counts up from it ("NWA-2026-0009" → "NWA-2026-0009", "…-0010", …).
+ */
+export function sequenceIds(base: string, count: number): string[] {
+  const m = /^(.*?)(\d+)$/.exec(base.trim());
+  if (!m) return Array.from({ length: count }, (_, i) => `${base.trim() || "CERT"}-${String(i + 1).padStart(4, "0")}`);
+  const prefix = m[1]!;
+  const width = m[2]!.length;
+  const start = Number(m[2]);
+  return Array.from({ length: count }, (_, i) => `${prefix}${String(start + i).padStart(width, "0")}`);
+}
+
+/** Recipients from pasted text or a CSV column: one per line, first column, de-duplicated, blanks and a "name" header skipped. */
+export function parseRecipients(text: string, max = 500): string[] {
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const raw of text.split(/\r?\n/)) {
+    const first = raw.split(/[,;\t]/)[0]!.replace(/^["']|["']$/g, "").trim();
+    if (!first || /^(name|full name|recipient)$/i.test(first)) continue;
+    const key = first.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push(first);
+    if (out.length >= max) break;
+  }
+  return out;
 }
 
 /* ---------------------------------- Dates ------------------------------------ */

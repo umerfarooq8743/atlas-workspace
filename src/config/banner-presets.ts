@@ -107,6 +107,14 @@ function CARD_PRESETS(): BannerPreset[] {
     card("card-invite-square", "Square invitation (5.5 in)", 139.7, 139.7),
     card("card-4x6", "Save the date / greeting (4 × 6 in)", 101.6, 152.4),
     { id: "card-digital", label: "Digital invitation (WhatsApp, phone)", platform: "Digital", width: 1080, height: 1920, textAnchor: "center", zones: [], note: "Sized for sharing on WhatsApp and Instagram stories." },
+    card("card-cert-a4", "Certificate (A4 landscape)", 297, 210, "Print at 100% on A4. Keep text inside the safe area."),
+    card("card-cert-letter", "Certificate (US Letter landscape)", 279.4, 215.9),
+    card("card-menu-a4", "Menu (A4)", 210, 297),
+    card("card-menu-dl", "Menu (DL, tall)", 99, 210, "Slim table menu, 3 per A4 sheet."),
+    { id: "card-menu-board", label: "Digital menu board (TV, 1080p)", platform: "Digital", width: 1920, height: 1080, textAnchor: "center", zones: [], note: "For screens above the counter." },
+    card("card-poster-a4", "Poster / flyer (A4)", 210, 297),
+    // Large poster at 150 DPI keeps the canvas within browser limits; plenty for viewing distance.
+    { id: "card-poster-18x24", label: "Poster (18 × 24 in)", platform: "Print", width: 2700, height: 3600, textAnchor: "center", zones: [{ kind: "safe", label: "Print safe area (6 mm)", x: 35, y: 35, width: 2630, height: 3530 }], note: "150 DPI, sized for large prints viewed from a distance.", print: { widthMm: 457.2, heightMm: 609.6 } },
   ];
 }
 

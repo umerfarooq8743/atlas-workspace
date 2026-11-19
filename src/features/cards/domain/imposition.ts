@@ -88,7 +88,8 @@ export function layoutSheet(cardWidthMm: number, cardHeightMm: number, sheet: Sh
       marks.push([left + gridW + MARK_GAP, y, left + gridW + MARK_GAP + MARK, y]);
     }
   }
-  return { pageWidth, pageHeight, columns, rows, placements, marks };
+  // Every mark coordinate is rounded the same way (no 10.599999… vs 10.6).
+  return { pageWidth, pageHeight, columns, rows, placements, marks: marks.map((m) => m.map(round) as [number, number, number, number]) };
 }
 
 function round(n: number) {

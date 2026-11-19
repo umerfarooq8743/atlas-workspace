@@ -10,6 +10,7 @@
  */
 
 import { coupleSvg, type CouplePose } from "./couple";
+import { badgeSvg, blobsSvg, burstSvg, chalkSvg, circuitSvg, cornerGeoSvg, dotGridSvg, guillocheSvg, halftoneSvg, laurelSvg, ribbonSvg, sealSvg, stripesSvg, techBandsSvg } from "./ornaments-design";
 import { archBandSvg, balloonsSvg, bokehSvg, buntingSvg, chandelierSvg, cornerBloomsSvg, floorCandlesSvg, floralBorderSvg, sideLanternsSvg, drapesSvg, floralArchSvg, garlandSvg, leavesSvg, ornateFrameSvg, rosesSvg, skylineSvg, sparklesSvg, washSvg } from "./ornaments-premium";
 
 export type OrnamentKind =
@@ -40,7 +41,21 @@ export type OrnamentKind =
   | "couple"
   | "floralBorder"
   | "archBand"
-  | "floorCandles";
+  | "floorCandles"
+  | "guilloche"
+  | "seal"
+  | "laurel"
+  | "ribbon"
+  | "badge"
+  | "techBands"
+  | "circuit"
+  | "cornerGeo"
+  | "halftone"
+  | "burst"
+  | "blobs"
+  | "stripes"
+  | "chalk"
+  | "dotGrid";
 
 export interface OrnamentSpec {
   kind: OrnamentKind;
@@ -297,6 +312,34 @@ export function ornamentSvg(spec: OrnamentSpec, width: number, height: number): 
       return archBandSvg(width, height, spec.color, spec.palette, spec.seed);
     case "floorCandles":
       return floorCandlesSvg(width, height, spec.color, spec.color2);
+    case "guilloche":
+      return guillocheSvg(width, height, spec.color, spec.color2);
+    case "seal":
+      return sealSvg(width, height, spec.color, spec.color2);
+    case "laurel":
+      return laurelSvg(width, height, spec.color);
+    case "ribbon":
+      return ribbonSvg(width, height, spec.color, spec.color2);
+    case "badge":
+      return badgeSvg(width, height, spec.color, spec.color2);
+    case "techBands":
+      return techBandsSvg(width, height, spec.color, spec.color2);
+    case "circuit":
+      return circuitSvg(width, height, spec.color, spec.seed);
+    case "cornerGeo":
+      return cornerGeoSvg(width, height, spec.color, spec.color2);
+    case "halftone":
+      return halftoneSvg(width, height, spec.color);
+    case "burst":
+      return burstSvg(width, height, spec.color, spec.color2);
+    case "blobs":
+      return blobsSvg(width, height, spec.palette, spec.seed);
+    case "stripes":
+      return stripesSvg(width, height, spec.color);
+    case "chalk":
+      return chalkSvg(width, height, spec.seed);
+    case "dotGrid":
+      return dotGridSvg(width, height, spec.color);
     case "couple":
       return coupleSvg(width, height, spec.pose ?? "front", { gold: spec.color, sherwani: spec.color2, brideLight: spec.palette?.[0], brideDeep: spec.palette?.[1], stole: spec.palette?.[1] }, spec.seed);
   }

@@ -113,7 +113,8 @@ export function computeTotals(doc: TotalsInput): InvoiceTotals {
     remaining = r(remaining - share);
     const taxable = r(l.net - share);
     const tax = r(taxable * (l.item.taxPct / 100));
-    if (l.item.taxPct > 0) {
+    // Lines with nothing taxable (e.g. quantity 0) must not print a "Tax 40%: 0.00" row.
+    if (l.item.taxPct > 0 && taxable > 0) {
       const bucket = taxBuckets.get(l.item.taxPct) ?? { taxable: 0, amount: 0 };
       bucket.taxable = r(bucket.taxable + taxable);
       bucket.amount = r(bucket.amount + tax);

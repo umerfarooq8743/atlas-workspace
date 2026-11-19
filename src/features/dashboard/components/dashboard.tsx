@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { ArrowRight, ArrowUpRight, Clock, Code2, FileSpreadsheet, FileText, FileUser, FolderOpen, HardDrive, NotebookPen, IdCard, PenTool, ReceiptText, Sheet, ShieldCheck, Sparkles, Table2 } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Clock, Code2, FileSpreadsheet, FileText, FileUser, FolderOpen, HardDrive, NotebookPen, Award, IdCard, Megaphone, PenTool, ReceiptText, Sheet, UtensilsCrossed, ShieldCheck, Sparkles, Table2 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DecorativeIcon } from "@/components/common/decorative-icon";
@@ -37,6 +37,9 @@ const QUICK_STARTS: QuickStart[] = [
   { label: "Document", description: "Write with headings, tables and images", href: "/writer/", icon: FileText, tone: "writing" },
   { label: "Invoice", description: "Invoices, quotes and receipts with PDF", href: "/invoices/?new=invoice", icon: ReceiptText, tone: "files" },
   { label: "Card or invite", description: "Business cards, Nikkah & Eid cards", href: "/cards/", icon: IdCard, tone: "design" },
+  { label: "Certificate", description: "Single or bulk, with verification QR", href: "/certificates/", icon: Award, tone: "career" },
+  { label: "Menu", description: "Restaurant & café menus", href: "/menus/", icon: UtensilsCrossed, tone: "files" },
+  { label: "Post or poster", description: "Sales, events and openings", href: "/marketing/", icon: Megaphone, tone: "writing" },
   { label: "Spreadsheet", description: "Formulas, filters and charts", href: "/sheets/", icon: Sheet, tone: "productivity" },
   { label: "Banner", description: "Social covers and posts", href: "/banners/?new=1", icon: PenTool, tone: "design" },
   { label: "Import data", description: "Clean and chart CSV or Excel", href: "/data-import/", icon: FileSpreadsheet, tone: "files" },

@@ -1,11 +1,13 @@
 import { createId } from "@/lib/id";
-import type { BannerElement, EllipseElement, ImageElement, LineElement, RectElement, TextElement } from "../schemas/banner";
+import { FONT_SIZE_LIMITS, type BannerElement, type EllipseElement, type ImageElement, type LineElement, type RectElement, type TextElement } from "../schemas/banner";
 import type { Bounds } from "./render";
 
 const common = { opacity: 1, hidden: false, locked: false, shadow: null, border: null } as const;
 
 export function createText(design: { width: number; height: number }, partial: Partial<TextElement> = {}): TextElement {
-  const fontSize = partial.fontSize ?? Math.round(Math.min(design.width, design.height) * 0.12);
+  // Templates scale type with the canvas; very large canvases (e.g. 18 × 24 in posters)
+  // must still produce sizes the schema accepts.
+  const fontSize = Math.min(FONT_SIZE_LIMITS.max, Math.max(FONT_SIZE_LIMITS.min, partial.fontSize ?? Math.round(Math.min(design.width, design.height) * 0.12)));
   return {
     ...common,
     id: createId("el"),
@@ -17,7 +19,6 @@ export function createText(design: { width: number; height: number }, partial: P
     height: Math.round(fontSize * 1.2),
     text: "Your headline",
     fontId: "inter",
-    fontSize,
     fontWeight: 700,
     italic: false,
     uppercase: false,
@@ -26,6 +27,7 @@ export function createText(design: { width: number; height: number }, partial: P
     lineHeight: 1.15,
     letterSpacing: 0,
     ...partial,
+    fontSize,
   };
 }
 

@@ -38,6 +38,11 @@ import {
   FileCheck2,
   FileSignature,
   Briefcase,
+  Award,
+  UtensilsCrossed,
+  Megaphone,
+  Presentation,
+  Palette,
   Regex,
   Settings2,
   Sheet,
@@ -78,7 +83,7 @@ const SLIDES: ShowcaseSlide[] = [
     eyebrow: "Make room for good work",
     title: "What will you create today?",
     badge: Sparkles,
-    cta: { label: "Your tools. One organised workspace.", href: "/dashboard/" },
+    cta: { label: "Open your workspace", href: "/dashboard/" },
     items: [
       { name: "Resume builder", detail: "A resume you can be proud of", action: "Build a resume", href: "/resume/", icon: FileUser, tone: "career" },
       { name: "Writer", detail: "Documents, beautifully written", action: "Write a document", href: "/writer/", icon: FileText, tone: "writing" },
@@ -102,6 +107,22 @@ const SLIDES: ShowcaseSlide[] = [
       { name: "Business cards", detail: "Scan-to-save QR, print sheets", action: "Design a card", href: "/cards/", icon: IdCard, tone: "career" },
       { name: "Nikkah & wedding", detail: "Bismillah, Urdu, gold arches", action: "Make invitation", href: "/cards/", icon: Heart, tone: "design" },
       { name: "Eid & Ramadan", detail: "Greetings and Iftar invites", action: "Send wishes", href: "/cards/", icon: MoonStar, tone: "writing" },
+    ],
+  },
+  {
+    id: "design",
+    label: "Design",
+    eyebrow: "New · Design studios",
+    title: "Designed for you. Edited by you.",
+    badge: Palette,
+    cta: { label: "Make a certificate", href: "/certificates/" },
+    items: [
+      { name: "Certificates", detail: "Bulk PDF with verification QR", action: "Create certificate", href: "/certificates/", icon: Award, tone: "career" },
+      { name: "Restaurant menus", detail: "Print, table card and TV board", action: "Design a menu", href: "/menus/", icon: UtensilsCrossed, tone: "files" },
+      { name: "Social posts", detail: "Sales, launches and events", action: "Make a post", href: "/marketing/", icon: Megaphone, tone: "design" },
+      { name: "Posters & flyers", detail: "A4 flyers to 18 × 24 posters", action: "Make a poster", href: "/marketing/", icon: Presentation, tone: "writing" },
+      { name: "Invitations", detail: "Nikkah, Shaadi, Eid, birthdays", action: "Make an invite", href: "/cards/", icon: IdCard, tone: "productivity" },
+      { name: "Banner studio", detail: "Multi-select pro editor", action: "Open studio", href: "/banners/", icon: PenTool, tone: "dev" },
     ],
   },
   {
@@ -322,7 +343,7 @@ export function HeroShowcase() {
 
       <div className="relative flex items-center justify-between gap-2 border-t border-border px-5 py-2.5 text-[11px] text-muted-foreground">
         <span className="flex min-w-0 items-center gap-2 truncate"><ShieldCheck className="size-3.5 text-success" aria-hidden /> Private by design. Files stay in your browser.</span>
-        <Link key={`cta-${slide.id}`} href={slide.cta.href} className="hero-showcase-head hidden shrink-0 items-center gap-1 font-semibold text-primary hover:underline sm:inline-flex">{slide.cta.label}<ArrowRight className="size-3" aria-hidden /></Link>
+        <Link key={`cta-${slide.id}`} href={slide.cta.href} className="hero-showcase-head hidden min-w-0 max-w-[50%] shrink items-center gap-1 truncate font-semibold text-primary hover:underline sm:inline-flex">{slide.cta.label}<ArrowRight className="size-3" aria-hidden /></Link>
       </div>
     </div>
   );

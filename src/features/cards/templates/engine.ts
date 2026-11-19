@@ -1,7 +1,7 @@
 import type { FontId } from "@/config/fonts";
 import { createEllipse, createLine, createRect, createText } from "@/features/banners/canvas/elements";
 import type { BannerBackground, BannerElement, ImageElement, TextElement } from "@/features/banners/schemas/banner";
-import { dateParts, formatEventDate, type CardContent, type CardKind, type EventContent } from "../domain/content";
+import { dateParts, formatEventDate, type CardContent, type CardKind, type CertificateContent, type EventContent, type MenuContent, type PromoContent } from "../domain/content";
 import { COUPLE_LAYER, type OrnamentSpec } from "../domain/ornaments";
 
 /*
@@ -12,20 +12,36 @@ import { COUPLE_LAYER, type OrnamentSpec } from "../domain/ornaments";
  */
 
 export type Size = { width: number; height: number };
+export type TextStyle = Pick<TextElement, "fontId" | "fontSize" | "fontWeight"> & Partial<Pick<TextElement, "italic" | "uppercase" | "letterSpacing">>;
 
-export type CardCategory = "business" | "wedding" | "islamic" | "birthday" | "celebration";
+/** Line count for wrapping: exact when the build has a measurer, estimated otherwise. */
+export function countLines(assets: Pick<BuildAssets, "lines">, text: string, style: TextStyle, width: number, charWidth: number): number {
+  if (!text.trim()) return 0;
+  return assets.lines ? assets.lines(text, style, width) : estimateLines(style.uppercase ? text.toUpperCase() : text, style.fontSize, width, charWidth);
+}
+
+export type CardCategory = "business" | "wedding" | "islamic" | "birthday" | "celebration" | "certificate" | "menu" | "post" | "poster";
 export const CARD_CATEGORIES: Array<{ id: CardCategory; label: string; description: string }> = [
   { id: "business", label: "Business cards", description: "Print-ready with a scan-to-save QR" },
   { id: "wedding", label: "Wedding & Shaadi", description: "Nikkah, Shaadi, Mehndi, Walima" },
   { id: "islamic", label: "Eid & Ramadan", description: "Eid, Ramadan, Iftar, Aqiqah, Milad" },
   { id: "birthday", label: "Birthdays", description: "Kids, milestones and surprise parties" },
   { id: "celebration", label: "Celebrations", description: "Baby showers, anniversaries, graduations" },
+  { id: "certificate", label: "Certificates", description: "Completion, achievement, training and awards" },
+  { id: "menu", label: "Restaurant menus", description: "Print and digital menus with prices" },
+  { id: "post", label: "Social posts", description: "Instagram, Facebook and WhatsApp marketing" },
+  { id: "poster", label: "Posters & flyers", description: "Sales, events, openings and announcements" },
 ];
 
 /** Layer factories handed to `build`; images exist only when their asset was created. */
 export interface BuildAssets {
   /** Number of ornament layers the template declared (indexes 0 … count-1). */
   ornamentCount: number;
+  /**
+   * Exact wrapped line count using the real renderer and loaded fonts
+   * (browser only). Templates fall back to `estimateLines` when absent.
+   */
+  lines?: (text: string, style: TextStyle, width: number) => number;
   ornament: (index: number) => ImageElement | null;
   qr: (x: number, y: number, size: number) => ImageElement | null;
   /** The user's photo, couple illustration or logo (null when none was added). */
@@ -48,6 +64,10 @@ export interface CardTemplate {
   subcategory?: string;
   /** Template has a photo / illustration / logo slot. */
   photoSlot?: "photo" | "logo";
+  /** Sample content for certificates, menus and promos, merged into the quick-fill form. */
+  prefill?: { certificate?: Partial<CertificateContent>; menu?: Partial<MenuContent>; promo?: Partial<PromoContent> };
+  /** Other sizes this design adapts to (preset ids); the first is `presetId`. */
+  sizes?: string[];
   build: (size: Size, content: CardContent, assets: BuildAssets) => { background: BannerBackground; elements: BannerElement[] };
 }
 

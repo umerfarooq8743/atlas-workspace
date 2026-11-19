@@ -9,5 +9,5 @@ export const metadata: Metadata = pageMetadata({
 });
 
 export default function CardsPage() {
-  return <CardStudio />;
+  return <CardStudio scope={["business", "wedding", "islamic", "birthday", "celebration"]} studio="cards" />;
 }

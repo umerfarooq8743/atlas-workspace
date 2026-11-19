@@ -1,5 +1,5 @@
 import type { LucideIcon } from "lucide-react";
-import { BrainCircuit, MessageSquare, Workflow, FileSpreadsheet, FileText, LayoutDashboard, Sheet, FileStack, FileUser, FolderOpen, HelpCircle, LayoutTemplate, NotebookPen, PenTool, ReceiptText, Settings, IdCard, ShieldCheck, Wrench } from "lucide-react";
+import { BrainCircuit, MessageSquare, Workflow, FileSpreadsheet, FileText, LayoutDashboard, Sheet, FileStack, FileUser, FolderOpen, HelpCircle, LayoutTemplate, NotebookPen, PenTool, ReceiptText, Settings, IdCard, Award, UtensilsCrossed, Megaphone, ShieldCheck, Wrench } from "lucide-react";
 import { TOOL_CATEGORIES, categoryHref } from "./tool-registry";
 
 export interface NavItem {
@@ -34,6 +34,9 @@ export const NAV_GROUPS: NavGroup[] = [
       { label: "Resume Templates", href: "/resume/templates/", icon: LayoutTemplate, description: "Browse 40+ original designs" },
       { label: "Invoice Studio", href: "/invoices/", icon: ReceiptText, description: "Invoices, quotes and receipts with PDF export" },
       { label: "Card Studio", href: "/cards/", icon: IdCard, description: "Business cards, Nikkah & wedding invitations, Eid cards" },
+      { label: "Certificates", href: "/certificates/", icon: Award, description: "Course, achievement and award certificates, in bulk" },
+      { label: "Menus", href: "/menus/", icon: UtensilsCrossed, description: "Restaurant and café menus, print and TV boards" },
+      { label: "Posts & Posters", href: "/marketing/", icon: Megaphone, description: "Social media posts, flyers and posters" },
       { label: "Banner Studio", href: "/banners/", icon: PenTool, description: "Design social banners", match: ["/banners/edit"] },
       { label: "Writer", href: "/writer/", icon: FileText, description: "Word-style documents with DOCX and PDF export" },
       { label: "Sheets", href: "/sheets/", icon: Sheet, description: "Spreadsheets with formulas, formatting, filters and charts" },

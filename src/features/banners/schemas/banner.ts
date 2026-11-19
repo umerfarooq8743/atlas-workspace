@@ -5,6 +5,9 @@ import { DocumentRepository } from "@/lib/storage/repository";
 
 export const BANNER_SCHEMA_VERSION = 1;
 
+/** Valid text sizes; element factories clamp to these so no template can produce an unsavable design. */
+export const FONT_SIZE_LIMITS = { min: 4, max: 800 } as const;
+
 const color = z.string().regex(/^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$/, "Use a hex colour");
 
 export const shadowSchema = z.object({
@@ -38,7 +41,7 @@ export const textElementSchema = z.object({
   type: z.literal("text"),
   text: z.string().default("Text"),
   fontId: z.enum(FONT_IDS as [FontId, ...FontId[]]).default("inter"),
-  fontSize: z.number().min(4).max(800).default(64),
+  fontSize: z.number().min(FONT_SIZE_LIMITS.min).max(FONT_SIZE_LIMITS.max).default(64),
   fontWeight: z.number().int().min(100).max(900).default(600),
   italic: z.boolean().default(false),
   uppercase: z.boolean().default(false),

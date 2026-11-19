@@ -5,7 +5,7 @@ import { presetFor } from "@/config/banner-presets";
 import { loadDesignFonts, renderDesign } from "@/features/banners/canvas/render";
 import { cn } from "@/lib/utils";
 import type { CardContent } from "../domain/content";
-import { previewImages } from "../services/build";
+import { buildMeasured, previewImages } from "../services/build";
 import type { CardTemplate } from "../templates";
 
 /**
@@ -14,11 +14,11 @@ import type { CardTemplate } from "../templates";
  * changes. With `lazy`, nothing is drawn until the card scrolls near the
  * viewport, so a gallery of hundreds of templates stays fast.
  */
-export function CardPreview({ template, content, photo = null, maxWidth, maxHeight, className, debounce = 0, lazy = false }: { template: CardTemplate; content: CardContent; photo?: Blob | null; maxWidth: number; maxHeight: number; className?: string; debounce?: number; lazy?: boolean }) {
+export function CardPreview({ template, content, photo = null, presetId, maxWidth, maxHeight, className, debounce = 0, lazy = false }: { template: CardTemplate; content: CardContent; photo?: Blob | null; presetId?: string; maxWidth: number; maxHeight: number; className?: string; debounce?: number; lazy?: boolean }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const [ready, setReady] = useState(false);
   const [visible, setVisible] = useState(!lazy);
-  const preset = presetFor(template.presetId);
+  const preset = presetFor(presetId ?? template.presetId);
   const width = preset?.width ?? 1000;
   const height = preset?.height ?? 1000;
   const scale = Math.min(maxWidth / width, maxHeight / height);
@@ -47,7 +47,7 @@ export function CardPreview({ template, content, photo = null, maxWidth, maxHeig
       const size = { width, height };
       const { images, assets } = await previewImages(template, size, parsed, scale, photo).catch(() => ({ images: new Map(), assets: { ornamentCount: 0, ornament: () => null, qr: () => null, photo: () => null } }));
       if (cancelled) return;
-      const design = { ...size, ...template.build(size, parsed, assets) };
+      const design = { ...size, ...(await buildMeasured(template, size, parsed, assets)) };
       await loadDesignFonts(design);
       if (cancelled) return;
       const dpr = Math.min(2, window.devicePixelRatio || 1);

@@ -8,8 +8,10 @@
     "src/features/invoices/domain/brand.ts",
     "src/features/invoices/domain/smart.ts:19-73",
     "src/features/invoices/domain/smart.ts:110-173",
-    "src/features/cards/domain/content.ts:81-163",
-    "src/features/cards/domain/imposition.ts"
+    "src/features/cards/domain/content.ts:223-343",
+    "src/features/cards/domain/imposition.ts",
+    "src/features/banners/canvas/selection.ts",
+    "src/features/cards/templates/menus.ts:195-220"
   ],
   "reporters": ["clear-text", "json", "html"],
   "clearTextReporter": { "allowColor": false, "logTests": false, "reportMutants": true, "reportScoreTable": true },

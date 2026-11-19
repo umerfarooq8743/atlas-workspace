@@ -1,10 +1,11 @@
 import { presetFor } from "@/config/banner-presets";
-import { createImage } from "@/features/banners/canvas/elements";
+import { createImage, createText } from "@/features/banners/canvas/elements";
+import { fontString, layoutText, loadDesignFonts } from "@/features/banners/canvas/render";
 import { bannerRepository, createBanner, type BannerDesign } from "@/features/banners/schemas/banner";
 import { saveImageAsset } from "@/features/banners/services/assets";
-import { buildVCard, safeMapLink, type CardContent } from "../domain/content";
+import { buildVCard, safeMapLink, verifyLink, type CardContent } from "../domain/content";
 import { ornamentSvg, type OrnamentSpec } from "../domain/ornaments";
-import type { BuildAssets, CardTemplate } from "../templates";
+import type { BuildAssets, CardTemplate, Size, TextStyle } from "../templates";
 
 /*
  * Turns a template + quick-fill content into a saved Banner Studio design.
@@ -18,8 +19,18 @@ const QR_PX = 600;
 /** What the QR encodes for this template and content (null = no QR). */
 export function qrPayload(template: Pick<CardTemplate, "kind">, content: CardContent): string | null {
   if (!content.qr) return null;
-  if (template.kind === "business") return content.business.name.trim() || content.business.phone.trim() ? buildVCard(content.business) : null;
-  return safeMapLink(content.event.mapLink);
+  switch (template.kind) {
+    case "business":
+      return content.business.name.trim() || content.business.phone.trim() ? buildVCard(content.business) : null;
+    case "certificate":
+      return verifyLink(content.certificate);
+    case "menu":
+      return safeMapLink(content.menu.website);
+    case "promo":
+      return safeMapLink(content.promo.website);
+    default:
+      return safeMapLink(content.event.mapLink);
+  }
 }
 
 export function ornamentBox(spec: OrnamentSpec, size: { width: number; height: number }) {
@@ -50,13 +61,40 @@ export async function qrPng(payload: string): Promise<Blob> {
   return res.blob();
 }
 
+/** Counts wrapped lines exactly as the renderer will draw them. */
+export function canvasLines(): BuildAssets["lines"] {
+  if (typeof document === "undefined") return undefined;
+  const ctx = document.createElement("canvas").getContext("2d");
+  if (!ctx) return undefined;
+  return (text: string, style: TextStyle, width: number) => {
+    if (!text.trim()) return 0;
+    const el = createText({ width: 100, height: 100 }, { text, width, italic: false, uppercase: false, letterSpacing: 0, ...style });
+    ctx.font = fontString(el);
+    return layoutText(ctx, el).lines.length;
+  };
+}
+
+/**
+ * Builds a template with exact text measurement: a first pass reveals the
+ * fonts the layout uses, they are loaded, then the real build measures
+ * wrapping with the renderer itself, so text never overlaps.
+ */
+export async function buildMeasured(template: CardTemplate, size: Size, content: CardContent, assets: BuildAssets) {
+  const draft = template.build(size, content, assets);
+  await loadDesignFonts(draft).catch(() => undefined);
+  const lines = canvasLines();
+  return lines ? template.build(size, content, { ...assets, lines }) : draft;
+}
+
 /** In-memory images for live previews (keyed by the same ids `build` will reference). */
 export interface PreviewImages {
   images: Map<string, HTMLImageElement>;
   assets: BuildAssets;
+  /** Image ids the factories reference (reused by bulk export). */
+  ids: { ornaments: Array<string | null>; qr: string | null; photo: string | null };
 }
 
-function assetFactories(template: CardTemplate, size: { width: number; height: number }, ornamentIds: Array<string | null>, qrId: string | null, photoId: string | null = null): BuildAssets {
+export function assetFactories(template: CardTemplate, size: { width: number; height: number }, ornamentIds: Array<string | null>, qrId: string | null, photoId: string | null = null): BuildAssets {
   return {
     ornamentCount: template.ornaments.length,
     ornament: (i) => {
@@ -106,13 +144,13 @@ export async function previewImages(template: CardTemplate, size: { width: numbe
     photoId = "preview-photo";
     await load(photoId, photo).catch(() => (photoId = null));
   }
-  return { images, assets: assetFactories(template, size, ornamentIds, qrId, photoId) };
+  return { images, assets: assetFactories(template, size, ornamentIds, qrId, photoId), ids: { ornaments: ornamentIds, qr: qrId, photo: photoId } };
 }
 
 /** Creates and saves the design, returning it (navigate to the editor afterwards). */
-export async function createCardDesign(template: CardTemplate, content: CardContent, title: string, photo: Blob | null = null): Promise<BannerDesign> {
-  const preset = presetFor(template.presetId);
-  if (!preset) throw new Error(`Unknown card size "${template.presetId}".`);
+export async function createCardDesign(template: CardTemplate, content: CardContent, title: string, photo: Blob | null = null, presetId = template.presetId): Promise<BannerDesign> {
+  const preset = presetFor(presetId);
+  if (!preset) throw new Error(`Unknown card size "${presetId}".`);
   const size = { width: preset.width, height: preset.height };
 
   const ornamentIds: Array<string | null> = [];
@@ -130,7 +168,7 @@ export async function createCardDesign(template: CardTemplate, content: CardCont
 
   const photoId = photo && template.photoSlot ? (await saveImageAsset(photo, template.photoSlot === "logo" ? "logo" : "photo")).id : null;
 
-  const built = template.build(size, content, assetFactories(template, size, ornamentIds, qrId, photoId));
+  const built = await buildMeasured(template, size, content, assetFactories(template, size, ornamentIds, qrId, photoId));
   const design = createBanner({ ...size, presetId: preset.id, title: title.trim() || template.name, ...built });
   return bannerRepository.create(design);
 }

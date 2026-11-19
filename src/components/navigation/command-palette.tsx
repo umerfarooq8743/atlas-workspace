@@ -4,7 +4,7 @@ import { Command } from "cmdk";
 import { useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { Dialog as DialogPrimitive } from "radix-ui";
-import { CornerDownLeft, FilePlus2, FileUser, Moon, NotebookPen, IdCard, PenTool, ReceiptText, Search, Sun } from "lucide-react";
+import { CornerDownLeft, FilePlus2, FileUser, Moon, NotebookPen, Award, IdCard, Megaphone, PenTool, ReceiptText, Search, Sun, UtensilsCrossed } from "lucide-react";
 import { NAV_GROUPS } from "@/config/navigation";
 import { TOOLS, toolHref } from "@/config/tool-registry";
 import { bannerRepository } from "@/features/banners/schemas/banner";
@@ -100,6 +100,15 @@ export function CommandPaletteProvider({ children }: { children: ReactNode }) {
                   </Command.Item>
                   <Command.Item className={itemClass} value="new card business card visiting card wedding nikkah invitation eid" onSelect={() => go("/cards/")}>
                     <IdCard /> New card or invitation
+                  </Command.Item>
+                  <Command.Item className={itemClass} value="new certificate award course completion bulk" onSelect={() => go("/certificates/")}>
+                    <Award /> New certificate
+                  </Command.Item>
+                  <Command.Item className={itemClass} value="new restaurant menu cafe food" onSelect={() => go("/menus/")}>
+                    <UtensilsCrossed /> New menu
+                  </Command.Item>
+                  <Command.Item className={itemClass} value="new social post poster flyer marketing instagram" onSelect={() => go("/marketing/")}>
+                    <Megaphone /> New post or poster
                   </Command.Item>
                   <Command.Item
                     className={itemClass}

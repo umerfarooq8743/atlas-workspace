@@ -53,6 +53,8 @@ import { bannerRepository, type BannerBackground, type BannerDesign, type Banner
 import { getImageAsset, saveImageAsset } from "../services/assets";
 import { ColorInput, ElementProperties, NumberInput, Section } from "./properties-panel";
 import { BannerStage } from "./banner-stage";
+import { MultiProperties, type MultiActions } from "./multi-properties";
+import { alignTo, applyPatches, distribute, matchSize, moveBy, moveLayers, toggleSelection, unionBounds, type ElementPatch } from "../canvas/selection";
 import { layoutSheet, SHEETS, type SheetId } from "@/features/cards/domain/imposition";
 
 function isDarkBackground(bg: BannerBackground): boolean {
@@ -205,7 +207,10 @@ export function BannerEditor({ id }: { id: string }) {
   const design = history.value;
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  // Multi-selection; single-layer tools use `selectedId` when exactly one is selected.
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const selectedId = selectedIds.length === 1 ? selectedIds[0]! : null;
+  const setSelectedId = useCallback((elId: string | null) => setSelectedIds(elId ? [elId] : []), []);
   const [images, setImages] = useState<Map<string, ImageSource | null>>(new Map());
   const [zoomMode, setZoomMode] = useState<"fit" | number>("fit");
   const [viewport, setViewport] = useState({ width: 800, height: 600 });
@@ -215,7 +220,7 @@ export function BannerEditor({ id }: { id: string }) {
   const [printOpen, setPrintOpen] = useState(false);
   const viewportRef = useRef<HTMLDivElement>(null);
   const textRef = useRef<HTMLTextAreaElement>(null);
-  const clipboard = useRef<BannerElement | null>(null);
+  const clipboard = useRef<BannerElement[]>([]);
   const confirm = useConfirm();
   const { reset, set } = history;
 
@@ -267,6 +272,7 @@ export function BannerEditor({ id }: { id: string }) {
     (elId: string, patch: Partial<BannerElement>, group?: string) => mutate((d) => ({ ...d, elements: d.elements.map((e) => (e.id === elId ? ({ ...e, ...patch } as BannerElement) : e)) }), group),
     [mutate],
   );
+  const updateMany = useCallback((patches: ElementPatch[], group?: string) => mutate((d) => ({ ...d, elements: applyPatches(d.elements, patches) }), group), [mutate]);
   const addElement = useCallback(
     (raw: BannerElement) => {
       // New text gets a colour that contrasts with the background.
@@ -274,16 +280,59 @@ export function BannerEditor({ id }: { id: string }) {
       mutate((d) => ({ ...d, elements: [...d.elements, el] }));
       setSelectedId(el.id);
     },
-    [mutate, design],
+    [mutate, design, setSelectedId],
   );
 
   const selected = design?.elements.find((e) => e.id === selectedId) ?? null;
+  const selectedEls = useMemo(() => design?.elements.filter((e) => selectedIds.includes(e.id)) ?? [], [design, selectedIds]);
 
   const removeSelected = useCallback(() => {
-    if (!selectedId) return;
-    mutate((d) => ({ ...d, elements: d.elements.filter((e) => e.id !== selectedId) }));
-    setSelectedId(null);
-  }, [mutate, selectedId]);
+    if (!selectedIds.length) return;
+    mutate((d) => ({ ...d, elements: d.elements.filter((e) => !selectedIds.includes(e.id)) }));
+    setSelectedIds([]);
+  }, [mutate, selectedIds]);
+
+  /** Adds copies of layers (offset so they're visible) and selects the copies. */
+  const addCopies = useCallback(
+    (sources: BannerElement[]) => {
+      if (!sources.length) return;
+      const copies = sources.map((el) => duplicateElement(el));
+      mutate((d) => ({ ...d, elements: [...d.elements, ...copies] }));
+      setSelectedIds(copies.map((c) => c.id));
+    },
+    [mutate],
+  );
+
+  const nudge = useCallback(
+    (dx: number, dy: number) => {
+      const movable = selectedEls.filter((el) => !el.locked);
+      if (!movable.length) return;
+      updateMany(
+        movable.map((el) => ({ id: el.id, patch: { x: el.x + dx, y: el.y + dy } })),
+        `nudge-${selectedIds.join(",")}`,
+      );
+    },
+    [selectedEls, selectedIds, updateMany],
+  );
+
+  const items = () => selectedEls.map((el) => ({ id: el.id, bounds: elementBounds(el, new Map()) }));
+  const multi: MultiActions = {
+    align: (target) => updateMany(alignTo(items().filter((i) => !selectedEls.find((e) => e.id === i.id)?.locked), target)),
+    alignToCanvas: (mode) => {
+      if (!design) return;
+      const box = unionBounds(items().map((i) => i.bounds));
+      if (!box) return;
+      const pos = alignToCanvas(box, mode, design);
+      const origins = new Map(items().map((i) => [i.id, i.bounds]));
+      updateMany(moveBy(origins, new Set(selectedEls.filter((e) => e.locked).map((e) => e.id)), pos.x - box.x, pos.y - box.y));
+    },
+    distribute: (axis) => updateMany(distribute(items(), axis)),
+    matchSize: (dimension) => updateMany(matchSize(items(), dimension).filter((p) => !selectedEls.find((e) => e.id === p.id && (e.type === "text" || e.type === "line") && dimension === "height"))),
+    patchAll: (patch, group, types) => updateMany(selectedEls.filter((e) => !types || types.includes(e.type)).map((e) => ({ id: e.id, patch })), group),
+    reorder: (to) => mutate((d) => ({ ...d, elements: moveLayers(d.elements, selectedIds, to) })),
+    duplicate: () => addCopies(selectedEls),
+    remove: removeSelected,
+  };
 
   const addImage = async () => {
     const [file] = await pickFiles("image/png,image/jpeg,image/webp,image/gif,image/svg+xml,image/avif");
@@ -313,11 +362,12 @@ export function BannerEditor({ id }: { id: string }) {
       "mod+s": async () => {
         if (await autosave.flush()) toast.success("Design saved");
       },
-      "mod+d": () => selected && addElement(duplicateElement(selected)),
+      "mod+d": () => addCopies(selectedEls),
       "mod+c": () => {
-        if (selected) clipboard.current = selected;
+        if (selectedEls.length) clipboard.current = selectedEls;
       },
-      "mod+v": () => clipboard.current && addElement(duplicateElement(clipboard.current)),
+      "mod+v": () => addCopies(clipboard.current),
+      "mod+a": () => design && setSelectedIds(design.elements.filter((e) => !e.hidden && !e.locked).map((e) => e.id)),
     },
     { enabled: Boolean(design) },
   );
@@ -325,19 +375,19 @@ export function BannerEditor({ id }: { id: string }) {
     {
       delete: removeSelected,
       backspace: removeSelected,
-      escape: () => setSelectedId(null),
-      arrowleft: (e) => selected && !selected.locked && updateElement(selected.id, { x: selected.x - (e.shiftKey ? 10 : 1) }, `nudge-${selected.id}`),
-      "shift+arrowleft": () => selected && !selected.locked && updateElement(selected.id, { x: selected.x - 10 }, `nudge-${selected.id}`),
-      arrowright: () => selected && !selected.locked && updateElement(selected.id, { x: selected.x + 1 }, `nudge-${selected.id}`),
-      "shift+arrowright": () => selected && !selected.locked && updateElement(selected.id, { x: selected.x + 10 }, `nudge-${selected.id}`),
-      arrowup: () => selected && !selected.locked && updateElement(selected.id, { y: selected.y - 1 }, `nudge-${selected.id}`),
-      "shift+arrowup": () => selected && !selected.locked && updateElement(selected.id, { y: selected.y - 10 }, `nudge-${selected.id}`),
-      arrowdown: () => selected && !selected.locked && updateElement(selected.id, { y: selected.y + 1 }, `nudge-${selected.id}`),
-      "shift+arrowdown": () => selected && !selected.locked && updateElement(selected.id, { y: selected.y + 10 }, `nudge-${selected.id}`),
-      "]": () => selected && mutate((d) => ({ ...d, elements: moveLayer(d.elements, selected.id, "up") })),
-      "[": () => selected && mutate((d) => ({ ...d, elements: moveLayer(d.elements, selected.id, "down") })),
+      escape: () => setSelectedIds([]),
+      arrowleft: (e) => nudge(e.shiftKey ? -10 : -1, 0),
+      "shift+arrowleft": () => nudge(-10, 0),
+      arrowright: () => nudge(1, 0),
+      "shift+arrowright": () => nudge(10, 0),
+      arrowup: () => nudge(0, -1),
+      "shift+arrowup": () => nudge(0, -10),
+      arrowdown: () => nudge(0, 1),
+      "shift+arrowdown": () => nudge(0, 10),
+      "]": () => (selected ? mutate((d) => ({ ...d, elements: moveLayer(d.elements, selected.id, "up") })) : mutate((d) => ({ ...d, elements: moveLayers(d.elements, selectedIds, "front") }))),
+      "[": () => (selected ? mutate((d) => ({ ...d, elements: moveLayer(d.elements, selected.id, "down") })) : mutate((d) => ({ ...d, elements: moveLayers(d.elements, selectedIds, "back") }))),
     },
-    { enabled: Boolean(design && selected) },
+    { enabled: Boolean(design && selectedIds.length) },
   );
 
   const preset = design ? presetFor(design.presetId) : undefined;
@@ -488,8 +538,8 @@ export function BannerEditor({ id }: { id: string }) {
                 {reversed.map((el) => {
                   const Icon = TYPE_ICON[el.type];
                   return (
-                    <li key={el.id} className={cn("group flex items-center gap-1 rounded-md pr-1", el.id === selectedId ? "bg-surface shadow-xs ring-1 ring-primary/30" : "hover:bg-surface/70")}>
-                      <button type="button" onClick={() => setSelectedId(el.id)} className={cn("flex min-w-0 flex-1 items-center gap-2 px-2 py-1.5 text-left text-xs", el.hidden && "opacity-50")} aria-current={el.id === selectedId ? "true" : undefined}>
+                    <li key={el.id} className={cn("group flex items-center gap-1 rounded-md pr-1", selectedIds.includes(el.id) ? "bg-surface shadow-xs ring-1 ring-primary/30" : "hover:bg-surface/70")}>
+                      <button type="button" onClick={(e) => setSelectedIds((cur) => toggleSelection(cur, el.id, e.shiftKey || e.ctrlKey || e.metaKey))} className={cn("flex min-w-0 flex-1 items-center gap-2 px-2 py-1.5 text-left text-xs", el.hidden && "opacity-50")} aria-current={selectedIds.includes(el.id) ? "true" : undefined}>
                         <Icon className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />
                         <span className="truncate">{el.type === "text" ? el.text.split("\n")[0] || "Text" : el.name || el.type}</span>
                       </button>
@@ -517,7 +567,7 @@ export function BannerEditor({ id }: { id: string }) {
                   </Button>
                 </Tooltip>
                 <Tooltip content="Duplicate" shortcut="Ctrl D">
-                  <Button size="icon-xs" variant="secondary" onClick={() => addElement(duplicateElement(selected))} aria-label="Duplicate">
+                  <Button size="icon-xs" variant="secondary" onClick={() => addCopies([selected])} aria-label="Duplicate">
                     <Copy />
                   </Button>
                 </Tooltip>
@@ -532,15 +582,16 @@ export function BannerEditor({ id }: { id: string }) {
         </aside>
 
         {/* Stage */}
-        <div ref={viewportRef} className="bg-dots order-1 flex min-h-[18rem] min-w-0 flex-1 overflow-auto bg-surface-sunken lg:order-2" onPointerDown={(e) => e.target === e.currentTarget && setSelectedId(null)}>
+        <div ref={viewportRef} className="bg-dots order-1 flex min-h-[18rem] min-w-0 flex-1 overflow-auto bg-surface-sunken lg:order-2" onPointerDown={(e) => e.target === e.currentTarget && setSelectedIds([])}>
           <div className="m-auto p-8">
             <BannerStage
               design={design}
               images={images}
               zoom={zoom}
-              selectedId={selectedId}
-              onSelect={setSelectedId}
+              selectedIds={selectedIds}
+              onSelect={setSelectedIds}
               onChange={updateElement}
+              onChangeMany={updateMany}
               onDoubleClickText={(elId) => {
                 setSelectedId(elId);
                 requestAnimationFrame(() => textRef.current?.focus());
@@ -554,7 +605,9 @@ export function BannerEditor({ id }: { id: string }) {
 
         {/* Right: properties */}
         <aside aria-label="Properties" className="scrollbar-thin order-3 max-h-[45vh] shrink-0 overflow-y-auto border-t border-border bg-surface lg:max-h-none lg:w-72 lg:border-l lg:border-t-0">
-          {selected ? (
+          {selectedEls.length > 1 ? (
+            <MultiProperties elements={selectedEls} actions={multi} />
+          ) : selected ? (
             <ElementProperties key={selected.id} ref={textRef} el={selected} onChange={(patch, group) => updateElement(selected.id, patch, group)} onAlign={align} />
           ) : (
             <div>
@@ -652,6 +705,7 @@ export function BannerEditor({ id }: { id: string }) {
                   <li>Double-click text to edit it</li>
                   <li>Arrow keys nudge · Shift + arrows move 10px</li>
                   <li>Ctrl D duplicates · Delete removes · [ ] reorder</li>
+                  <li>Shift or Ctrl + click selects several · drag on empty canvas to box-select · Ctrl A selects all</li>
                 </ul>
               </Section>
             </div>

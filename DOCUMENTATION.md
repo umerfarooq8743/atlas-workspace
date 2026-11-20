@@ -2,16 +2,21 @@
 
 The complete project guide: setup, features, architecture, local storage, privacy, testing, deployment and the source-generated product catalog. Audit findings and actual verification evidence are in [AUDIT-REPORT.md](AUDIT-REPORT.md). These are the only two project Markdown documents.
 
-Current baseline: Next.js 16.4.6, React 19.3, TypeScript 5, Tailwind 4, Node 24 and browser IndexedDB version 5. The workspace has 113 tools, 43 resume templates, 29 banner templates, 10 Intelligence command intents and 7 automation recipes.
+Current baseline: Next.js 16.4.6, React 19.3, TypeScript 5, Tailwind 4, Node 24 and browser IndexedDB version 6. The workspace has 113 tools, 43 resume templates, 20 invoice templates, 523 design studio templates (cards and invitations, certificates, menus, social posts and posters), 29 banner templates, 26 canvas sizes, 10 Intelligence command intents and 7 automation recipes.
 
 ## Guide contents
 
 - [Quick start](#quick-start)
 - [Deployment](#deployment)
+- [SEO and branding](#seo-and-branding)
 - [Features](#features)
+  - [Invoice Studio](#invoice-studio-invoices)
+  - [Design studios: cards, certificates, menus and marketing](#design-studios-cards-certificates-menus-and-marketing)
+  - [Designer multi-select and bulk editing](#designer-multi-select-and-bulk-editing)
 - [Architecture](#architecture)
 - [Testing](#testing)
 - [Privacy and storage limitations](#privacy-and-storage-limitations)
+- [Browser support](#browser-support)
 - [Intelligence guide](#intelligence-guide)
 - [Smart Pattern Discovery](#smart-pattern-discovery)
 - [Development instructions](#development-instructions)
@@ -22,7 +27,12 @@ Current baseline: Next.js 16.4.6, React 19.3, TypeScript 5, Tailwind 4, Node 24 
 - **Resume Builder**: structured editing, live paginated preview, **43 original templates** (searchable gallery with categories and favourites, optional photo) and PDF export with selectable text.
 - **113 browser-based tools** in seven categories: Text & Writing, JSON & Data, HTML & CSS, Developer, **PDF & Files**, Image & Design and **Everyday Calculators**.
 - **Notepad & Code**: Markdown notes, plus a **Notepad++-style code editor** (line numbers, syntax highlighting, find & replace, go to line, multi-cursor, line operations, tabs, LF/CRLF).
-- **Banner Studio**: a canvas editor with **29 editable templates** for LinkedIn, YouTube, X, Facebook, Instagram and the web, including banners generated from your resume.
+- **Banner Studio**: a canvas editor with **29 editable templates** for LinkedIn, YouTube, X, Facebook, Instagram and the web, including banners generated from your resume. The designer supports multi-select, alignment, distribution and bulk property editing.
+- **Invoice Studio**: invoices, quotations, receipts and proforma invoices with **20 templates**, your company logo and brand colour, signature, payment QR, tax and discounts, status tracking and print-ready PDF.
+- **Card & Invitation Studio**: **359 templates** for business cards, Nikkah, Shaadi, Mehndi and Walima invitations, Eid and Ramadan, birthdays and celebrations, with an optional couple or event photo.
+- **Certificate Studio**: **48 templates** for course completion, achievement, training and awards. Each organisation adds its own logo. Bulk mode turns a list of names into one PDF with sequential IDs and verification QR codes.
+- **Menu Studio**: **36 restaurant menu templates** (desi, BBQ, café, Chinese, pizza, desserts) for A4, slim DL and 1080p TV menu boards.
+- **Marketing Studio**: **40 social posts and 40 posters/flyers** for sales, openings, hiring, events and launches, each pre-filled with sample content you can edit.
 - **Writer**: a Word-style document editor with tables, images, page setup, headers/footers and DOCX/PDF/TXT export.
 - **Sheets**: a local spreadsheet workspace with formulas, formatting, sorting, filters, charts and CSV/XLSX/PDF import and export.
 - **Smart Data Import & Insights**: import CSV and Excel files, profile data quality, choose/rename/retype columns, clean values, get an automatic insights dashboard (Toolnest picks which columns to chart and how, with written findings) and save a tidy dataset.
@@ -30,7 +40,7 @@ Current baseline: Next.js 16.4.6, React 19.3, TypeScript 5, Tailwind 4, Node 24 
 - **My Documents**: one library for everything, with full backup and validated import.
 - **Toolnest Intelligence**: scan saved work with explainable local rules, review resumes/documents/datasets/workbooks, run predefined commands in Ask Toolnest, and preview safe copy workflows in Automation Studio. No LLM, inference API or uploads. [Feature guide and limits](DOCUMENTATION.md#intelligence-guide).
 
-📚 **Full catalog:** every tool, resume template, banner template and banner size, with what it does and where to find it, is listed in [full product catalog](DOCUMENTATION.md#full-catalog). It is generated from the source registries with `npm run docs:catalog`, so it is always complete.
+📚 **Full catalog:** every tool, resume template, banner template, banner size, invoice template and design studio template, with what it does and where to find it, is listed in [full product catalog](DOCUMENTATION.md#full-catalog). It is generated from the source registries with `npm run docs:catalog`, so it is always complete.
 
 There is **no server database, no backend and no account**. Every document is processed and stored in the user's browser.
 
@@ -57,6 +67,7 @@ npm run dev          # http://localhost:3000
 | `npm run test:all` | Everything above in order |
 | `npm run docs:catalog` | Updates the generated catalog section of this documentation from the registries |
 | `npm run test:mutation` | Stryker mutation testing (see Testing) |
+| `npm run test:mutation:studios` | Stryker mutation testing for the Invoice and design studio domain logic |
 
 `npm run dev` and `npm run build` first copy the pdf.js worker and the Liberation Sans fonts from `node_modules` into `public/vendor/` (`scripts/copy-vendor-assets.mjs`); that folder is git-ignored.
 
@@ -199,6 +210,47 @@ Two editors in one notepad; any note can switch between them.
 
 > Platform image sizes change over time. The presets reflect commonly published recommendations; verify them against each platform's current guidance before publishing.
 
+### Invoice Studio (`/invoices/`)
+A local billing workspace for freelancers and small businesses. Source: `src/features/invoices/`.
+
+- **Four document types**: invoice, quotation, receipt and proforma invoice. A quotation converts to an invoice, and an invoice to a receipt, keeping the client and line items (`domain/smart.ts`, `convertDocument`). New documents continue your numbering and reuse your business details and known clients from history (`draftFromHistory`, `knownClients`). **Try a sample invoice** (in the New menu) fills a realistic example.
+- **Line items**: quantity, unit price, per-line discount and per-line tax. Document-level discount (percent or fixed amount), shipping, amount paid and balance due. Tax is shown per rate, and a rate whose taxable amount is zero is not listed (`domain/calc.ts`, `computeTotals`). Many currencies are supported, with the code validated by the schema.
+- **Terms and status**: due on receipt, Net 7 to Net 60 or a custom due date. Status is draft, sent, paid or void, with a stamp on the paper. The list shows outstanding and overdue amounts, paid this month, invoiced this year and open quotes, with a search box and CSV export of all documents (`invoiceStats`, `invoicesToCsv`).
+- **Branding**: 20 templates in five styles (Professional, Modern, Minimal, Elegant, Bold) with a gallery and live mini previews. Drag and drop your **company logo** (PNG, JPEG or WebP, resized in the browser and stored as an inline image of at most 600 KB), choose its size (S/M/L) and pick a **brand colour**, which can be suggested from the logo (`domain/brand.ts`). Signatures can be drawn on a pad or uploaded.
+- **Payment**: instructions plus a payment link or text, with an optional **payment QR** on invoices, quotations and proforma invoices.
+- **Readiness check**: before sending, a checklist flags a missing business or client name, number or line item description, a zero total, a due date before the issue date, and missing payment details (`readinessIssues`).
+- **Export**: print or save as PDF through the browser print dialog (A4 or Letter), plus JSON. Invoices are saved in the IndexedDB `invoices` store and appear in My Documents, workspace backups and Intelligence.
+
+### Design studios: cards, certificates, menus and marketing
+Four studios share one engine (`src/features/cards/`) and the Banner Studio canvas, so every template becomes a normal, fully editable design.
+
+| Studio | Route | Templates | Categories |
+| --- | --- | --- | --- |
+| Card & Invitation Studio | `/cards/` | 359 | Business cards (66), Wedding & Shaadi (129), Eid & Ramadan (54), Birthdays (56), Celebrations (54) |
+| Certificate Studio | `/certificates/` | 48 | Completion, achievement, appreciation, training, employee of the month and more |
+| Menu Studio | `/menus/` | 36 | Desi, BBQ & grill, café, Chinese, pizza, desserts |
+| Marketing Studio | `/marketing/` | 80 | Social posts (40), posters and flyers (40) |
+
+- **Workflow**: search or filter by category and occasion → pick a template → **Quick fill** (a form for that kind of design) with a live preview at the real size → choose a size → **Open in designer**. The design is then saved as a Banner Studio document, and every text, shape and image layer can be edited.
+- **Default content**: every template opens with realistic sample content (names, dates, venue, menu sections with prices, offers and calls to action), so nothing starts empty.
+- **Sizes** (`config/banner-presets.ts`, 300 DPI for print): business cards (3.5 × 2 in, 85 × 55 mm, vertical), invitations (5 × 7 in, A5, 5.5 in square, 4 × 6 in, digital for WhatsApp), certificates (A4 and US Letter landscape), menus (A4, DL, 1080p TV board), and posters (A4, and 18 × 24 in at 150 DPI). Social posts use the Instagram square, portrait and story sizes, and posters can also be exported as a story.
+- **Smart QR codes**: scan-to-save contact (vCard) on business cards, directions on invitations (a Google Maps link, accepted only as http/https), certificate verification with the certificate ID, the online menu for menus and the website for posts and posters.
+- **Certificates in bulk**: paste a list of up to 300 names or load it from a CSV or text file. Each certificate gets a sequential ID and its own verification QR, and all of them are exported as one multi-page PDF (`services/bulk.ts`). The templates are generic, original styles. They do not copy any company's certificate; each organisation adds its own logo and name.
+- **Invitations**: Nikkah, Barat, Shaadi, Walima, Mehndi, Dholki and engagement designs, with original vector florals, arches, drapes, lanterns, chandeliers and an illustrated bride and groom. Upload your own photo to replace the illustration. Urdu and Arabic text is drawn right to left with the Amiri and Noto Nastaliq Urdu fonts. Great Vibes and Cormorant are available for script and serif headings.
+- **Print**: from the designer, print presets offer an exact-size PDF or several copies on an A4 or Letter sheet with crop marks (`services/print-pdf.ts`, `domain/imposition.ts`). PNG, JPEG and WebP export work as in Banner Studio.
+- **How templates work**: each template is a function that turns size and content into banner layers (`templates/engine.ts`). Families combine layouts with colour palettes (`templates/palettes.ts`). Decorations are generated as SVG and rasterised to PNG in the browser (`domain/ornaments*.ts`, `domain/couple.ts`). Text is measured with the same renderer used for export (`buildMeasured`), so wrapping in the preview matches the final design. Menus balance sections across columns and scale to fit; posts and posters shrink their text blocks until they fit around stickers and QR codes. Nothing is downloaded from the internet.
+- **Originality**: all templates and illustrations are original. No third-party design, artwork or brand identity is reproduced.
+
+### Designer multi-select and bulk editing
+The Banner Studio designer, which is also used by every design studio, edits several layers at once (`src/features/banners/canvas/selection.ts`, `components/multi-properties.tsx`).
+
+- **Selecting**: Shift- or Ctrl-click on the canvas or in the Layers panel adds or removes a layer. Dragging on an empty part of the canvas draws a selection box, which picks visible, unlocked layers. **Ctrl+A** selects every visible, unlocked layer and **Escape** clears the selection. The canvas outlines the whole group and shows "N selected".
+- **Moving**: drag any selected layer to move the group (locked layers stay put). Arrow keys nudge by 1 px and Shift+arrow by 10 px.
+- **Arranging**: align left, centre, right, top, middle or bottom to the selection or to the canvas. Distribute horizontally or vertically with equal gaps (three or more layers). Match width or height to the first selected layer. Bring the group to the front or send it to the back while keeping its internal order.
+- **Bulk properties**: change font, size, weight, bold, italic, text colour and alignment for all selected text, fill and line colours for shapes, and opacity, lock and visibility for every selected layer at once. Values that differ show as *Mixed*. Each bulk change is grouped into one undo step.
+- **Clipboard**: Ctrl+C / Ctrl+V copy and paste the whole group, Ctrl+D duplicates it, and Delete removes it.
+- Font sizes are clamped to the schema's 4–800 px range, so large print presets such as the 18 × 24 in poster always produce a valid design.
+
 ### Smart Data Import & Insights (`/data-import/`)
 A guided, local-only workflow for employee lists, CRM leads, sales reports and other spreadsheets: **Upload → Profile → Map columns → Review & clean → Analyse → Import**.
 
@@ -225,7 +277,9 @@ src/
     resume/               schemas, services (operations, quality, pdf), templates (paginator + CSS), components
     tools/                transformations (pure functions), registry, components (shell, panes, custom tools), workers
     notes/                schema/repository and components
-    banners/              schema, canvas (renderer, geometry, export), templates, services (assets), components
+    banners/              schema, canvas (renderer, geometry, selection, export), templates, services (assets), components
+    invoices/             Invoice Studio: schemas/, domain/ (calc, smart, templates, brand), services/ (print, images), components/
+    cards/                Card, Certificate, Menu and Marketing studios: domain/ (content, ornaments, couple, imposition), templates/ (engine and families), services/ (build, bulk, print-pdf), components/
     data/                 Smart Data Import: domain/ (parse, values, profile, transform, aggregate, export), schemas/, components/
     writer/               Writer: domain/ (content, docx-import, docx-export, pdf-export), schemas/, components/ (Tiptap editor)
     sheets/               Sheets: domain/ (address, model, values, formula/, ops, io, charts, merge), schemas/, components/
@@ -238,7 +292,7 @@ src/
     export/               downloads, safe filenames, image helpers
   styles/                 font loading
 tests/
-  unit/                   pure logic: transformations, storage, resume, banners, library
+  unit/                   pure logic: transformations, storage, resume, banners, invoices, design studios, library
   integration/            React components with in-memory storage
   e2e/                    Playwright journeys against the production build
 ```
@@ -248,8 +302,9 @@ Key decisions:
 - **Design tokens** live as CSS variables in `src/app/globals.css` (light and dark), exposed to Tailwind v4 through `@theme`. Components use semantic tokens (`bg-surface`, `text-muted-foreground`, `ring`…), never ad-hoc colours. The palette is soft neutral surfaces, an indigo/violet primary (`--primary`, `--brand-gradient`, used sparingly for the logo and key accents) and a deep navy navigation (`--nav-*` tokens: `bg-nav-bg`, `text-nav-fg`, `bg-nav-active`…). Motion uses the `--duration-*` tokens and is switched off by the OS "reduce motion" setting or the in-app Reduce motion preference.
 - **App shell** (`components/layout/app-shell.tsx`): a collapsible, grouped navy sidebar (groups come from `config/navigation.ts`, also used by the command palette), a mobile drawer, and a top bar with route breadcrumbs (`components/navigation/breadcrumbs.tsx`, built from the route and the tool registry), search / command palette (Ctrl+K) and the theme toggle. Brand images (favicon, app icons, OG image) are generated from `scripts/brand/logo.svg` with `npm run brand`.
 - **Storage subsystem.** Repositories talk to a `StorageAdapter` interface, not to IndexedDB directly. Every read is validated with Zod and migrated through versioned migrations; records that can't be read are moved to a *quarantine* store (downloadable from My Documents) instead of being silently deleted. Duplicate IDs are prevented, quota errors get friendly messages, and if IndexedDB is unavailable the app falls back to an in-memory adapter and shows a warning everywhere. Changes are broadcast to other tabs.
-- **Documents are versioned** (`schemaVersion`, `kind`) and share a backup envelope (`atlas-workspace-backup`, v1). Kinds: resume, note, banner, snippet, dataset, workbook and document. IndexedDB is at version 5: upgrades only add stores (`datasets` in v2, `workbooks` in v3, `documents` in v4, `intelligence` in v5), and backups made before those existed still import.
-- **Pure domain logic** (text/JSON transformations, resume operations, pagination, banner geometry) is separated from React so it can be unit-tested directly.
+- **Documents are versioned** (`schemaVersion`, `kind`) and share a backup envelope (`atlas-workspace-backup`, v1). Kinds: resume, note, banner, snippet, dataset, workbook, document and invoice. IndexedDB is at version 6: upgrades only add stores (`datasets` in v2, `workbooks` in v3, `documents` in v4, `intelligence` in v5, `invoices` in v6), and backups made before those existed still import. A tab still open on an older version can delay the upgrade; closing other Toolnest tabs lets it finish.
+- **Pure domain logic** (text/JSON transformations, resume operations, pagination, banner geometry, multi-selection, invoice totals, card content and print imposition) is separated from React so it can be unit-tested directly.
+- **Templates are data on one engine.** Card, certificate, menu and marketing templates produce ordinary Banner Studio layers, so the designer, export, backups and Intelligence work for them with no special cases. Studio designs are stored as banner documents. Invoices have their own schema and store because they hold structured billing data.
 - **Security**: user HTML is rendered only in `sandbox=""` iframes with a restrictive CSP (no scripts, no network by default); Markdown is sanitised with DOMPurify; JSONPath filters are parsed, never evaluated; regexes run in a terminable worker.
 
 ## Testing
@@ -258,7 +313,10 @@ Key decisions:
 npm test                # Unit and integration tests; see Audit Report for actual run counts
 npm run build && npm run test:e2e   # Browser journeys against the production export
 npm run test:mutation   # Stryker mutation testing (see below)
+npm run test:mutation:studios   # Mutation testing for the Invoice and design studio domain logic
 ```
+
+On Windows, run Vitest from the drive path with an uppercase letter (`E:\atlas-workspace`). Started from a lower-case or Git Bash path (`/e/...`), Vitest can fail with "failed to find the current suite".
 
 - **Unit**: every text transformation (Unicode, punctuation, acronyms), JSON parsing with line/column errors, CSV/YAML round-trips, JSONPath, JSON diff, colours, hashes against known vectors, JWT, UUID, time zones, XML, minifiers; repository CRUD on IndexedDB and the in-memory adapter, migrations, quarantine, import strategies and quota errors; resume operations, template switching without data loss, malformed import rejection, date formatting, filenames, quality checks and the paginator; banner text layout, hit-testing, snapping, resizing, cropping, templates for every preset, and resume→banner mapping; full backup round-trips including images.
 - **Integration**: transform tools, snippets, the notepad lifecycle (create → autosave → search → trash → restore), form validation, live collections, theming, the command palette and confirm dialogs.
@@ -268,7 +326,8 @@ npm run test:mutation   # Stryker mutation testing (see below)
 - **Document conversion toolkit**: unit tests for every converter on generated real files (DOCX, PDF, XLSX, CSV) reopened with independent parsers, ZIP-bomb/path-traversal/encrypted-archive rejection, misleading extensions, formula injection, hostile HTML in DOCX, file inspection; integration tests for upload → convert → download flows, errors, repeated clicks and cleanup; Playwright journeys for each tool, invalid files, no external requests, and 360/768 px layouts.
 - **Sheets**: 95 formula-engine tests with known answers (operators, precedence, every function, errors, circular references, unsupported functions with cached values, 20,000-formula recalculation), editing operations (references shifting on copy/insert/delete, sort, filters, find & replace, sheets), import/export round trips (XLSX/CSV/PDF, IDs, Unicode, dates, formats, ZIP bombs, row limits), storage (validation, recovery, backups, IndexedDB v2→v3 upgrade); integration tests for keyboard editing, recalculation, autosave, restore and save failures; Playwright journeys for formulas, formatting, sheets, copy/paste, filters, charts, reload, exports, import, keyboard-only use, a 20,000-row stress test and 375/768 px layouts.
 - **Writer**: sanitizer tests (unsafe links, remote/SVG images, unknown elements, size and depth limits), word/character counts, DOCX round trips (structure, formatting XML, page setup, header/footer fields), the import report for tracked changes, comments, fields, text boxes, columns, embedded objects and macros, malformed and ZIP-bomb files, PDF export read back page by page (text, header, page numbers, orientation, first-page option), storage and backups; integration tests with the real Tiptap editor (toolbar formatting, tables, image resizing, links, find & replace, autosave, failed saves and draft recovery, damaged records, paste sanitizing, image validation); Playwright journeys for writing, tables, images, links, find & replace, reload, DOCX/PDF/TXT exports, import with its report, bad files, keyboard-only editing and 375/768 px layouts.
-- **Mutation testing**: `stryker.config.json` uses the Vitest runner; with this repository's Vitest 5 setup that runner did not activate mutants, so `stryker.command.config.json` (command runner, `npx stryker run stryker.command.config.json`) is the configuration that produces real scores. See the report in `reports/mutation/` after a run.
+- **Invoice Studio and design studios**: `invoices.test.ts` (totals, tax buckets, discounts, conversions, numbering, stats, CSV, readiness, brand colours and schema fallbacks), `studios-domain.test.ts` and `design-studios.test.ts` (content defaults, vCards, safe map links, sequential IDs, recipient parsing, imposition, menu column balancing and behaviour of each studio), `cards.test.ts` (every template builds a valid design at every supported size, catalogue minimums per category, ornaments and QR placement), `selection.test.ts` (selection, marquee, align, distribute, match size, mixed values, group reorder and the font size clamp) and `menu.test.tsx` (the dropdown `asChild` regression).
+- **Mutation testing**: `stryker.config.json` uses the Vitest runner; with this repository's Vitest 5 setup that runner did not activate mutants, so `stryker.command.config.json` (command runner, `npx stryker run stryker.command.config.json`) is the configuration that produces real scores. See the report in `reports/mutation/` after a run. `stryker.studios.config.json` uses the same command runner with `vitest.studios-mutation.config.mts` (Node environment) to mutate the invoice and design studio domain modules; it writes `reports/mutation/studios.json` and `studios.html`.
 
 ## Privacy and storage limitations
 
@@ -475,7 +534,7 @@ Automatic agent-file generation is disabled with `agentRules: false`; version-ma
 
 > Generated from the source registries by `npm run docs:catalog`. Do not edit by hand.
 
-**113 tools** in 7 categories · **43 resume templates** · **29 banner templates** · **11 banner sizes**
+**113 tools** in 7 categories · **43 resume templates** · **20 invoice templates** · **523 design studio templates** · **29 banner templates** · **26 canvas sizes**
 
 Everything runs in the browser. Nothing is uploaded.
 
@@ -493,6 +552,8 @@ Everything runs in the browser. Nothing is uploaded.
 - [Resume templates](#resume-templates)
 - [Banner templates](#banner-templates)
 - [Banner sizes](#banner-sizes)
+- [Invoice templates](#invoice-templates)
+- [Design studio templates](#design-studio-templates)
 - [Notepad & Code editor](#notepad--code-editor)
 - [Smart Data Import & Insights](#smart-data-import--insights)
 - [Sheets](#sheets)
@@ -797,6 +858,650 @@ Every template is made of editable elements (text, shapes, lines) and adapts to 
 | Instagram story | Instagram | 1080 × 1920 | Profile & controls; Reply bar |
 | Website hero banner | Web | 1920 × 640 | — |
 | Link preview (Open Graph) | Web | 1200 × 630 | — |
+| Business card (3.5 × 2 in) | Print | 1050 × 600 | Standard US/Pakistan size. Keep text inside the dashed safe area. |
+| Business card (85 × 55 mm) | Print | 1004 × 650 | Standard European size. |
+| Business card, vertical (2 × 3.5 in) | Print | 600 × 1050 | Print safe area (3 mm) |
+| Invitation card (5 × 7 in) | Print | 1500 × 2100 | The classic wedding and Nikkah invitation size. |
+| Invitation card (A5) | Print | 1748 × 2480 | Print safe area (3 mm) |
+| Square invitation (5.5 in) | Print | 1650 × 1650 | Print safe area (3 mm) |
+| Save the date / greeting (4 × 6 in) | Print | 1200 × 1800 | Print safe area (3 mm) |
+| Digital invitation (WhatsApp, phone) | Digital | 1080 × 1920 | Sized for sharing on WhatsApp and Instagram stories. |
+| Certificate (A4 landscape) | Print | 3508 × 2480 | Print at 100% on A4. Keep text inside the safe area. |
+| Certificate (US Letter landscape) | Print | 3300 × 2550 | Print safe area (3 mm) |
+| Menu (A4) | Print | 2480 × 3508 | Print safe area (3 mm) |
+| Menu (DL, tall) | Print | 1169 × 2480 | Slim table menu, 3 per A4 sheet. |
+| Digital menu board (TV, 1080p) | Digital | 1920 × 1080 | For screens above the counter. |
+| Poster / flyer (A4) | Print | 2480 × 3508 | Print safe area (3 mm) |
+| Poster (18 × 24 in) | Print | 2700 × 3600 | 150 DPI, sized for large prints viewed from a distance. |
+
+### Invoice templates
+
+20 templates at `/invoices/`, in 5 styles. Every template supports invoices, quotations, receipts and proforma invoices, any brand colour, a logo, a signature and a payment QR.
+
+| Template | Style | Description |
+| --- | --- | --- |
+| **Modern** | Modern | Accent band and soft summary panel |
+| **Classic** | Professional | Serif, double rule, timeless |
+| **Minimal** | Minimal | Quiet, airy and monochrome |
+| **Bold** | Bold | Full-colour statement header |
+| **Executive** | Elegant | Letterhead with Playfair headings |
+| **Corporate** | Professional | Brand stripes and boxed totals |
+| **Sidebar** | Modern | Coloured side panel with your details |
+| **Studio** | Minimal | Centred logo, gallery-like calm |
+| **Geometric** | Modern | Layered corner shapes, striped rows |
+| **Split** | Bold | Half-and-half header with amount due |
+| **Aurora** | Modern | Soft gradient wash, rounded cards |
+| **Midnight** | Bold | Dark header with glowing accent |
+| **Luxe** | Elegant | Gold frame and display serif |
+| **Developer** | Minimal | Monospace, precise and technical |
+| **Swiss** | Bold | Huge type, grid and accent rule |
+| **Ledger** | Professional | Accountant-style gridded table |
+| **Retail** | Professional | Shop-friendly band and striped rows |
+| **Fresh** | Modern | Friendly rounded layout, cards |
+| **Heritage** | Elegant | Framed serif page with ruled lines |
+| **Contractor** | Bold | Stripes, strong table and dark total |
+
+### Design studio templates
+
+523 templates built on the Banner Studio canvas engine, so every layer stays editable after the quick-fill step. Each opens with realistic sample content.
+
+| Category | Studio | Templates | Occasions |
+| --- | --- | --- | --- |
+| **Business cards** | `/cards/` | 66 | Landscape (55), Vertical (5) |
+| **Wedding & Shaadi** | `/cards/` | 129 | Nikkah (27), Barat (21), Shaadi (21), Walima (21), Dholki (6), Engagement (6), Mehndi (6), Reception (6), Save the Date (6) |
+| **Eid & Ramadan** | `/cards/` | 54 | Eid ul Adha (7), Eid ul Fitr (7), Iftar (7), Ramadan (7), Aqiqah (6), Hajj Mubarak (6), Milad (6), Quran Khwani (6) |
+| **Birthdays** | `/cards/` | 56 | 18th Birthday (6), 1st Birthday (6), 21st Birthday (6), Birthday Party (6), Sweet 16 (6), 30th Birthday (5), 40th Birthday (5), 50th Birthday (5), Kids Party (5), Surprise Party (5) |
+| **Celebrations** | `/cards/` | 54 | Baby Shower (6), Gender Reveal (6), Anniversary (5), Bridal Shower (5), Dinner Invitation (5), Farewell (5), Graduation (5), Housewarming (5), Retirement (5), Thank You (5) |
+| **Certificates** | `/certificates/` | 48 | Achievement (6), Appreciation (6), Course Completion (6), Employee of the Month (5), Excellence Award (5), Internship (5), Participation (5), Professional Training (5), Workshop (5) |
+| **Restaurant menus** | `/menus/` | 36 | BBQ & Grill (6), Café (6), Chinese (6), Desi (6), Desserts (6), Pizza (6) |
+| **Social posts** | `/marketing/` | 40 | Black Friday (4), Course Launch (4), Eid Sale (4), Event (4), Grand Opening (4), Hiring (4), New Arrival (4), Restaurant Deal (4), Sale (4), Webinar (4) |
+| **Posters & flyers** | `/marketing/` | 40 | Black Friday (4), Course Launch (4), Eid Sale (4), Event (4), Grand Opening (4), Hiring (4), New Arrival (4), Restaurant Deal (4), Sale (4), Webinar (4) |
+
+<details><summary><strong>Business cards</strong> (66)</summary>
+
+| Template | Occasion | Default size | Other sizes |
+| --- | --- | --- | --- |
+| Luxe Noir | — | Business card (3.5 × 2 in) (1050×600) | — |
+| Corporate | — | Business card (3.5 × 2 in) (1050×600) | — |
+| Paper Minimal | — | Business card (85 × 55 mm) (1004×650) | — |
+| Neon Gradient | — | Business card (3.5 × 2 in) (1050×600) | — |
+| Emerald QR | — | Business card (3.5 × 2 in) (1050×600) | — |
+| Vertical Mono | — | Business card, vertical (2 × 3.5 in) (600×1050) | — |
+| Noir Gold Edge | Landscape | Business card (3.5 × 2 in) (1050×600) | — |
+| Slate Orange Side Panel | Landscape | Business card (3.5 × 2 in) (1050×600) | — |
+| Rose Gold Editorial | Landscape | Business card (85 × 55 mm) (1004×650) | — |
+| Neon Violet Centre Stage | Landscape | Business card (3.5 × 2 in) (1050×600) | — |
+| Charcoal Lime Scan Panel | Landscape | Business card (3.5 × 2 in) (1050×600) | — |
+| Corporate Blue Logo Centre | Landscape | Business card (85 × 55 mm) (1004×650) | — |
+| Burgundy Cream Footer Stripe | Landscape | Business card (3.5 × 2 in) (1050×600) | — |
+| Sky Fresh Orb | Landscape | Business card (3.5 × 2 in) (1050×600) | — |
+| Emerald Mint Tech Grid | Landscape | Business card (85 × 55 mm) (1004×650) | — |
+| Navy Silver Classic Border | Landscape | Business card (3.5 × 2 in) (1050×600) | — |
+| Paper & Ink Split Block | Landscape | Business card (3.5 × 2 in) (1050×600) | — |
+| Teal Coral Vertical | Vertical | Business card, vertical (2 × 3.5 in) (600×1050) | — |
+| Neon Violet Edge | Landscape | Business card (3.5 × 2 in) (1050×600) | — |
+| Charcoal Lime Side Panel | Landscape | Business card (3.5 × 2 in) (1050×600) | — |
+| Corporate Blue Editorial | Landscape | Business card (85 × 55 mm) (1004×650) | — |
+| Burgundy Cream Centre Stage | Landscape | Business card (3.5 × 2 in) (1050×600) | — |
+| Sky Fresh Scan Panel | Landscape | Business card (3.5 × 2 in) (1050×600) | — |
+| Emerald Mint Logo Centre | Landscape | Business card (85 × 55 mm) (1004×650) | — |
+| Navy Silver Footer Stripe | Landscape | Business card (3.5 × 2 in) (1050×600) | — |
+| Paper & Ink Orb | Landscape | Business card (3.5 × 2 in) (1050×600) | — |
+| Teal Coral Tech Grid | Landscape | Business card (85 × 55 mm) (1004×650) | — |
+| Noir Gold Classic Border | Landscape | Business card (3.5 × 2 in) (1050×600) | — |
+| Slate Orange Split Block | Landscape | Business card (3.5 × 2 in) (1050×600) | — |
+| Rose Gold Vertical | Vertical | Business card, vertical (2 × 3.5 in) (600×1050) | — |
+| Burgundy Cream Edge | Landscape | Business card (3.5 × 2 in) (1050×600) | — |
+| Sky Fresh Side Panel | Landscape | Business card (3.5 × 2 in) (1050×600) | — |
+| Emerald Mint Editorial | Landscape | Business card (85 × 55 mm) (1004×650) | — |
+| Navy Silver Centre Stage | Landscape | Business card (3.5 × 2 in) (1050×600) | — |
+| Paper & Ink Scan Panel | Landscape | Business card (3.5 × 2 in) (1050×600) | — |
+| Teal Coral Logo Centre | Landscape | Business card (85 × 55 mm) (1004×650) | — |
+| Noir Gold Footer Stripe | Landscape | Business card (3.5 × 2 in) (1050×600) | — |
+| Slate Orange Orb | Landscape | Business card (3.5 × 2 in) (1050×600) | — |
+| Rose Gold Tech Grid | Landscape | Business card (85 × 55 mm) (1004×650) | — |
+| Neon Violet Classic Border | Landscape | Business card (3.5 × 2 in) (1050×600) | — |
+| Charcoal Lime Split Block | Landscape | Business card (3.5 × 2 in) (1050×600) | — |
+| Corporate Blue Vertical | Vertical | Business card, vertical (2 × 3.5 in) (600×1050) | — |
+| Navy Silver Edge | Landscape | Business card (3.5 × 2 in) (1050×600) | — |
+| Paper & Ink Side Panel | Landscape | Business card (3.5 × 2 in) (1050×600) | — |
+| Teal Coral Editorial | Landscape | Business card (85 × 55 mm) (1004×650) | — |
+| Noir Gold Centre Stage | Landscape | Business card (3.5 × 2 in) (1050×600) | — |
+| Slate Orange Scan Panel | Landscape | Business card (3.5 × 2 in) (1050×600) | — |
+| Rose Gold Logo Centre | Landscape | Business card (85 × 55 mm) (1004×650) | — |
+| Neon Violet Footer Stripe | Landscape | Business card (3.5 × 2 in) (1050×600) | — |
+| Charcoal Lime Orb | Landscape | Business card (3.5 × 2 in) (1050×600) | — |
+| Corporate Blue Tech Grid | Landscape | Business card (85 × 55 mm) (1004×650) | — |
+| Burgundy Cream Classic Border | Landscape | Business card (3.5 × 2 in) (1050×600) | — |
+| Sky Fresh Split Block | Landscape | Business card (3.5 × 2 in) (1050×600) | — |
+| Emerald Mint Vertical | Vertical | Business card, vertical (2 × 3.5 in) (600×1050) | — |
+| Noir Gold Side Panel | Landscape | Business card (3.5 × 2 in) (1050×600) | — |
+| Noir Gold Editorial | Landscape | Business card (85 × 55 mm) (1004×650) | — |
+| Noir Gold Scan Panel | Landscape | Business card (3.5 × 2 in) (1050×600) | — |
+| Noir Gold Logo Centre | Landscape | Business card (85 × 55 mm) (1004×650) | — |
+| Noir Gold Orb | Landscape | Business card (3.5 × 2 in) (1050×600) | — |
+| Noir Gold Tech Grid | Landscape | Business card (85 × 55 mm) (1004×650) | — |
+| Noir Gold Split Block | Landscape | Business card (3.5 × 2 in) (1050×600) | — |
+| Noir Gold Vertical | Vertical | Business card, vertical (2 × 3.5 in) (600×1050) | — |
+| Corporate Blue Edge | Landscape | Business card (3.5 × 2 in) (1050×600) | — |
+| Corporate Blue Side Panel | Landscape | Business card (3.5 × 2 in) (1050×600) | — |
+| Corporate Blue Centre Stage | Landscape | Business card (3.5 × 2 in) (1050×600) | — |
+| Corporate Blue Scan Panel | Landscape | Business card (3.5 × 2 in) (1050×600) | — |
+
+</details>
+
+<details><summary><strong>Wedding & Shaadi</strong> (129)</summary>
+
+| Template | Occasion | Default size | Other sizes |
+| --- | --- | --- | --- |
+| Ivory Gold Rose Border Nikah | Nikkah | Invitation card (5 × 7 in) (1500×2100) | — |
+| Ivory Gold Floral Palace | Walima | Invitation card (5 × 7 in) (1500×2100) | — |
+| Ivory Gold Nikah Classic | Barat | Invitation card (5 × 7 in) (1500×2100) | — |
+| Ivory Gold Rose Arch Nikah | Shaadi | Invitation card (5 × 7 in) (1500×2100) | — |
+| Ivory Gold Palace Nikah | Nikkah | Invitation card (5 × 7 in) (1500×2100) | — |
+| Maroon Velvet Rose Border Nikah | Walima | Invitation card (5 × 7 in) (1500×2100) | — |
+| Maroon Velvet Floral Palace | Barat | Invitation card (5 × 7 in) (1500×2100) | — |
+| Maroon Velvet Nikah Classic | Shaadi | Invitation card (5 × 7 in) (1500×2100) | — |
+| Maroon Velvet Rose Arch Nikah | Nikkah | Invitation card (5 × 7 in) (1500×2100) | — |
+| Maroon Velvet Palace Nikah | Walima | Invitation card (5 × 7 in) (1500×2100) | — |
+| Blush Rose Rose Border Nikah | Barat | Invitation card (5 × 7 in) (1500×2100) | — |
+| Blush Rose Floral Palace | Shaadi | Invitation card (5 × 7 in) (1500×2100) | — |
+| Blush Rose Nikah Classic | Nikkah | Invitation card (5 × 7 in) (1500×2100) | — |
+| Blush Rose Rose Arch Nikah | Walima | Invitation card (5 × 7 in) (1500×2100) | — |
+| Blush Rose Palace Nikah | Barat | Invitation card (5 × 7 in) (1500×2100) | — |
+| Emerald Gold Rose Border Nikah | Shaadi | Invitation card (5 × 7 in) (1500×2100) | — |
+| Emerald Gold Floral Palace | Nikkah | Invitation card (5 × 7 in) (1500×2100) | — |
+| Emerald Gold Nikah Classic | Walima | Invitation card (5 × 7 in) (1500×2100) | — |
+| Emerald Gold Rose Arch Nikah | Barat | Invitation card (5 × 7 in) (1500×2100) | — |
+| Emerald Gold Palace Nikah | Shaadi | Invitation card (5 × 7 in) (1500×2100) | — |
+| Lilac Silver Rose Border Nikah | Nikkah | Invitation card (5 × 7 in) (1500×2100) | — |
+| Lilac Silver Floral Palace | Walima | Invitation card (5 × 7 in) (1500×2100) | — |
+| Lilac Silver Nikah Classic | Barat | Invitation card (5 × 7 in) (1500×2100) | — |
+| Lilac Silver Rose Arch Nikah | Shaadi | Invitation card (5 × 7 in) (1500×2100) | — |
+| Lilac Silver Palace Nikah | Nikkah | Invitation card (5 × 7 in) (1500×2100) | — |
+| Sage Cream Rose Border Nikah | Walima | Invitation card (5 × 7 in) (1500×2100) | — |
+| Sage Cream Floral Palace | Barat | Invitation card (5 × 7 in) (1500×2100) | — |
+| Sage Cream Nikah Classic | Shaadi | Invitation card (5 × 7 in) (1500×2100) | — |
+| Sage Cream Rose Arch Nikah | Nikkah | Invitation card (5 × 7 in) (1500×2100) | — |
+| Sage Cream Palace Nikah | Walima | Invitation card (5 × 7 in) (1500×2100) | — |
+| Midnight Navy Rose Border Nikah | Barat | Invitation card (5 × 7 in) (1500×2100) | — |
+| Midnight Navy Floral Palace | Shaadi | Invitation card (5 × 7 in) (1500×2100) | — |
+| Midnight Navy Nikah Classic | Nikkah | Invitation card (5 × 7 in) (1500×2100) | — |
+| Midnight Navy Rose Arch Nikah | Walima | Invitation card (5 × 7 in) (1500×2100) | — |
+| Midnight Navy Palace Nikah | Barat | Invitation card (5 × 7 in) (1500×2100) | — |
+| Champagne Rose Border Nikah | Shaadi | Invitation card (5 × 7 in) (1500×2100) | — |
+| Champagne Floral Palace | Nikkah | Invitation card (5 × 7 in) (1500×2100) | — |
+| Champagne Nikah Classic | Walima | Invitation card (5 × 7 in) (1500×2100) | — |
+| Champagne Rose Arch Nikah | Barat | Invitation card (5 × 7 in) (1500×2100) | — |
+| Champagne Palace Nikah | Shaadi | Invitation card (5 × 7 in) (1500×2100) | — |
+| Burgundy Rose Rose Border Nikah | Nikkah | Invitation card (5 × 7 in) (1500×2100) | — |
+| Burgundy Rose Floral Palace | Walima | Invitation card (5 × 7 in) (1500×2100) | — |
+| Burgundy Rose Nikah Classic | Barat | Invitation card (5 × 7 in) (1500×2100) | — |
+| Burgundy Rose Rose Arch Nikah | Shaadi | Invitation card (5 × 7 in) (1500×2100) | — |
+| Burgundy Rose Palace Nikah | Nikkah | Invitation card (5 × 7 in) (1500×2100) | — |
+| Peach Terracotta Rose Border Nikah | Walima | Invitation card (5 × 7 in) (1500×2100) | — |
+| Peach Terracotta Floral Palace | Barat | Invitation card (5 × 7 in) (1500×2100) | — |
+| Peach Terracotta Nikah Classic | Shaadi | Invitation card (5 × 7 in) (1500×2100) | — |
+| Peach Terracotta Rose Arch Nikah | Nikkah | Invitation card (5 × 7 in) (1500×2100) | — |
+| Peach Terracotta Palace Nikah | Walima | Invitation card (5 × 7 in) (1500×2100) | — |
+| Mint Gold Rose Border Nikah | Barat | Invitation card (5 × 7 in) (1500×2100) | — |
+| Mint Gold Floral Palace | Shaadi | Invitation card (5 × 7 in) (1500×2100) | — |
+| Mint Gold Nikah Classic | Nikkah | Invitation card (5 × 7 in) (1500×2100) | — |
+| Mint Gold Rose Arch Nikah | Walima | Invitation card (5 × 7 in) (1500×2100) | — |
+| Mint Gold Palace Nikah | Barat | Invitation card (5 × 7 in) (1500×2100) | — |
+| Midnight Plum Rose Border Nikah | Shaadi | Invitation card (5 × 7 in) (1500×2100) | — |
+| Midnight Plum Floral Palace | Nikkah | Invitation card (5 × 7 in) (1500×2100) | — |
+| Midnight Plum Nikah Classic | Walima | Invitation card (5 × 7 in) (1500×2100) | — |
+| Midnight Plum Rose Arch Nikah | Barat | Invitation card (5 × 7 in) (1500×2100) | — |
+| Midnight Plum Palace Nikah | Shaadi | Invitation card (5 × 7 in) (1500×2100) | — |
+| Nikkah Emerald | — | Invitation card (5 × 7 in) (1500×2100) | — |
+| Nikkah Ivory | — | Invitation card (5 × 7 in) (1500×2100) | — |
+| Royal Shaadi | — | Invitation card (5 × 7 in) (1500×2100) | — |
+| Floral Blush | — | Invitation card (5 × 7 in) (1500×2100) | — |
+| Mehndi Marigold | — | Invitation card (5 × 7 in) (1500×2100) | — |
+| Walima Navy | — | Invitation card (5 × 7 in) (1500×2100) | — |
+| Modern Minimal | — | Invitation card (A5) (1748×2480) | — |
+| Save the Date | — | Save the date / greeting (4 × 6 in) (1200×1800) | — |
+| Nikkah for WhatsApp | — | Digital invitation (WhatsApp, phone) (1080×1920) | — |
+| Ivory Gold Mihrab | Nikkah | Invitation card (5 × 7 in) (1500×2100) | — |
+| Sage Cream Rose Garden | Shaadi | Invitation card (5 × 7 in) (1500×2100) | — |
+| Mint Gold Floral Garland | Mehndi | Invitation card (5 × 7 in) (1500×2100) | — |
+| Emerald Gold Royal Drapes | Barat | Invitation card (5 × 7 in) (1500×2100) | — |
+| Burgundy Rose Floral Arch | Walima | Invitation card (5 × 7 in) (1500×2100) | — |
+| Maroon Velvet Mughal Frame | Nikkah | Invitation card (5 × 7 in) (1500×2100) | — |
+| Midnight Navy Portrait Garland | Engagement | Invitation card (5 × 7 in) (1500×2100) | — |
+| Midnight Plum Watercolour | Save the Date | Invitation card (5 × 7 in) (1500×2100) | — |
+| Lilac Silver Eucalyptus | Dholki | Invitation card (5 × 7 in) (1500×2100) | — |
+| Peach Terracotta Night Skyline | Reception | Invitation card (5 × 7 in) (1500×2100) | — |
+| Blush Rose Cameo Roses | Nikkah | Invitation card (5 × 7 in) (1500×2100) | — |
+| Mint Gold Mihrab | Shaadi | Invitation card (5 × 7 in) (1500×2100) | — |
+| Emerald Gold Rose Garden | Mehndi | Invitation card (5 × 7 in) (1500×2100) | — |
+| Burgundy Rose Floral Garland | Barat | Invitation card (5 × 7 in) (1500×2100) | — |
+| Maroon Velvet Royal Drapes | Walima | Invitation card (5 × 7 in) (1500×2100) | — |
+| Midnight Navy Floral Arch | Nikkah | Invitation card (5 × 7 in) (1500×2100) | — |
+| Midnight Plum Mughal Frame | Engagement | Invitation card (5 × 7 in) (1500×2100) | — |
+| Lilac Silver Portrait Garland | Save the Date | Invitation card (5 × 7 in) (1500×2100) | — |
+| Peach Terracotta Watercolour | Dholki | Invitation card (5 × 7 in) (1500×2100) | — |
+| Blush Rose Eucalyptus | Reception | Invitation card (5 × 7 in) (1500×2100) | — |
+| Champagne Night Skyline | Nikkah | Invitation card (5 × 7 in) (1500×2100) | — |
+| Ivory Gold Cameo Roses | Shaadi | Invitation card (5 × 7 in) (1500×2100) | — |
+| Burgundy Rose Mihrab | Mehndi | Invitation card (5 × 7 in) (1500×2100) | — |
+| Maroon Velvet Rose Garden | Barat | Invitation card (5 × 7 in) (1500×2100) | — |
+| Midnight Navy Floral Garland | Walima | Invitation card (5 × 7 in) (1500×2100) | — |
+| Midnight Plum Royal Drapes | Nikkah | Invitation card (5 × 7 in) (1500×2100) | — |
+| Lilac Silver Floral Arch | Engagement | Invitation card (5 × 7 in) (1500×2100) | — |
+| Peach Terracotta Mughal Frame | Save the Date | Invitation card (5 × 7 in) (1500×2100) | — |
+| Blush Rose Portrait Garland | Dholki | Invitation card (5 × 7 in) (1500×2100) | — |
+| Champagne Watercolour | Reception | Invitation card (5 × 7 in) (1500×2100) | — |
+| Ivory Gold Eucalyptus | Nikkah | Invitation card (5 × 7 in) (1500×2100) | — |
+| Sage Cream Night Skyline | Shaadi | Invitation card (5 × 7 in) (1500×2100) | — |
+| Mint Gold Cameo Roses | Mehndi | Invitation card (5 × 7 in) (1500×2100) | — |
+| Midnight Navy Mihrab | Barat | Invitation card (5 × 7 in) (1500×2100) | — |
+| Midnight Plum Rose Garden | Walima | Invitation card (5 × 7 in) (1500×2100) | — |
+| Lilac Silver Floral Garland | Nikkah | Invitation card (5 × 7 in) (1500×2100) | — |
+| Peach Terracotta Royal Drapes | Engagement | Invitation card (5 × 7 in) (1500×2100) | — |
+| Blush Rose Floral Arch | Save the Date | Invitation card (5 × 7 in) (1500×2100) | — |
+| Champagne Mughal Frame | Dholki | Invitation card (5 × 7 in) (1500×2100) | — |
+| Ivory Gold Portrait Garland | Reception | Invitation card (5 × 7 in) (1500×2100) | — |
+| Sage Cream Watercolour | Nikkah | Invitation card (5 × 7 in) (1500×2100) | — |
+| Mint Gold Eucalyptus | Shaadi | Invitation card (5 × 7 in) (1500×2100) | — |
+| Emerald Gold Night Skyline | Mehndi | Invitation card (5 × 7 in) (1500×2100) | — |
+| Burgundy Rose Cameo Roses | Barat | Invitation card (5 × 7 in) (1500×2100) | — |
+| Lilac Silver Mihrab | Walima | Invitation card (5 × 7 in) (1500×2100) | — |
+| Peach Terracotta Rose Garden | Nikkah | Invitation card (5 × 7 in) (1500×2100) | — |
+| Blush Rose Floral Garland | Engagement | Invitation card (5 × 7 in) (1500×2100) | — |
+| Champagne Royal Drapes | Save the Date | Invitation card (5 × 7 in) (1500×2100) | — |
+| Ivory Gold Floral Arch | Dholki | Invitation card (5 × 7 in) (1500×2100) | — |
+| Sage Cream Mughal Frame | Reception | Invitation card (5 × 7 in) (1500×2100) | — |
+| Mint Gold Portrait Garland | Nikkah | Invitation card (5 × 7 in) (1500×2100) | — |
+| Emerald Gold Watercolour | Shaadi | Invitation card (5 × 7 in) (1500×2100) | — |
+| Burgundy Rose Eucalyptus | Mehndi | Invitation card (5 × 7 in) (1500×2100) | — |
+| Maroon Velvet Night Skyline | Barat | Invitation card (5 × 7 in) (1500×2100) | — |
+| Midnight Navy Cameo Roses | Walima | Invitation card (5 × 7 in) (1500×2100) | — |
+| Blush Rose Mihrab | Nikkah | Invitation card (5 × 7 in) (1500×2100) | — |
+| Champagne Rose Garden | Engagement | Invitation card (5 × 7 in) (1500×2100) | — |
+| Ivory Gold Floral Garland | Save the Date | Invitation card (5 × 7 in) (1500×2100) | — |
+| Sage Cream Royal Drapes | Dholki | Invitation card (5 × 7 in) (1500×2100) | — |
+| Mint Gold Floral Arch | Reception | Invitation card (5 × 7 in) (1500×2100) | — |
+
+</details>
+
+<details><summary><strong>Eid & Ramadan</strong> (54)</summary>
+
+| Template | Occasion | Default size | Other sizes |
+| --- | --- | --- | --- |
+| Eid Mubarak | — | Square invitation (5.5 in) (1650×1650) | — |
+| Iftar Invitation | — | Invitation card (5 × 7 in) (1500×2100) | — |
+| Midnight Gold Lantern Night | Eid ul Fitr | Square invitation (5.5 in) (1650×1650) | — |
+| Navy Silver Masjid Skyline | Ramadan | Square invitation (5.5 in) (1650×1650) | — |
+| Royal Purple Mihrab | Iftar | Invitation card (5 × 7 in) (1500×2100) | — |
+| Desert Sand Golden Mandala | Eid ul Adha | Square invitation (5.5 in) (1650×1650) | — |
+| Ivory Arabesque Glow | Aqiqah | Invitation card (5 × 7 in) (1500×2100) | — |
+| Teal Night Floral Arabesque | Quran Khwani | Invitation card (5 × 7 in) (1500×2100) | — |
+| Maroon Gold Geometric | Milad | Invitation card (5 × 7 in) (1500×2100) | — |
+| Maroon Gold Lantern Night | Hajj Mubarak | Square invitation (5.5 in) (1650×1650) | — |
+| Emerald Masjid Masjid Skyline | Eid ul Fitr | Square invitation (5.5 in) (1650×1650) | — |
+| Midnight Gold Mihrab | Ramadan | Square invitation (5.5 in) (1650×1650) | — |
+| Navy Silver Golden Mandala | Iftar | Invitation card (5 × 7 in) (1500×2100) | — |
+| Royal Purple Glow | Eid ul Adha | Square invitation (5.5 in) (1650×1650) | — |
+| Desert Sand Floral Arabesque | Aqiqah | Invitation card (5 × 7 in) (1500×2100) | — |
+| Ivory Arabesque Geometric | Quran Khwani | Invitation card (5 × 7 in) (1500×2100) | — |
+| Ivory Arabesque Lantern Night | Milad | Invitation card (5 × 7 in) (1500×2100) | — |
+| Teal Night Masjid Skyline | Hajj Mubarak | Square invitation (5.5 in) (1650×1650) | — |
+| Maroon Gold Mihrab | Eid ul Fitr | Square invitation (5.5 in) (1650×1650) | — |
+| Emerald Masjid Golden Mandala | Ramadan | Square invitation (5.5 in) (1650×1650) | — |
+| Midnight Gold Glow | Iftar | Invitation card (5 × 7 in) (1500×2100) | — |
+| Navy Silver Floral Arabesque | Eid ul Adha | Square invitation (5.5 in) (1650×1650) | — |
+| Royal Purple Geometric | Aqiqah | Invitation card (5 × 7 in) (1500×2100) | — |
+| Royal Purple Lantern Night | Quran Khwani | Invitation card (5 × 7 in) (1500×2100) | — |
+| Desert Sand Masjid Skyline | Milad | Invitation card (5 × 7 in) (1500×2100) | — |
+| Ivory Arabesque Mihrab | Hajj Mubarak | Square invitation (5.5 in) (1650×1650) | — |
+| Teal Night Golden Mandala | Eid ul Fitr | Square invitation (5.5 in) (1650×1650) | — |
+| Maroon Gold Glow | Ramadan | Square invitation (5.5 in) (1650×1650) | — |
+| Emerald Masjid Floral Arabesque | Iftar | Invitation card (5 × 7 in) (1500×2100) | — |
+| Midnight Gold Geometric | Eid ul Adha | Square invitation (5.5 in) (1650×1650) | — |
+| Midnight Gold Masjid Skyline | Aqiqah | Invitation card (5 × 7 in) (1500×2100) | — |
+| Midnight Gold Golden Mandala | Quran Khwani | Invitation card (5 × 7 in) (1500×2100) | — |
+| Midnight Gold Floral Arabesque | Milad | Invitation card (5 × 7 in) (1500×2100) | — |
+| Teal Night Lantern Night | Hajj Mubarak | Square invitation (5.5 in) (1650×1650) | — |
+| Teal Night Mihrab | Eid ul Fitr | Square invitation (5.5 in) (1650×1650) | — |
+| Teal Night Glow | Ramadan | Square invitation (5.5 in) (1650×1650) | — |
+| Teal Night Geometric | Iftar | Invitation card (5 × 7 in) (1500×2100) | — |
+| Royal Purple Masjid Skyline | Eid ul Adha | Square invitation (5.5 in) (1650×1650) | — |
+| Royal Purple Golden Mandala | Aqiqah | Invitation card (5 × 7 in) (1500×2100) | — |
+| Royal Purple Floral Arabesque | Quran Khwani | Invitation card (5 × 7 in) (1500×2100) | — |
+| Emerald Masjid Lantern Night | Milad | Invitation card (5 × 7 in) (1500×2100) | — |
+| Emerald Masjid Mihrab | Hajj Mubarak | Square invitation (5.5 in) (1650×1650) | — |
+| Emerald Masjid Glow | Eid ul Fitr | Square invitation (5.5 in) (1650×1650) | — |
+| Emerald Masjid Geometric | Ramadan | Square invitation (5.5 in) (1650×1650) | — |
+| Ivory Arabesque Masjid Skyline | Iftar | Invitation card (5 × 7 in) (1500×2100) | — |
+| Ivory Arabesque Golden Mandala | Eid ul Adha | Square invitation (5.5 in) (1650×1650) | — |
+| Ivory Arabesque Floral Arabesque | Aqiqah | Invitation card (5 × 7 in) (1500×2100) | — |
+| Navy Silver Lantern Night | Quran Khwani | Invitation card (5 × 7 in) (1500×2100) | — |
+| Navy Silver Mihrab | Milad | Invitation card (5 × 7 in) (1500×2100) | — |
+| Navy Silver Glow | Hajj Mubarak | Square invitation (5.5 in) (1650×1650) | — |
+| Navy Silver Geometric | Eid ul Fitr | Square invitation (5.5 in) (1650×1650) | — |
+| Maroon Gold Masjid Skyline | Ramadan | Square invitation (5.5 in) (1650×1650) | — |
+| Maroon Gold Golden Mandala | Iftar | Invitation card (5 × 7 in) (1500×2100) | — |
+| Maroon Gold Floral Arabesque | Eid ul Adha | Square invitation (5.5 in) (1650×1650) | — |
+
+</details>
+
+<details><summary><strong>Birthdays</strong> (56)</summary>
+
+| Template | Occasion | Default size | Other sizes |
+| --- | --- | --- | --- |
+| Birthday Confetti | — | Invitation card (5 × 7 in) (1500×2100) | — |
+| Candy Pink Confetti | Birthday Party | Invitation card (5 × 7 in) (1500×2100) | — |
+| Mint Fresh Balloon Bunch | 1st Birthday | Invitation card (5 × 7 in) (1500×2100) | — |
+| Candy Pink Glam Bokeh | Sweet 16 | Invitation card (5 × 7 in) (1500×2100) | — |
+| Mint Fresh Sparkle | 18th Birthday | Invitation card (5 × 7 in) (1500×2100) | — |
+| Candy Pink Bunting | 21st Birthday | Invitation card (5 × 7 in) (1500×2100) | — |
+| Mint Fresh Blooms | 30th Birthday | Invitation card (5 × 7 in) (1500×2100) | — |
+| Candy Pink Photo Party | 40th Birthday | Invitation card (5 × 7 in) (1500×2100) | — |
+| Rose Gold Confetti | 50th Birthday | Invitation card (5 × 7 in) (1500×2100) | — |
+| Rainbow Pop Balloon Bunch | Kids Party | Invitation card (5 × 7 in) (1500×2100) | — |
+| Rose Gold Glam Bokeh | Surprise Party | Invitation card (5 × 7 in) (1500×2100) | — |
+| Rainbow Pop Sparkle | Birthday Party | Invitation card (5 × 7 in) (1500×2100) | — |
+| Rose Gold Bunting | 1st Birthday | Invitation card (5 × 7 in) (1500×2100) | — |
+| Rainbow Pop Blooms | Sweet 16 | Invitation card (5 × 7 in) (1500×2100) | — |
+| Rose Gold Photo Party | 18th Birthday | Invitation card (5 × 7 in) (1500×2100) | — |
+| Sunset Glow Confetti | 21st Birthday | Invitation card (5 × 7 in) (1500×2100) | — |
+| Ocean Blue Balloon Bunch | 30th Birthday | Invitation card (5 × 7 in) (1500×2100) | — |
+| Sunset Glow Glam Bokeh | 40th Birthday | Invitation card (5 × 7 in) (1500×2100) | — |
+| Ocean Blue Sparkle | 50th Birthday | Invitation card (5 × 7 in) (1500×2100) | — |
+| Sunset Glow Bunting | Kids Party | Invitation card (5 × 7 in) (1500×2100) | — |
+| Ocean Blue Blooms | Surprise Party | Invitation card (5 × 7 in) (1500×2100) | — |
+| Sunset Glow Photo Party | Birthday Party | Invitation card (5 × 7 in) (1500×2100) | — |
+| Lavender Dream Confetti | 1st Birthday | Invitation card (5 × 7 in) (1500×2100) | — |
+| Royal Navy Balloon Bunch | Sweet 16 | Invitation card (5 × 7 in) (1500×2100) | — |
+| Lavender Dream Glam Bokeh | 18th Birthday | Invitation card (5 × 7 in) (1500×2100) | — |
+| Royal Navy Sparkle | 21st Birthday | Invitation card (5 × 7 in) (1500×2100) | — |
+| Lavender Dream Bunting | 30th Birthday | Invitation card (5 × 7 in) (1500×2100) | — |
+| Royal Navy Blooms | 40th Birthday | Invitation card (5 × 7 in) (1500×2100) | — |
+| Lavender Dream Photo Party | 50th Birthday | Invitation card (5 × 7 in) (1500×2100) | — |
+| Gold Noir Confetti | Kids Party | Invitation card (5 × 7 in) (1500×2100) | — |
+| Primary Play Balloon Bunch | Surprise Party | Invitation card (5 × 7 in) (1500×2100) | — |
+| Gold Noir Glam Bokeh | Birthday Party | Invitation card (5 × 7 in) (1500×2100) | — |
+| Primary Play Sparkle | 1st Birthday | Invitation card (5 × 7 in) (1500×2100) | — |
+| Gold Noir Bunting | Sweet 16 | Invitation card (5 × 7 in) (1500×2100) | — |
+| Primary Play Blooms | 18th Birthday | Invitation card (5 × 7 in) (1500×2100) | — |
+| Gold Noir Photo Party | 21st Birthday | Invitation card (5 × 7 in) (1500×2100) | — |
+| Candy Pink Balloon Bunch | 30th Birthday | Invitation card (5 × 7 in) (1500×2100) | — |
+| Candy Pink Sparkle | 40th Birthday | Invitation card (5 × 7 in) (1500×2100) | — |
+| Candy Pink Blooms | 50th Birthday | Invitation card (5 × 7 in) (1500×2100) | — |
+| Ocean Blue Confetti | Kids Party | Invitation card (5 × 7 in) (1500×2100) | — |
+| Ocean Blue Glam Bokeh | Surprise Party | Invitation card (5 × 7 in) (1500×2100) | — |
+| Ocean Blue Bunting | Birthday Party | Invitation card (5 × 7 in) (1500×2100) | — |
+| Ocean Blue Photo Party | 1st Birthday | Invitation card (5 × 7 in) (1500×2100) | — |
+| Gold Noir Balloon Bunch | Sweet 16 | Invitation card (5 × 7 in) (1500×2100) | — |
+| Gold Noir Sparkle | 18th Birthday | Invitation card (5 × 7 in) (1500×2100) | — |
+| Gold Noir Blooms | 21st Birthday | Invitation card (5 × 7 in) (1500×2100) | — |
+| Rainbow Pop Confetti | 30th Birthday | Invitation card (5 × 7 in) (1500×2100) | — |
+| Rainbow Pop Glam Bokeh | 40th Birthday | Invitation card (5 × 7 in) (1500×2100) | — |
+| Rainbow Pop Bunting | 50th Birthday | Invitation card (5 × 7 in) (1500×2100) | — |
+| Rainbow Pop Photo Party | Kids Party | Invitation card (5 × 7 in) (1500×2100) | — |
+| Lavender Dream Balloon Bunch | Surprise Party | Invitation card (5 × 7 in) (1500×2100) | — |
+| Lavender Dream Sparkle | Birthday Party | Invitation card (5 × 7 in) (1500×2100) | — |
+| Lavender Dream Blooms | 1st Birthday | Invitation card (5 × 7 in) (1500×2100) | — |
+| Mint Fresh Confetti | Sweet 16 | Invitation card (5 × 7 in) (1500×2100) | — |
+| Mint Fresh Glam Bokeh | 18th Birthday | Invitation card (5 × 7 in) (1500×2100) | — |
+| Mint Fresh Bunting | 21st Birthday | Invitation card (5 × 7 in) (1500×2100) | — |
+
+</details>
+
+<details><summary><strong>Celebrations</strong> (54)</summary>
+
+| Template | Occasion | Default size | Other sizes |
+| --- | --- | --- | --- |
+| Baby Shower | — | Invitation card (5 × 7 in) (1500×2100) | — |
+| Thank You | — | Square invitation (5.5 in) (1650×1650) | — |
+| Powder Blue Botanical | Baby Shower | Invitation card (5 × 7 in) (1500×2100) | — |
+| Classic Ink Roses | Gender Reveal | Invitation card (5 × 7 in) (1500×2100) | — |
+| Lemon Sorbet Watercolour | Anniversary | Invitation card (5 × 7 in) (1500×2100) | — |
+| Forest Gold Eucalyptus | Graduation | Invitation card (5 × 7 in) (1500×2100) | — |
+| Soft Lilac Garland | Thank You | Square invitation (5.5 in) (1650×1650) | — |
+| Petal Pink Sparkle | Housewarming | Invitation card (5 × 7 in) (1500×2100) | — |
+| Terracotta Portrait | Bridal Shower | Invitation card (5 × 7 in) (1500×2100) | — |
+| Terracotta Botanical | Dinner Invitation | Invitation card (5 × 7 in) (1500×2100) | — |
+| Soft Sage Roses | Retirement | Invitation card (5 × 7 in) (1500×2100) | — |
+| Powder Blue Watercolour | Farewell | Invitation card (5 × 7 in) (1500×2100) | — |
+| Classic Ink Eucalyptus | Baby Shower | Invitation card (5 × 7 in) (1500×2100) | — |
+| Lemon Sorbet Garland | Gender Reveal | Invitation card (5 × 7 in) (1500×2100) | — |
+| Forest Gold Sparkle | Anniversary | Invitation card (5 × 7 in) (1500×2100) | — |
+| Soft Lilac Portrait | Graduation | Invitation card (5 × 7 in) (1500×2100) | — |
+| Soft Lilac Botanical | Thank You | Square invitation (5.5 in) (1650×1650) | — |
+| Petal Pink Roses | Housewarming | Invitation card (5 × 7 in) (1500×2100) | — |
+| Terracotta Watercolour | Bridal Shower | Invitation card (5 × 7 in) (1500×2100) | — |
+| Soft Sage Eucalyptus | Dinner Invitation | Invitation card (5 × 7 in) (1500×2100) | — |
+| Powder Blue Garland | Retirement | Invitation card (5 × 7 in) (1500×2100) | — |
+| Classic Ink Sparkle | Farewell | Invitation card (5 × 7 in) (1500×2100) | — |
+| Lemon Sorbet Portrait | Baby Shower | Invitation card (5 × 7 in) (1500×2100) | — |
+| Lemon Sorbet Botanical | Gender Reveal | Invitation card (5 × 7 in) (1500×2100) | — |
+| Forest Gold Roses | Anniversary | Invitation card (5 × 7 in) (1500×2100) | — |
+| Soft Lilac Watercolour | Graduation | Invitation card (5 × 7 in) (1500×2100) | — |
+| Petal Pink Eucalyptus | Thank You | Square invitation (5.5 in) (1650×1650) | — |
+| Terracotta Garland | Housewarming | Invitation card (5 × 7 in) (1500×2100) | — |
+| Soft Sage Sparkle | Bridal Shower | Invitation card (5 × 7 in) (1500×2100) | — |
+| Powder Blue Portrait | Dinner Invitation | Invitation card (5 × 7 in) (1500×2100) | — |
+| Powder Blue Roses | Retirement | Invitation card (5 × 7 in) (1500×2100) | — |
+| Powder Blue Eucalyptus | Farewell | Invitation card (5 × 7 in) (1500×2100) | — |
+| Powder Blue Sparkle | Baby Shower | Invitation card (5 × 7 in) (1500×2100) | — |
+| Petal Pink Botanical | Gender Reveal | Invitation card (5 × 7 in) (1500×2100) | — |
+| Petal Pink Watercolour | Anniversary | Invitation card (5 × 7 in) (1500×2100) | — |
+| Petal Pink Garland | Graduation | Invitation card (5 × 7 in) (1500×2100) | — |
+| Petal Pink Portrait | Thank You | Square invitation (5.5 in) (1650×1650) | — |
+| Lemon Sorbet Roses | Housewarming | Invitation card (5 × 7 in) (1500×2100) | — |
+| Lemon Sorbet Eucalyptus | Bridal Shower | Invitation card (5 × 7 in) (1500×2100) | — |
+| Lemon Sorbet Sparkle | Dinner Invitation | Invitation card (5 × 7 in) (1500×2100) | — |
+| Soft Sage Botanical | Retirement | Invitation card (5 × 7 in) (1500×2100) | — |
+| Soft Sage Watercolour | Farewell | Invitation card (5 × 7 in) (1500×2100) | — |
+| Soft Sage Garland | Baby Shower | Invitation card (5 × 7 in) (1500×2100) | — |
+| Soft Sage Portrait | Gender Reveal | Invitation card (5 × 7 in) (1500×2100) | — |
+| Soft Lilac Roses | Anniversary | Invitation card (5 × 7 in) (1500×2100) | — |
+| Soft Lilac Eucalyptus | Graduation | Invitation card (5 × 7 in) (1500×2100) | — |
+| Soft Lilac Sparkle | Thank You | Square invitation (5.5 in) (1650×1650) | — |
+| Classic Ink Botanical | Housewarming | Invitation card (5 × 7 in) (1500×2100) | — |
+| Classic Ink Watercolour | Bridal Shower | Invitation card (5 × 7 in) (1500×2100) | — |
+| Classic Ink Garland | Dinner Invitation | Invitation card (5 × 7 in) (1500×2100) | — |
+| Classic Ink Portrait | Retirement | Invitation card (5 × 7 in) (1500×2100) | — |
+| Terracotta Roses | Farewell | Invitation card (5 × 7 in) (1500×2100) | — |
+| Terracotta Eucalyptus | Baby Shower | Invitation card (5 × 7 in) (1500×2100) | — |
+| Terracotta Sparkle | Gender Reveal | Invitation card (5 × 7 in) (1500×2100) | — |
+
+</details>
+
+<details><summary><strong>Certificates</strong> (48)</summary>
+
+| Template | Occasion | Default size | Other sizes |
+| --- | --- | --- | --- |
+| Navy Gold Heritage | Course Completion | Certificate (A4 landscape) (3508×2480) | Certificate (US Letter landscape) (3300×2550) |
+| Teal Modern Laurel Honour | Achievement | Certificate (A4 landscape) (3508×2480) | Certificate (US Letter landscape) (3300×2550) |
+| Burgundy Corporate Bands | Appreciation | Certificate (A4 landscape) (3508×2480) | Certificate (US Letter landscape) (3300×2550) |
+| Charcoal Orange Tech Certification | Professional Training | Certificate (A4 landscape) (3508×2480) | Certificate (US Letter landscape) (3300×2550) |
+| Royal Blue Minimal | Excellence Award | Certificate (A4 landscape) (3508×2480) | Certificate (US Letter landscape) (3300×2550) |
+| Emerald Gold Academic | Internship | Certificate (A4 landscape) (3508×2480) | Certificate (US Letter landscape) (3300×2550) |
+| Purple Tech Gold Award | Employee of the Month | Certificate (A4 landscape) (3508×2480) | Certificate (US Letter landscape) (3300×2550) |
+| Classic Black Geometric | Workshop | Certificate (A4 landscape) (3508×2480) | Certificate (US Letter landscape) (3300×2550) |
+| Navy Gold Ribbon Banner | Participation | Certificate (A4 landscape) (3508×2480) | Certificate (US Letter landscape) (3300×2550) |
+| Teal Modern Course Completion | Course Completion | Certificate (A4 landscape) (3508×2480) | Certificate (US Letter landscape) (3300×2550) |
+| Teal Modern Heritage | Achievement | Certificate (A4 landscape) (3508×2480) | Certificate (US Letter landscape) (3300×2550) |
+| Burgundy Laurel Honour | Appreciation | Certificate (A4 landscape) (3508×2480) | Certificate (US Letter landscape) (3300×2550) |
+| Charcoal Orange Corporate Bands | Professional Training | Certificate (A4 landscape) (3508×2480) | Certificate (US Letter landscape) (3300×2550) |
+| Royal Blue Tech Certification | Excellence Award | Certificate (A4 landscape) (3508×2480) | Certificate (US Letter landscape) (3300×2550) |
+| Emerald Gold Minimal | Internship | Certificate (A4 landscape) (3508×2480) | Certificate (US Letter landscape) (3300×2550) |
+| Purple Tech Academic | Employee of the Month | Certificate (A4 landscape) (3508×2480) | Certificate (US Letter landscape) (3300×2550) |
+| Classic Black Gold Award | Workshop | Certificate (A4 landscape) (3508×2480) | Certificate (US Letter landscape) (3300×2550) |
+| Navy Gold Geometric | Participation | Certificate (A4 landscape) (3508×2480) | Certificate (US Letter landscape) (3300×2550) |
+| Teal Modern Ribbon Banner | Course Completion | Certificate (A4 landscape) (3508×2480) | Certificate (US Letter landscape) (3300×2550) |
+| Burgundy Course Completion | Achievement | Certificate (A4 landscape) (3508×2480) | Certificate (US Letter landscape) (3300×2550) |
+| Burgundy Heritage | Appreciation | Certificate (A4 landscape) (3508×2480) | Certificate (US Letter landscape) (3300×2550) |
+| Charcoal Orange Laurel Honour | Professional Training | Certificate (A4 landscape) (3508×2480) | Certificate (US Letter landscape) (3300×2550) |
+| Royal Blue Corporate Bands | Excellence Award | Certificate (A4 landscape) (3508×2480) | Certificate (US Letter landscape) (3300×2550) |
+| Emerald Gold Tech Certification | Internship | Certificate (A4 landscape) (3508×2480) | Certificate (US Letter landscape) (3300×2550) |
+| Purple Tech Minimal | Employee of the Month | Certificate (A4 landscape) (3508×2480) | Certificate (US Letter landscape) (3300×2550) |
+| Classic Black Academic | Workshop | Certificate (A4 landscape) (3508×2480) | Certificate (US Letter landscape) (3300×2550) |
+| Navy Gold Gold Award | Participation | Certificate (A4 landscape) (3508×2480) | Certificate (US Letter landscape) (3300×2550) |
+| Teal Modern Geometric | Course Completion | Certificate (A4 landscape) (3508×2480) | Certificate (US Letter landscape) (3300×2550) |
+| Burgundy Ribbon Banner | Achievement | Certificate (A4 landscape) (3508×2480) | Certificate (US Letter landscape) (3300×2550) |
+| Charcoal Orange Course Completion | Appreciation | Certificate (A4 landscape) (3508×2480) | Certificate (US Letter landscape) (3300×2550) |
+| Charcoal Orange Heritage | Professional Training | Certificate (A4 landscape) (3508×2480) | Certificate (US Letter landscape) (3300×2550) |
+| Royal Blue Laurel Honour | Excellence Award | Certificate (A4 landscape) (3508×2480) | Certificate (US Letter landscape) (3300×2550) |
+| Emerald Gold Corporate Bands | Internship | Certificate (A4 landscape) (3508×2480) | Certificate (US Letter landscape) (3300×2550) |
+| Purple Tech Tech Certification | Employee of the Month | Certificate (A4 landscape) (3508×2480) | Certificate (US Letter landscape) (3300×2550) |
+| Classic Black Minimal | Workshop | Certificate (A4 landscape) (3508×2480) | Certificate (US Letter landscape) (3300×2550) |
+| Navy Gold Academic | Participation | Certificate (A4 landscape) (3508×2480) | Certificate (US Letter landscape) (3300×2550) |
+| Teal Modern Gold Award | Course Completion | Certificate (A4 landscape) (3508×2480) | Certificate (US Letter landscape) (3300×2550) |
+| Burgundy Geometric | Achievement | Certificate (A4 landscape) (3508×2480) | Certificate (US Letter landscape) (3300×2550) |
+| Charcoal Orange Ribbon Banner | Appreciation | Certificate (A4 landscape) (3508×2480) | Certificate (US Letter landscape) (3300×2550) |
+| Royal Blue Course Completion | Professional Training | Certificate (A4 landscape) (3508×2480) | Certificate (US Letter landscape) (3300×2550) |
+| Royal Blue Heritage | Excellence Award | Certificate (A4 landscape) (3508×2480) | Certificate (US Letter landscape) (3300×2550) |
+| Emerald Gold Laurel Honour | Internship | Certificate (A4 landscape) (3508×2480) | Certificate (US Letter landscape) (3300×2550) |
+| Purple Tech Corporate Bands | Employee of the Month | Certificate (A4 landscape) (3508×2480) | Certificate (US Letter landscape) (3300×2550) |
+| Classic Black Tech Certification | Workshop | Certificate (A4 landscape) (3508×2480) | Certificate (US Letter landscape) (3300×2550) |
+| Navy Gold Minimal | Participation | Certificate (A4 landscape) (3508×2480) | Certificate (US Letter landscape) (3300×2550) |
+| Teal Modern Academic | Course Completion | Certificate (A4 landscape) (3508×2480) | Certificate (US Letter landscape) (3300×2550) |
+| Burgundy Gold Award | Achievement | Certificate (A4 landscape) (3508×2480) | Certificate (US Letter landscape) (3300×2550) |
+| Charcoal Orange Geometric | Appreciation | Certificate (A4 landscape) (3508×2480) | Certificate (US Letter landscape) (3300×2550) |
+
+</details>
+
+<details><summary><strong>Restaurant menus</strong> (36)</summary>
+
+| Template | Occasion | Default size | Other sizes |
+| --- | --- | --- | --- |
+| Saffron Classic | Desi | Menu (A4) (2480×3508) | Menu (DL, tall) (1169×2480), Digital menu board (TV, 1080p) (1920×1080) |
+| Cherry Chalk Board | Café | Menu (A4) (2480×3508) | Menu (DL, tall) (1169×2480), Digital menu board (TV, 1080p) (1920×1080) |
+| Coastal Modern Blocks | Pizza | Menu (A4) (2480×3508) | Menu (DL, tall) (1169×2480), Digital menu board (TV, 1080p) (1920×1080) |
+| Olive Garden Botanical | BBQ & Grill | Menu (A4) (2480×3508) | Menu (DL, tall) (1169×2480), Digital menu board (TV, 1080p) (1920×1080) |
+| Chalkboard Bistro | Chinese | Menu (A4) (2480×3508) | Menu (DL, tall) (1169×2480), Digital menu board (TV, 1080p) (1920×1080) |
+| Noir Gold Street Food | Desserts | Menu (A4) (2480×3508) | Menu (DL, tall) (1169×2480), Digital menu board (TV, 1080p) (1920×1080) |
+| Olive Garden Classic | Desi | Menu (A4) (2480×3508) | Menu (DL, tall) (1169×2480), Digital menu board (TV, 1080p) (1920×1080) |
+| Chalkboard Chalk Board | Café | Menu (A4) (2480×3508) | Menu (DL, tall) (1169×2480), Digital menu board (TV, 1080p) (1920×1080) |
+| Noir Gold Modern Blocks | Pizza | Menu (A4) (2480×3508) | Menu (DL, tall) (1169×2480), Digital menu board (TV, 1080p) (1920×1080) |
+| Saffron Botanical | BBQ & Grill | Menu (A4) (2480×3508) | Menu (DL, tall) (1169×2480), Digital menu board (TV, 1080p) (1920×1080) |
+| Cherry Bistro | Chinese | Menu (A4) (2480×3508) | Menu (DL, tall) (1169×2480), Digital menu board (TV, 1080p) (1920×1080) |
+| Coastal Street Food | Desserts | Menu (A4) (2480×3508) | Menu (DL, tall) (1169×2480), Digital menu board (TV, 1080p) (1920×1080) |
+| Saffron Chalk Board | Desi | Menu (A4) (2480×3508) | Menu (DL, tall) (1169×2480), Digital menu board (TV, 1080p) (1920×1080) |
+| Saffron Modern Blocks | Café | Menu (A4) (2480×3508) | Menu (DL, tall) (1169×2480), Digital menu board (TV, 1080p) (1920×1080) |
+| Saffron Bistro | Pizza | Menu (A4) (2480×3508) | Menu (DL, tall) (1169×2480), Digital menu board (TV, 1080p) (1920×1080) |
+| Saffron Street Food | BBQ & Grill | Menu (A4) (2480×3508) | Menu (DL, tall) (1169×2480), Digital menu board (TV, 1080p) (1920×1080) |
+| Noir Gold Classic | Chinese | Menu (A4) (2480×3508) | Menu (DL, tall) (1169×2480), Digital menu board (TV, 1080p) (1920×1080) |
+| Noir Gold Chalk Board | Desserts | Menu (A4) (2480×3508) | Menu (DL, tall) (1169×2480), Digital menu board (TV, 1080p) (1920×1080) |
+| Noir Gold Botanical | Desi | Menu (A4) (2480×3508) | Menu (DL, tall) (1169×2480), Digital menu board (TV, 1080p) (1920×1080) |
+| Noir Gold Bistro | Café | Menu (A4) (2480×3508) | Menu (DL, tall) (1169×2480), Digital menu board (TV, 1080p) (1920×1080) |
+| Chalkboard Classic | Pizza | Menu (A4) (2480×3508) | Menu (DL, tall) (1169×2480), Digital menu board (TV, 1080p) (1920×1080) |
+| Chalkboard Modern Blocks | BBQ & Grill | Menu (A4) (2480×3508) | Menu (DL, tall) (1169×2480), Digital menu board (TV, 1080p) (1920×1080) |
+| Chalkboard Botanical | Chinese | Menu (A4) (2480×3508) | Menu (DL, tall) (1169×2480), Digital menu board (TV, 1080p) (1920×1080) |
+| Chalkboard Street Food | Desserts | Menu (A4) (2480×3508) | Menu (DL, tall) (1169×2480), Digital menu board (TV, 1080p) (1920×1080) |
+| Olive Garden Chalk Board | Desi | Menu (A4) (2480×3508) | Menu (DL, tall) (1169×2480), Digital menu board (TV, 1080p) (1920×1080) |
+| Olive Garden Modern Blocks | Café | Menu (A4) (2480×3508) | Menu (DL, tall) (1169×2480), Digital menu board (TV, 1080p) (1920×1080) |
+| Olive Garden Bistro | Pizza | Menu (A4) (2480×3508) | Menu (DL, tall) (1169×2480), Digital menu board (TV, 1080p) (1920×1080) |
+| Olive Garden Street Food | BBQ & Grill | Menu (A4) (2480×3508) | Menu (DL, tall) (1169×2480), Digital menu board (TV, 1080p) (1920×1080) |
+| Coastal Classic | Chinese | Menu (A4) (2480×3508) | Menu (DL, tall) (1169×2480), Digital menu board (TV, 1080p) (1920×1080) |
+| Coastal Chalk Board | Desserts | Menu (A4) (2480×3508) | Menu (DL, tall) (1169×2480), Digital menu board (TV, 1080p) (1920×1080) |
+| Coastal Botanical | Desi | Menu (A4) (2480×3508) | Menu (DL, tall) (1169×2480), Digital menu board (TV, 1080p) (1920×1080) |
+| Coastal Bistro | Café | Menu (A4) (2480×3508) | Menu (DL, tall) (1169×2480), Digital menu board (TV, 1080p) (1920×1080) |
+| Cherry Classic | Pizza | Menu (A4) (2480×3508) | Menu (DL, tall) (1169×2480), Digital menu board (TV, 1080p) (1920×1080) |
+| Cherry Modern Blocks | BBQ & Grill | Menu (A4) (2480×3508) | Menu (DL, tall) (1169×2480), Digital menu board (TV, 1080p) (1920×1080) |
+| Cherry Botanical | Chinese | Menu (A4) (2480×3508) | Menu (DL, tall) (1169×2480), Digital menu board (TV, 1080p) (1920×1080) |
+| Cherry Street Food | Desserts | Menu (A4) (2480×3508) | Menu (DL, tall) (1169×2480), Digital menu board (TV, 1080p) (1920×1080) |
+
+</details>
+
+<details><summary><strong>Social posts</strong> (40)</summary>
+
+| Template | Occasion | Default size | Other sizes |
+| --- | --- | --- | --- |
+| Electric Bold Offer | Sale | Instagram post (square) (1080×1080) | Instagram post (portrait) (1080×1350), Instagram story (1080×1920) |
+| Mono Split Photo | Grand Opening | Instagram post (square) (1080×1080) | Instagram post (portrait) (1080×1350), Instagram story (1080×1920) |
+| Fresh Mint Minimal Type | New Arrival | Instagram post (square) (1080×1080) | Instagram post (portrait) (1080×1350), Instagram story (1080×1920) |
+| Forest Gold Pop Halftone | Restaurant Deal | Instagram post (square) (1080×1080) | Instagram post (portrait) (1080×1350), Instagram story (1080×1920) |
+| Coral Pop Gradient Glow | Event | Instagram post (square) (1080×1080) | Instagram post (portrait) (1080×1350), Instagram story (1080×1920) |
+| Sunshine Event Date | Webinar | Instagram post (square) (1080×1080) | Instagram post (portrait) (1080×1350), Instagram story (1080×1920) |
+| Royal Purple Product Spotlight | Hiring | Instagram post (square) (1080×1080) | Instagram post (portrait) (1080×1350), Instagram story (1080×1920) |
+| Midnight Neon Announcement | Eid Sale | Instagram post (square) (1080×1080) | Instagram post (portrait) (1080×1350), Instagram story (1080×1920) |
+| Midnight Neon Bold Offer | Black Friday | Instagram post (square) (1080×1080) | Instagram post (portrait) (1080×1350), Instagram story (1080×1920) |
+| Electric Split Photo | Course Launch | Instagram post (square) (1080×1080) | Instagram post (portrait) (1080×1350), Instagram story (1080×1920) |
+| Mono Minimal Type | Sale | Instagram post (square) (1080×1080) | Instagram post (portrait) (1080×1350), Instagram story (1080×1920) |
+| Fresh Mint Pop Halftone | Grand Opening | Instagram post (square) (1080×1080) | Instagram post (portrait) (1080×1350), Instagram story (1080×1920) |
+| Forest Gold Gradient Glow | New Arrival | Instagram post (square) (1080×1080) | Instagram post (portrait) (1080×1350), Instagram story (1080×1920) |
+| Coral Pop Event Date | Restaurant Deal | Instagram post (square) (1080×1080) | Instagram post (portrait) (1080×1350), Instagram story (1080×1920) |
+| Sunshine Product Spotlight | Event | Instagram post (square) (1080×1080) | Instagram post (portrait) (1080×1350), Instagram story (1080×1920) |
+| Royal Purple Announcement | Webinar | Instagram post (square) (1080×1080) | Instagram post (portrait) (1080×1350), Instagram story (1080×1920) |
+| Royal Purple Bold Offer | Hiring | Instagram post (square) (1080×1080) | Instagram post (portrait) (1080×1350), Instagram story (1080×1920) |
+| Midnight Neon Split Photo | Eid Sale | Instagram post (square) (1080×1080) | Instagram post (portrait) (1080×1350), Instagram story (1080×1920) |
+| Electric Minimal Type | Black Friday | Instagram post (square) (1080×1080) | Instagram post (portrait) (1080×1350), Instagram story (1080×1920) |
+| Mono Pop Halftone | Course Launch | Instagram post (square) (1080×1080) | Instagram post (portrait) (1080×1350), Instagram story (1080×1920) |
+| Fresh Mint Gradient Glow | Sale | Instagram post (square) (1080×1080) | Instagram post (portrait) (1080×1350), Instagram story (1080×1920) |
+| Forest Gold Event Date | Grand Opening | Instagram post (square) (1080×1080) | Instagram post (portrait) (1080×1350), Instagram story (1080×1920) |
+| Coral Pop Product Spotlight | New Arrival | Instagram post (square) (1080×1080) | Instagram post (portrait) (1080×1350), Instagram story (1080×1920) |
+| Sunshine Announcement | Restaurant Deal | Instagram post (square) (1080×1080) | Instagram post (portrait) (1080×1350), Instagram story (1080×1920) |
+| Sunshine Bold Offer | Event | Instagram post (square) (1080×1080) | Instagram post (portrait) (1080×1350), Instagram story (1080×1920) |
+| Royal Purple Split Photo | Webinar | Instagram post (square) (1080×1080) | Instagram post (portrait) (1080×1350), Instagram story (1080×1920) |
+| Midnight Neon Minimal Type | Hiring | Instagram post (square) (1080×1080) | Instagram post (portrait) (1080×1350), Instagram story (1080×1920) |
+| Electric Pop Halftone | Eid Sale | Instagram post (square) (1080×1080) | Instagram post (portrait) (1080×1350), Instagram story (1080×1920) |
+| Mono Gradient Glow | Black Friday | Instagram post (square) (1080×1080) | Instagram post (portrait) (1080×1350), Instagram story (1080×1920) |
+| Fresh Mint Event Date | Course Launch | Instagram post (square) (1080×1080) | Instagram post (portrait) (1080×1350), Instagram story (1080×1920) |
+| Forest Gold Product Spotlight | Sale | Instagram post (square) (1080×1080) | Instagram post (portrait) (1080×1350), Instagram story (1080×1920) |
+| Coral Pop Announcement | Grand Opening | Instagram post (square) (1080×1080) | Instagram post (portrait) (1080×1350), Instagram story (1080×1920) |
+| Coral Pop Bold Offer | New Arrival | Instagram post (square) (1080×1080) | Instagram post (portrait) (1080×1350), Instagram story (1080×1920) |
+| Sunshine Split Photo | Restaurant Deal | Instagram post (square) (1080×1080) | Instagram post (portrait) (1080×1350), Instagram story (1080×1920) |
+| Royal Purple Minimal Type | Event | Instagram post (square) (1080×1080) | Instagram post (portrait) (1080×1350), Instagram story (1080×1920) |
+| Midnight Neon Pop Halftone | Webinar | Instagram post (square) (1080×1080) | Instagram post (portrait) (1080×1350), Instagram story (1080×1920) |
+| Electric Gradient Glow | Hiring | Instagram post (square) (1080×1080) | Instagram post (portrait) (1080×1350), Instagram story (1080×1920) |
+| Mono Event Date | Eid Sale | Instagram post (square) (1080×1080) | Instagram post (portrait) (1080×1350), Instagram story (1080×1920) |
+| Fresh Mint Product Spotlight | Black Friday | Instagram post (square) (1080×1080) | Instagram post (portrait) (1080×1350), Instagram story (1080×1920) |
+| Forest Gold Announcement | Course Launch | Instagram post (square) (1080×1080) | Instagram post (portrait) (1080×1350), Instagram story (1080×1920) |
+
+</details>
+
+<details><summary><strong>Posters & flyers</strong> (40)</summary>
+
+| Template | Occasion | Default size | Other sizes |
+| --- | --- | --- | --- |
+| Sunshine Bold Offer | Restaurant Deal | Poster / flyer (A4) (2480×3508) | Poster (18 × 24 in) (2700×3600), Instagram story (1080×1920) |
+| Royal Purple Split Photo | Event | Poster / flyer (A4) (2480×3508) | Poster (18 × 24 in) (2700×3600), Instagram story (1080×1920) |
+| Midnight Neon Minimal Type | Webinar | Poster / flyer (A4) (2480×3508) | Poster (18 × 24 in) (2700×3600), Instagram story (1080×1920) |
+| Electric Pop Halftone | Hiring | Poster / flyer (A4) (2480×3508) | Poster (18 × 24 in) (2700×3600), Instagram story (1080×1920) |
+| Mono Gradient Glow | Eid Sale | Poster / flyer (A4) (2480×3508) | Poster (18 × 24 in) (2700×3600), Instagram story (1080×1920) |
+| Fresh Mint Event Date | Black Friday | Poster / flyer (A4) (2480×3508) | Poster (18 × 24 in) (2700×3600), Instagram story (1080×1920) |
+| Forest Gold Product Spotlight | Course Launch | Poster / flyer (A4) (2480×3508) | Poster (18 × 24 in) (2700×3600), Instagram story (1080×1920) |
+| Coral Pop Announcement | Sale | Poster / flyer (A4) (2480×3508) | Poster (18 × 24 in) (2700×3600), Instagram story (1080×1920) |
+| Coral Pop Bold Offer | Grand Opening | Poster / flyer (A4) (2480×3508) | Poster (18 × 24 in) (2700×3600), Instagram story (1080×1920) |
+| Sunshine Split Photo | New Arrival | Poster / flyer (A4) (2480×3508) | Poster (18 × 24 in) (2700×3600), Instagram story (1080×1920) |
+| Royal Purple Minimal Type | Restaurant Deal | Poster / flyer (A4) (2480×3508) | Poster (18 × 24 in) (2700×3600), Instagram story (1080×1920) |
+| Midnight Neon Pop Halftone | Event | Poster / flyer (A4) (2480×3508) | Poster (18 × 24 in) (2700×3600), Instagram story (1080×1920) |
+| Electric Gradient Glow | Webinar | Poster / flyer (A4) (2480×3508) | Poster (18 × 24 in) (2700×3600), Instagram story (1080×1920) |
+| Mono Event Date | Hiring | Poster / flyer (A4) (2480×3508) | Poster (18 × 24 in) (2700×3600), Instagram story (1080×1920) |
+| Fresh Mint Product Spotlight | Eid Sale | Poster / flyer (A4) (2480×3508) | Poster (18 × 24 in) (2700×3600), Instagram story (1080×1920) |
+| Forest Gold Announcement | Black Friday | Poster / flyer (A4) (2480×3508) | Poster (18 × 24 in) (2700×3600), Instagram story (1080×1920) |
+| Forest Gold Bold Offer | Course Launch | Poster / flyer (A4) (2480×3508) | Poster (18 × 24 in) (2700×3600), Instagram story (1080×1920) |
+| Coral Pop Split Photo | Sale | Poster / flyer (A4) (2480×3508) | Poster (18 × 24 in) (2700×3600), Instagram story (1080×1920) |
+| Sunshine Minimal Type | Grand Opening | Poster / flyer (A4) (2480×3508) | Poster (18 × 24 in) (2700×3600), Instagram story (1080×1920) |
+| Royal Purple Pop Halftone | New Arrival | Poster / flyer (A4) (2480×3508) | Poster (18 × 24 in) (2700×3600), Instagram story (1080×1920) |
+| Midnight Neon Gradient Glow | Restaurant Deal | Poster / flyer (A4) (2480×3508) | Poster (18 × 24 in) (2700×3600), Instagram story (1080×1920) |
+| Electric Event Date | Event | Poster / flyer (A4) (2480×3508) | Poster (18 × 24 in) (2700×3600), Instagram story (1080×1920) |
+| Mono Product Spotlight | Webinar | Poster / flyer (A4) (2480×3508) | Poster (18 × 24 in) (2700×3600), Instagram story (1080×1920) |
+| Fresh Mint Announcement | Hiring | Poster / flyer (A4) (2480×3508) | Poster (18 × 24 in) (2700×3600), Instagram story (1080×1920) |
+| Fresh Mint Bold Offer | Eid Sale | Poster / flyer (A4) (2480×3508) | Poster (18 × 24 in) (2700×3600), Instagram story (1080×1920) |
+| Forest Gold Split Photo | Black Friday | Poster / flyer (A4) (2480×3508) | Poster (18 × 24 in) (2700×3600), Instagram story (1080×1920) |
+| Coral Pop Minimal Type | Course Launch | Poster / flyer (A4) (2480×3508) | Poster (18 × 24 in) (2700×3600), Instagram story (1080×1920) |
+| Sunshine Pop Halftone | Sale | Poster / flyer (A4) (2480×3508) | Poster (18 × 24 in) (2700×3600), Instagram story (1080×1920) |
+| Royal Purple Gradient Glow | Grand Opening | Poster / flyer (A4) (2480×3508) | Poster (18 × 24 in) (2700×3600), Instagram story (1080×1920) |
+| Midnight Neon Event Date | New Arrival | Poster / flyer (A4) (2480×3508) | Poster (18 × 24 in) (2700×3600), Instagram story (1080×1920) |
+| Electric Product Spotlight | Restaurant Deal | Poster / flyer (A4) (2480×3508) | Poster (18 × 24 in) (2700×3600), Instagram story (1080×1920) |
+| Mono Announcement | Event | Poster / flyer (A4) (2480×3508) | Poster (18 × 24 in) (2700×3600), Instagram story (1080×1920) |
+| Mono Bold Offer | Webinar | Poster / flyer (A4) (2480×3508) | Poster (18 × 24 in) (2700×3600), Instagram story (1080×1920) |
+| Fresh Mint Split Photo | Hiring | Poster / flyer (A4) (2480×3508) | Poster (18 × 24 in) (2700×3600), Instagram story (1080×1920) |
+| Forest Gold Minimal Type | Eid Sale | Poster / flyer (A4) (2480×3508) | Poster (18 × 24 in) (2700×3600), Instagram story (1080×1920) |
+| Coral Pop Pop Halftone | Black Friday | Poster / flyer (A4) (2480×3508) | Poster (18 × 24 in) (2700×3600), Instagram story (1080×1920) |
+| Sunshine Gradient Glow | Course Launch | Poster / flyer (A4) (2480×3508) | Poster (18 × 24 in) (2700×3600), Instagram story (1080×1920) |
+| Royal Purple Event Date | Sale | Poster / flyer (A4) (2480×3508) | Poster (18 × 24 in) (2700×3600), Instagram story (1080×1920) |
+| Midnight Neon Product Spotlight | Grand Opening | Poster / flyer (A4) (2480×3508) | Poster (18 × 24 in) (2700×3600), Instagram story (1080×1920) |
+| Electric Announcement | New Arrival | Poster / flyer (A4) (2480×3508) | Poster (18 × 24 in) (2700×3600), Instagram story (1080×1920) |
+
+</details>
 
 ### Notepad & Code editor
 

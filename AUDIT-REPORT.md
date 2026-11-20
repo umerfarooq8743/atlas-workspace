@@ -4,16 +4,121 @@ One consolidated project audit covering architecture, security, implementation, 
 
 ## Reading this report
 
-The current audit and Intelligence implementation sections describe the latest work. Historical Phase 5/6 and delivery sections preserve their original evidence and per-run counts; those results are not relabelled as current verification. Historical approval gates are past records, not current execution instructions. No LLM, remote inference or private-content upload has been introduced.
+The [Invoice Studio and design studios audit](#invoice-studio-and-design-studios-audit) is the newest section and describes the latest work. The Phase 0 audit and Intelligence sections cover the release before it. Historical Phase 5/6 and delivery sections preserve their original evidence and per-run counts; those results are not relabelled as current verification. Historical approval gates are past records, not current execution instructions. No LLM, remote inference or private-content upload has been introduced.
 
 ## Report contents
 
+- [Invoice Studio and design studios audit](#invoice-studio-and-design-studios-audit)
 - [Current project audit](#current-project-audit)
 - [Intelligence implementation and verification](#intelligence-implementation-and-verification)
 - [Historical Phase 6 release verification](#historical-phase-6-release-verification)
 - [Historical Phase 5 audit](#historical-phase-5-audit)
 - [Historical delivery and UI verification](#historical-delivery-and-ui-verification)
 - [Phase 6 route and workflow checklist](#phase-6-route-and-workflow-checklist)
+- [Historical Phase 6 Playwright failure artifacts](#historical-phase-6-playwright-failure-artifacts)
+- [Documentation consolidation](#documentation-consolidation)
+
+## Invoice Studio and design studios audit
+
+Audit date: 20 November 2026. Scope: the work in commits `fc36fdc` (Invoice Studio and Card Studio) and `7eaa13f` (Certificate, Menu and Marketing studios with the multi-select editor), plus the uncommitted catalog generator and documentation changes. Usage is documented in [DOCUMENTATION.md](DOCUMENTATION.md#invoice-studio-invoices).
+
+### What was delivered
+
+| Area | Route | Summary |
+| --- | --- | --- |
+| Invoice Studio | `/invoices/` | Invoices, quotations, receipts and proforma invoices; 20 templates in 5 styles; logo, brand colour, signature, payment QR; per-line tax and discount; statuses, stats, CSV export and a readiness checklist |
+| Card & Invitation Studio | `/cards/` | 359 templates: business cards (66), Wedding & Shaadi (129), Eid & Ramadan (54), Birthdays (56), Celebrations (54) |
+| Certificate Studio | `/certificates/` | 48 templates; bulk mode for up to 300 names with sequential IDs and per-certificate verification QR in one PDF |
+| Menu Studio | `/menus/` | 36 templates across 6 cuisines; A4, DL and 1080p menu-board sizes |
+| Marketing Studio | `/marketing/` | 40 social posts and 40 posters/flyers with sample content |
+| Designer | all studios and `/banners/` | Multi-select (click, Shift/Ctrl, marquee, Ctrl+A), group move, align, distribute, match size, bulk properties with *Mixed* values, group reorder, copy, paste, duplicate and delete |
+| Homepage | `/` | Auto-rotating feature slider and rewritten hero copy listing every studio with template counts |
+| Catalog | `DOCUMENTATION.md` | `scripts/generate-catalog.mts` now lists the 20 invoice templates and all 523 design studio templates by category, occasion and size |
+
+### Architecture decisions
+
+- **One rendering engine.** Studio templates produce ordinary Banner Studio layers. Preview, editor and export all use the same renderer, so what is printed matches what is shown, and studio designs are covered by the existing banner storage, backup and Intelligence code.
+- **Invoices are a separate document kind** with their own Zod schema and IndexedDB store (`invoices`, database version 6). The upgrade only adds a store; older backups still import. Reads are validated and damaged records are quarantined like every other kind.
+- **Measured text.** Templates build once with estimated line counts, load the fonts, then build again with line counts measured by the export renderer (`buildMeasured`). Tests use the estimates because jsdom has no canvas.
+- **Deterministic decorations.** Florals, borders, seals, laurels and the illustrated couple are generated as SVG with a seeded random generator and rasterised locally. The same template always renders the same way, which keeps thumbnails stable and builds testable.
+- **No new dependencies.** `package.json` gained only the `test:mutation:studios` script; `package-lock.json` is unchanged. Fonts are self-hosted through `next/font`; QR codes and PDFs use the existing `qrcode` and `pdf-lib` packages.
+
+### Security, privacy and content review
+
+| Check | Result |
+| --- | --- |
+| Data location | Logos, signatures, photos and documents stay in this browser (IndexedDB). No upload, analytics or remote rendering was added. |
+| Image input | Invoice logos and signatures must be inline PNG, JPEG or WebP data URLs of at most 600 KB (schema regex and limit); uploads are resized in a canvas first. Invalid values fall back to "no image" instead of failing the document. |
+| Links in QR codes | Map, website, menu and certificate verification links pass through `safeMapLink`, which accepts only `http:` and `https:` (no `javascript:` or `data:`). Certificate IDs are URL-encoded into `{id}` placeholders. |
+| vCard | Business card contact QR codes escape vCard special characters and strip everything but digits and `+` from phone numbers. |
+| Bulk limits | Bulk certificates are capped at 300 per run; recipient parsing takes the first column of each CSV or TSV row and skips blank lines, a header row and duplicate names. |
+| Schema robustness | Unknown invoice template IDs fall back to the default design; logo size and currency are validated. Text font sizes are clamped to the schema range (4–800 px). |
+| Originality | Requests to reproduce Pinterest designs or to imitate certificates from named companies (Udemy, Microsoft, Amazon, Cisco) were implemented as original, generic designs. No third-party artwork, logo or brand identity is included; organisations add their own logo. |
+
+### Defects found and fixed
+
+| # | Defect | Root cause | Fix | Regression guard |
+| --- | --- | --- | --- | --- |
+| 1 | The Invoice Studio "New" menu crashed with "Primitive.div failed to slot" | `DropdownMenuItem` passed `asChild` to Radix but also rendered its own icon wrapper, giving `Slot` two children | Render only the child when `asChild` is set (`components/ui/menu.tsx`) | `tests/unit/menu.test.tsx` |
+| 2 | A "Tax 40%: $0.00" row appeared when only zero-value lines had that rate | A tax bucket was created whenever `taxPct > 0` | Create a bucket only when the taxable amount is above zero (`domain/calc.ts`) | `invoices.test.ts` |
+| 3 | Crop-mark coordinates mixed rounded and unrounded numbers | Only some marks were rounded | Round every mark (`domain/imposition.ts`) | `studios-domain.test.ts` |
+| 4 | Banner templates on the new 18 × 24 in poster size failed schema validation | Scaled font sizes exceeded the 800 px schema maximum | Clamp in `createText` using the shared `FONT_SIZE_LIMITS` | Caught by existing `banners.test.ts` and `pdf-and-registries.test.ts`; new test in `selection.test.ts` |
+| 5 | A template family produced only 30 unique layout/palette pairs | The coprime walk in `curatedPairs` cycled early | Fill the remaining pairs after the walk | Uniqueness checks in `cards.test.ts` |
+| 6 | Text overlapped the photo when a layout was squeezed | Squeezing scaled sizes but not offsets | Scale offsets and shapes too | Visual QA |
+| 7 | Some decorations were never drawn | The ornament loop was hard-coded to 6 | `ornamentCount` passed in `BuildAssets` | `cards.test.ts` |
+| 8 | Intelligence type errors after adding the invoice kind | Reviews assumed every `DocumentKind` was reviewable | Introduced `ReviewableKind` | `npm run typecheck` |
+| 9 | `npm run docs:catalog` failed: "does not provide an export named 'CARD_CATEGORIES'" | `tsx` did not resolve the value through `export *` | Import categories from `templates/engine` | Generator run |
+| 10 | Layout problems found in screenshots | Fixed positions that did not account for content length | QR moved off the couple; larger couple; lanterns clear of names; florals no longer cut at the edge; certificate details re-spaced away from frames and seals; menus scale to fill without overflow and balance columns with an ordered linear partition; section titles no longer wrap; posts and posters shrink text blocks to fit around stickers and QR codes and centre their pills | Visual QA in the browser |
+
+Not product defects: a storage "timed out" warning appeared once after the version 6 upgrade because an old tab still held a database connection (closing other tabs resolves it, now documented), and a hydration warning came from a stale Turbopack development cache (fixed by restarting the dev server).
+
+### Verification evidence
+
+| Check | Result |
+| --- | --- |
+| `npm run typecheck` | 0 errors |
+| `npm run lint` | 0 problems |
+| `npm test` (Vitest) | 45 files, **1,368 tests passed**, 0 failed. Includes `cards.test.ts` (597 tests: every template builds a valid design at every size it offers), `design-studios.test.ts` (22 behaviour tests), `invoices.test.ts`, `studios-domain.test.ts`, `selection.test.ts` and `menu.test.tsx` |
+| Multi-select in the browser (Playwright script) | Ctrl+A selected 14 layers, Shift-click removed one (13), Escape cleared the selection; no page errors |
+| Search fields in the browser (Playwright script) | **11 of 11 passed**: home tool search, All tools, command palette (Ctrl+K), the search in each of the four studios, resume templates, invoice list, My Documents and Notes. Each check used a real query (results filtered) and a nonsense query (empty state shown). Writer and Sheets find & replace are covered by their existing integration and E2E tests |
+| Visual QA | Screenshots reviewed for invitations, certificates, menus, posts, posters and the homepage at 1366 × 613 |
+| Catalog | Generated: 113 tools, 43 resume, 20 invoice, 523 design studio and 29 banner templates, 26 canvas sizes |
+
+The browser checks were run as scripts against the development server; they are not yet part of `tests/e2e`.
+
+### Mutation testing
+
+`npm run test:mutation:studios` runs Stryker with the command runner and `vitest.studios-mutation.config.mts` (Node environment) on `invoices/domain/calc.ts`, `brand.ts`, `smart.ts` (two ranges), `cards/domain/content.ts` (helpers), `imposition.ts`, `banners/canvas/selection.ts` and the menu column balancing in `cards/templates/menus.ts`.
+
+| Run | Scope | Mutants | Killed | Timed out | Survived | Score |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 (before targeted tests) | Invoice and card domain | 893 | 498 | 3 | 392 | **56.10%** |
+| 4 (after targeted tests) | Run 1 scope plus selection and menu balancing | 1,211 | 1,061 | 12 | 138 | **88.60%** |
+
+Run 1 by file: `content.ts` 76.32%, `imposition.ts` 62.07%, `calc.ts` 58.89%, `brand.ts` 50.48%, `smart.ts` 43.58%. Survivors were mostly string literals in labels and messages (`calc.ts` 35, `smart.ts` 56), conditional branches in the history helpers (`smart.ts` 42), arithmetic in crop-mark geometry (`imposition.ts` 24) and HSL colour conversion (`brand.ts` 20 arithmetic, 15 conditional). Targeted behaviour tests were added for those modules afterwards (`design-studios.test.ts`, more cases in `invoices.test.ts` and `studios-domain.test.ts`, and `selection.test.ts`). Runs 2 and 3 were interrupted before completion and have no results.
+
+Run 4 (20 November 2026, 367 minutes, exit 0, no uncovered mutants and no errors) by file:
+
+| File | Mutants | Score | Main survivor types |
+| --- | --- | --- | --- |
+| `invoices/domain/calc.ts` | 258 | **96.12%** | 3 conditional, 2 object literal, 2 string literal |
+| `banners/canvas/selection.ts` | 213 | 92.49% | 7 conditional, 5 equality, 3 logical |
+| `invoices/domain/brand.ts` | 105 | 89.52% | 6 equality, 3 arithmetic |
+| `cards/domain/imposition.ts` | 88 | 87.50% | 7 arithmetic |
+| `cards/templates/menus.ts` (column balancing) | 48 | 87.50% | 3 equality |
+| `invoices/domain/smart.ts` | 296 | 86.15% | 15 string literal, 8 method call, 6 conditional |
+| `cards/domain/content.ts` | 203 | 78.82% | 13 method call, 12 string literal, 6 regex |
+
+The score rose from 56.10% to 88.60%, with every file above 78%. The remaining survivors are mostly boundary comparisons whose two sides give the same visible result (for example `total > 0` versus `total >= 0` when the paid amount already exceeds the total), user-facing message text, and `.trim()` calls on input that the tests already pass trimmed. Machine-readable results: `reports/mutation/studios.json` and `studios.html`.
+
+### Known limitations
+
+- The bride, groom and decorations are vector illustrations, not painted artwork. Users who want a photographic look can upload their own photo.
+- Unit tests measure text with estimates (no canvas in jsdom). Exact wrapping was checked visually in a real browser.
+- The production build and the full `npm run test:e2e` suite were not rerun for this change set, and the four new studio routes have no specs in `tests/e2e` yet.
+- Bulk certificate PDFs contain JPEG page images, so their text is not selectable. PDFs are RGB; check CMYK and bleed requirements with a commercial printer.
+- QR codes are verified by their encoded content in tests, not by scanning with physical phones.
+- The IndexedDB version 6 upgrade waits for other open Toolnest tabs to close.
 
 ## Current project audit
 
@@ -270,7 +375,7 @@ Axe checks covered all 138 desktop routes, representative Light/Dark views, and 
 
 The [tool-by-tool checklist](AUDIT-REPORT.md#phase-6-route-and-workflow-checklist) distinguishes route smoke checks from explicitly referenced workflows and lists the other routes. Machine-readable results are in `reports/phase6/final-summary.json`; `tested-files-sha256.json` fingerprints 1,608 source/test/static-output files from the verified workspace.
 
-Intermediate test-harness failures are retained in `reports/phase6/`: exact label-text selectors were corrected to accessible combobox roles, an old assertion was scoped to the relevant column after new explanatory copy was added, and the audit's preference initializer was restricted to the top window so it did not access storage inside deliberately sandboxed frames. Sandbox protection was preserved. Native browser/device/assistive-technology checks listed below were not claimed as passing.
+Intermediate test-harness failures are summarised in [Historical Phase 6 Playwright failure artifacts](#historical-phase-6-playwright-failure-artifacts) (the raw files were removed): exact label-text selectors were corrected to accessible combobox roles, an old assertion was scoped to the relevant column after new explanatory copy was added, and the audit's preference initializer was restricted to the top window so it did not access storage inside deliberately sandboxed frames. Sandbox protection was preserved. Native browser/device/assistive-technology checks listed below were not claimed as passing.
 
 | Command / check | Final result |
 | --- | --- |
@@ -801,6 +906,21 @@ Not exhaustively checked: every combination of every tool control, physical devi
 
 <!-- END:TOOLNEST-CHECKLIST -->
 
+## Historical Phase 6 Playwright failure artifacts
+
+During Phase 6, Playwright saved 12 `error-context.md` files in the ignored `reports/phase6/` folder for intermediate failures. Their content is recorded here and the files were deleted so that this report and the documentation are the only project Markdown files. All 12 belong to runs before the final Phase 6 run, which passed **119/119** E2E journeys (see [Validation evidence](#validation-evidence)).
+
+| Artifact folder | Test | Location | Error |
+| --- | --- | --- | --- |
+| `baseline-regression-artifacts` | image preview URLs are released when leaving tools | `tests/e2e/release-regression.spec.ts:57` | Expected 0 live preview URLs, received 2 after waiting 10 s |
+| `baseline-regression-artifacts` | Markdown previews block remote image and CSS requests | `tests/e2e/release-regression.spec.ts:47` | Expected no remote requests; received `https://example.invalid/image.png`, `style.png` and `video.mp4` |
+| `data-browser-artifacts` (7 files) | data workbench and populated insights fit 320, 768, 1440 px (light and dark) and 1920 px (dark) | `tests/e2e/data-intelligence.spec.ts:144` | `getByLabel('Group by', { exact: true })` not found within 10 s |
+| `data-browser-artifacts` | large unusual-value reviews use a worker and update after filtering | `tests/e2e/data-intelligence.spec.ts:87` | 60 s test timeout in `selectOption` waiting for the "Group by" label |
+| `data-browser-artifacts` | segments change findings and the downloaded report, without saving data | `tests/e2e/data-intelligence.spec.ts:30` | 60 s test timeout in `selectOption` waiting for the "Group by" label |
+| `data-corrected-artifacts` | previously overflowing tools fit 320px | `tests/e2e/tool-layout-regression.spec.ts:22` | `developer/hash-generator` did not fit 320 px within 10 s |
+
+Resolution: the nine "Group by" failures were test-harness issues; the exact label selector was replaced by the accessible combobox role. The other three passed in the final run. The remaining Phase 6 evidence (logs, JSON summaries and screenshots) stays in `reports/phase6/`.
+
 ## Documentation consolidation
 
-All project documentation, including the Intelligence implementation details, is consolidated into `DOCUMENTATION.md` and this report. The former standalone Markdown files were removed after their content was merged. Source-generated catalog and route-checklist sections have markers and are updated in place by their existing generators. `agentRules: false` prevents automatic recreation of a third project Markdown file; development instructions remain in Documentation. The post-consolidation production build passed, generating 148 pages and 141 Windows aliases. Dependency/vendor documentation and ignored generated QA artifacts are not project documentation.
+All project documentation, including the Intelligence implementation details, is consolidated into `DOCUMENTATION.md` and this report. The former standalone Markdown files were removed after their content was merged. Source-generated catalog and route-checklist sections have markers and are updated in place by their existing generators. `agentRules: false` prevents automatic recreation of a third project Markdown file; development instructions remain in Documentation. The post-consolidation production build passed, generating 148 pages and 141 Windows aliases. Dependency/vendor documentation is not project documentation. On 20 November 2026 the 12 Playwright `error-context.md` files in `reports/phase6/` were summarised [above](#historical-phase-6-playwright-failure-artifacts) and deleted, and both documents were updated for Invoice Studio, the four design studios and the multi-select designer. The generated catalog now includes invoice and design studio templates.

@@ -14,6 +14,10 @@ import { SUPPORTED_FUNCTIONS } from "../src/features/sheets/domain/formula/evalu
 import { SHEET_LIMITS } from "../src/features/sheets/domain/model";
 import { RECIPES } from "../src/features/intelligence/domain/recipes";
 import { COMMANDS } from "../src/features/intelligence/domain/commands";
+import { INVOICE_TEMPLATES, TEMPLATE_CATEGORIES as INVOICE_TEMPLATE_CATEGORIES } from "../src/features/invoices/domain/templates";
+import { CARD_TEMPLATES, subcategoriesOf } from "../src/features/cards/templates";
+// Imported from its defining module: tsx cannot see names re-exported with `export *`.
+import { CARD_CATEGORIES } from "../src/features/cards/templates/engine";
 
 /** GitHub heading anchor: lowercase, drop punctuation, spaces become hyphens. */
 const anchor = (s: string) => s.toLowerCase().replace(/[^a-z0-9 -]/g, "").replace(/ /g, "-");
@@ -34,7 +38,7 @@ out(
   "",
   "> Generated from the source registries by `npm run docs:catalog`. Do not edit by hand.",
   "",
-  `**${TOOLS.length} tools** in ${TOOL_CATEGORIES.length} categories · **${TEMPLATE_LIST.length} resume templates** · **${BANNER_TEMPLATES.length} banner templates** · **${BANNER_PRESETS.length} banner sizes**`,
+  `**${TOOLS.length} tools** in ${TOOL_CATEGORIES.length} categories · **${TEMPLATE_LIST.length} resume templates** · **${INVOICE_TEMPLATES.length} invoice templates** · **${CARD_TEMPLATES.length} design studio templates** · **${BANNER_TEMPLATES.length} banner templates** · **${BANNER_PRESETS.length} canvas sizes**`,
   "",
   "Everything runs in the browser. Nothing is uploaded.",
   "",
@@ -46,6 +50,8 @@ out(
   "- [Resume templates](#resume-templates)",
   "- [Banner templates](#banner-templates)",
   "- [Banner sizes](#banner-sizes)",
+  "- [Invoice templates](#invoice-templates)",
+  "- [Design studio templates](#design-studio-templates)",
   "- [Notepad & Code editor](#notepad--code-editor)",
   "- [Smart Data Import & Insights](#smart-data-import--insights)",
   "- [Sheets](#sheets)",
@@ -107,6 +113,39 @@ out(
   "| --- | --- | --- | --- |",
   ...BANNER_PRESETS.map((p) => `| ${p.label} | ${p.platform} | ${p.width} × ${p.height} | ${esc(p.note ?? (p.zones.length ? p.zones.map((z) => z.label).join("; ") : "—"))} |`),
   "",
+  "## Invoice templates",
+  "",
+  `${INVOICE_TEMPLATES.length} templates at \`/invoices/\`, in ${INVOICE_TEMPLATE_CATEGORIES.length} styles. Every template supports invoices, quotations, receipts and proforma invoices, any brand colour, a logo, a signature and a payment QR.`,
+  "",
+  "| Template | Style | Description |",
+  "| --- | --- | --- |",
+  ...INVOICE_TEMPLATES.map((t) => `| **${t.label}** | ${t.category} | ${esc(t.description)} |`),
+  "",
+  "## Design studio templates",
+  "",
+  `${CARD_TEMPLATES.length} templates built on the Banner Studio canvas engine, so every layer stays editable after the quick-fill step. Each opens with realistic sample content.`,
+  "",
+  "| Category | Studio | Templates | Occasions |",
+  "| --- | --- | --- | --- |",
+  ...CARD_CATEGORIES.map((c) => {
+    const route = c.id === "certificate" ? "/certificates/" : c.id === "menu" ? "/menus/" : c.id === "post" || c.id === "poster" ? "/marketing/" : "/cards/";
+    const occ = subcategoriesOf(c.id).map((o) => `${o.label} (${o.count})`).join(", ");
+    return `| **${c.label}** | \`${route}\` | ${CARD_TEMPLATES.filter((t) => t.category === c.id).length} | ${esc(occ || "—")} |`;
+  }),
+  "",
+  ...CARD_CATEGORIES.flatMap((c) => {
+    const list = CARD_TEMPLATES.filter((t) => t.category === c.id);
+    return [
+      `<details><summary><strong>${c.label}</strong> (${list.length})</summary>`,
+      "",
+      "| Template | Occasion | Default size | Other sizes |",
+      "| --- | --- | --- | --- |",
+      ...list.map((t) => `| ${esc(t.name)} | ${esc(t.subcategory ?? "—")} | ${presetLabel(t.presetId)} | ${esc((t.sizes ?? []).slice(1).map((id) => presetLabel(id)).join(", ") || "—")} |`),
+      "",
+      "</details>",
+      "",
+    ];
+  }),
   "## Notepad & Code editor",
   "",
   "Open at `/notes/`. Every note can switch between two editors.",
@@ -185,4 +224,4 @@ const marker = /<!-- BEGIN:TOOLNEST-CATALOG -->[\s\S]*?<!-- END:TOOLNEST-CATALOG
 if (!marker.test(original)) throw new Error("DOCUMENTATION.md is missing its catalog markers; no additional Markdown file was created.");
 const catalog = lines.map((line, index) => index === 0 ? "## Full catalog" : /^#{1,5} /.test(line) ? `#${line}` : line).join("\n").replaceAll("(INTELLIGENCE.md)", "(DOCUMENTATION.md#intelligence-guide)");
 fs.writeFileSync(file, original.replace(marker, `<!-- BEGIN:TOOLNEST-CATALOG -->\n${catalog}\n<!-- END:TOOLNEST-CATALOG -->`));
-console.log(`Updated ${path.relative(process.cwd(), file)}: ${TOOLS.length} tools, ${TEMPLATE_LIST.length} resume templates, ${BANNER_TEMPLATES.length} banner templates.`);
+console.log(`Updated ${path.relative(process.cwd(), file)}: ${TOOLS.length} tools, ${TEMPLATE_LIST.length} resume templates, ${INVOICE_TEMPLATES.length} invoice templates, ${CARD_TEMPLATES.length} design studio templates, ${BANNER_TEMPLATES.length} banner templates.`);

@@ -14,7 +14,7 @@ test("homepage intro skips with Escape and stays dismissed for the session", asy
   await page.reload();
   await page.clock.runFor(100);
   await expect(page.getByRole("dialog")).toHaveCount(0);
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("Get things done.");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("One workspace for everything you make.");
 });
 
 test("reduced motion bypasses the intro", async ({ page }) => {

@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 test.describe("discovery and tools", () => {
   test("1. discover a tool from the home page", async ({ page }) => {
     await page.goto("/");
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("Get things done");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("One workspace for everything you make");
     await page.getByRole("link", { name: "Explore all tools" }).first().click();
     await expect(page).toHaveURL(/\/tools\/$/);
     await page.getByLabel("Search tools").fill("camel");
@@ -22,11 +22,11 @@ test.describe("discovery and tools", () => {
   test("2. convert text and copy the result", async ({ page, context }) => {
     await context.grantPermissions(["clipboard-read", "clipboard-write"]);
     await page.goto("/tools/text/case-converter/");
-    const input = page.getByRole("textbox", { name: "Input" });
+    const input = page.getByRole("textbox", { name: "Original text" });
     await input.fill("hello wonderful world");
     await page.getByRole("radio", { name: "snake_case" }).click();
-    await expect(page.getByRole("textbox", { name: "snake_case" })).toHaveValue("hello_wonderful_world");
-    await page.getByRole("region", { name: "snake_case" }).getByRole("button", { name: "Copy snake_case" }).click();
+    await expect(page.getByRole("textbox", { name: "Converted text" })).toHaveValue("hello_wonderful_world");
+    await page.getByRole("region", { name: "Converted text" }).getByRole("button", { name: "Copy converted text" }).click();
     await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe("hello_wonderful_world");
   });
 

@@ -43,29 +43,49 @@ const isAcronym = (w: string) => w.length > 1 && w === w.toUpperCase() && /\p{Lu
 
 /* -------------------------------- Case modes --------------------------------- */
 
+export type CaseGroup = "writing" | "code" | "playful";
+
+export const CASE_GROUPS: ReadonlyArray<{ id: CaseGroup; label: string }> = [
+  { id: "writing", label: "Writing" },
+  { id: "code", label: "Programming" },
+  { id: "playful", label: "Playful" },
+];
+
+/**
+ * Every case style, once. `aliases` are other common names for the same
+ * style (e.g. SCREAMING_SNAKE_CASE is CONSTANT_CASE), so no style is listed twice.
+ */
 export const CASE_MODES = [
-  { id: "upper", label: "UPPERCASE", example: "HELLO WORLD" },
-  { id: "lower", label: "lowercase", example: "hello world" },
-  { id: "title", label: "Title Case", example: "The Lord of the Rings" },
-  { id: "sentence", label: "Sentence case", example: "Hello world. Next one." },
-  { id: "capitalized", label: "Capitalized Case", example: "Hello World Of Code" },
-  { id: "alternating", label: "aLtErNaTiNg cAsE", example: "hElLo wOrLd" },
-  { id: "inverse", label: "InVeRsE cAsE", example: "hELLO wORLD" },
-  { id: "toggle", label: "tOGGLE cASE", example: "hELLO wORLD" },
-  { id: "camel", label: "camelCase", example: "helloWorld" },
-  { id: "pascal", label: "PascalCase", example: "HelloWorld" },
-  { id: "snake", label: "snake_case", example: "hello_world" },
-  { id: "kebab", label: "kebab-case", example: "hello-world" },
-  { id: "constant", label: "CONSTANT_CASE", example: "HELLO_WORLD" },
-  { id: "dot", label: "dot.case", example: "hello.world" },
-  { id: "path", label: "path/case", example: "hello/world" },
-  { id: "train", label: "Train-Case", example: "Hello-World" },
-  { id: "header", label: "Header-Case", example: "X-API-Key" },
-] as const;
+  { id: "upper", label: "UPPERCASE", example: "HELLO WORLD", group: "writing", aliases: [] },
+  { id: "lower", label: "lowercase", example: "hello world", group: "writing", aliases: [] },
+  { id: "title", label: "Title Case", example: "The Lord of the Rings", group: "writing", aliases: [] },
+  { id: "sentence", label: "Sentence case", example: "Hello world. Next one.", group: "writing", aliases: [] },
+  { id: "capitalized", label: "Capitalized Case", example: "Hello World Of Code", group: "writing", aliases: ["Start Case"] },
+  { id: "camel", label: "camelCase", example: "helloWorld", group: "code", aliases: [] },
+  { id: "pascal", label: "PascalCase", example: "HelloWorld", group: "code", aliases: ["UpperCamelCase"] },
+  { id: "snake", label: "snake_case", example: "hello_world", group: "code", aliases: [] },
+  { id: "constant", label: "CONSTANT_CASE", example: "HELLO_WORLD", group: "code", aliases: ["SCREAMING_SNAKE_CASE"] },
+  { id: "kebab", label: "kebab-case", example: "hello-world", group: "code", aliases: [] },
+  { id: "screaming-kebab", label: "SCREAMING-KEBAB-CASE", example: "HELLO-WORLD", group: "code", aliases: ["COBOL-CASE"] },
+  { id: "dot", label: "dot.case", example: "hello.world", group: "code", aliases: [] },
+  { id: "path", label: "path/case", example: "hello/world", group: "code", aliases: [] },
+  { id: "train", label: "Train-Case", example: "Hello-World", group: "code", aliases: [] },
+  { id: "header", label: "Header-Case", example: "X-API-Key", group: "code", aliases: [] },
+  { id: "alternating", label: "aLtErNaTiNg cAsE", example: "hElLo wOrLd", group: "playful", aliases: ["Alternating Case"] },
+  { id: "inverse", label: "Inverse (swap) case", example: "Hello World → hELLO wORLD", group: "playful", aliases: ["Swap case"] },
+  { id: "toggle", label: "tOGGLE cASE", example: "hELLO wORLD", group: "playful", aliases: [] },
+] as const satisfies ReadonlyArray<{ id: string; label: string; example: string; group: CaseGroup; aliases: readonly string[] }>;
 
 export type CaseMode = (typeof CASE_MODES)[number]["id"];
 
+export function caseModeLabel(mode: CaseMode): string {
+  return CASE_MODES.find((m) => m.id === mode)?.label ?? mode;
+}
+
 const SMALL_WORDS = new Set("a an and as at but by en for if in nor of on or per the to v v. vs vs. via up from into onto with over".split(" "));
+
+/** A line written entirely in capitals (a shouted heading) has no real acronyms to keep. */
+const hasLowercase = (s: string) => /\p{Ll}/u.test(s);
 
 export function toTitleCase(input: string): string {
   return input
@@ -75,27 +95,38 @@ export function toTitleCase(input: string): string {
       const wordIdx = tokens.map((t, i) => (/\S/.test(t) ? i : -1)).filter((i) => i >= 0);
       const first = wordIdx[0];
       const last = wordIdx[wordIdx.length - 1];
+      const keepCapitals = hasLowercase(line);
       return tokens
         .map((tok, i) => {
           if (!/\S/.test(tok)) return tok;
           // Preserve acronyms and words with internal capitals (iPhone, McDonald).
           const core = tok.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, "");
-          if (isAcronym(core) || /\p{Ll}\p{Lu}/u.test(core)) return tok;
+          if (keepCapitals && (isAcronym(core) || /\p{Ll}\p{Lu}/u.test(core))) return tok;
           const prevEndsSentence = i > 0 && /[:.!?]$/.test(tokens[i - 2] ?? "");
           const lowerTok = tok.toLowerCase();
           if (i !== first && i !== last && !prevEndsSentence && SMALL_WORDS.has(core.toLowerCase())) return lowerTok;
-          // Capitalise each part of hyphenated words: "state-of-the-art" → "State-of-the-Art".
-          return lowerTok.replace(/(^|[-/])([^\p{L}]*)(\p{L})/gu, (_m, sep: string, pre: string, ch: string) => sep + pre + ch.toUpperCase());
+          // Capitalise each part of hyphenated words: "state-of-the-art" → "State-Of-The-Art".
+          // Only leading punctuation is skipped, so "1st" and "3rd" keep their lowercase suffix.
+          return lowerTok.replace(/(^|[-/])([^\p{L}\p{N}]*)(\p{L})/gu, (_m, sep: string, pre: string, ch: string) => sep + pre + ch.toUpperCase());
         })
         .join("");
     })
     .join("");
 }
 
+const CLOSING_PUNCTUATION = /["'”’)\]»]/;
+
+/**
+ * Lowercases everything, then capitalises the first letter of each sentence.
+ * A sentence ends at `.`, `!`, `?` or `…` followed by whitespace (closing quotes
+ * and brackets may sit in between), or at a line break, so decimals (3.14),
+ * domains (example.com) and abbreviations inside words are left alone.
+ */
 export function toSentenceCase(input: string): string {
   const lowered = input.toLowerCase();
   let out = "";
   let capitalizeNext = true;
+  let afterTerminator = false;
   for (const ch of Array.from(lowered)) {
     if (capitalizeNext && /\p{L}/u.test(ch)) {
       out += ch.toUpperCase();
@@ -103,10 +134,20 @@ export function toSentenceCase(input: string): string {
     } else {
       out += ch;
     }
-    if (/[.!?]/.test(ch) || ch === "\n") capitalizeNext = true;
+    if (ch === "\n") {
+      capitalizeNext = true;
+      afterTerminator = false;
+    } else if (/[.!?…]/.test(ch)) {
+      afterTerminator = true;
+    } else if (/\s/.test(ch)) {
+      if (afterTerminator) capitalizeNext = true;
+      afterTerminator = false;
+    } else if (!(afterTerminator && CLOSING_PUNCTUATION.test(ch))) {
+      afterTerminator = false;
+    }
   }
-  // The standalone pronoun "I".
-  return out.replace(/(^|[^\p{L}])i(?=$|[^\p{L}])/gu, "$1I");
+  // The standalone pronoun "I" (and I'm, I'll), but not the "i" in "i.e.".
+  return out.replace(/(^|[^\p{L}\p{N}])i(?=$|[\s’',!?;:)\]"”]|\.(?!\p{L}))/gu, "$1I");
 }
 
 function mapLetters(input: string, fn: (ch: string, letterIndex: number) => string): string {
@@ -161,6 +202,8 @@ export function convertCase(input: string, mode: CaseMode): string {
       return joinWords(input, (w) => w.map(lower).join("_"));
     case "kebab":
       return joinWords(input, (w) => w.map(lower).join("-"));
+    case "screaming-kebab":
+      return joinWords(input, (w) => w.map(upper).join("-"));
     case "constant":
       return joinWords(input, (w) => w.map(upper).join("_"));
     case "dot":
@@ -170,7 +213,10 @@ export function convertCase(input: string, mode: CaseMode): string {
     case "train":
       return joinWords(input, (w) => w.map(capitalize).join("-"));
     case "header":
-      return joinWords(input, (w) => w.map((x) => (isAcronym(x) ? x : capitalize(x))).join("-"));
+      return joinWords(input, (w) => {
+        const keepCapitals = w.some(hasLowercase);
+        return w.map((x) => (keepCapitals && isAcronym(x) ? x : capitalize(x))).join("-");
+      });
   }
 }
 
@@ -248,6 +294,16 @@ export function removeEmptyLines(input: string, opts: { mode: "all" | "collapse"
     out.push(l);
   }
   return out.join("\n");
+}
+
+/** Puts all lines on one line, replacing each line break (and the spaces around it) with one space. */
+export function joinLines(input: string): string {
+  return input.replace(/[^\S\r\n]*(?:\r\n|\r|\n)+[^\S\r\n]*/g, " ");
+}
+
+/** Starts a new line after each sentence (`.`, `!`, `?` or `…` followed by a space). */
+export function sentencesToLines(input: string): string {
+  return input.replace(/([.!?…]+["'”’)\]»]*)[^\S\r\n]+(?=\S)/g, "$1\n");
 }
 
 export function reverseText(input: string, mode: "characters" | "words" | "lines" | "words-per-line"): string {
@@ -472,9 +528,32 @@ export interface TextStatistics {
   topWords: Array<{ word: string; count: number; density: number }>;
 }
 
+/**
+ * A word is a run of letters, combining marks and digits, optionally joined by
+ * apostrophes or hyphens ("don't", "state-of-the-art"). Marks are included so
+ * scripts such as Hindi and Urdu with diacritics are not split mid-word.
+ */
+export const WORD_PATTERN = /[\p{L}\p{M}\p{N}]+(?:['’-][\p{L}\p{M}\p{N}]+)*/gu;
+
+export function countWords(input: string): number {
+  return input.match(WORD_PATTERN)?.length ?? 0;
+}
+
+export interface TextCounts {
+  /** User-perceived characters (an emoji or accented letter counts once). */
+  characters: number;
+  words: number;
+  /** 0 for empty text, otherwise the number of line breaks + 1. */
+  lines: number;
+}
+
+export function textCounts(input: string): TextCounts {
+  return { characters: graphemes(input).length, words: countWords(input), lines: input ? splitLines(input).length : 0 };
+}
+
 export function textStatistics(input: string): TextStatistics {
   const chars = graphemes(input);
-  const words = input.match(/[\p{L}\p{N}]+(?:['’-][\p{L}\p{N}]+)*/gu) ?? [];
+  const words = input.match(WORD_PATTERN) ?? [];
   const lowerWords = words.map((w) => w.toLowerCase());
   const counts = new Map<string, number>();
   for (const w of lowerWords) if (!STOP_WORDS.has(w) && w.length > 2) counts.set(w, (counts.get(w) ?? 0) + 1);

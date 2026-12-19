@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { APP_CONFIG, absoluteUrl } from "@/config/app-config";
+import { authorPersonJsonLd } from "@/config/author";
 
 /*
  * SEO helpers: page metadata with canonical URLs, and schema.org JSON-LD.
@@ -64,6 +65,7 @@ export function websiteJsonLd(): JsonLdObject {
     url: absoluteUrl("/"),
     description: APP_CONFIG.description,
     publisher: { "@id": ORG_ID },
+    creator: authorPersonJsonLd(),
     inLanguage: "en",
   };
 }
@@ -80,6 +82,7 @@ export function webApplicationJsonLd({ name, description, path, category = "Prod
     isAccessibleForFree: true,
     offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
     publisher: { "@id": ORG_ID },
+    author: { "@id": authorPersonJsonLd()["@id"] },
   };
 }
 

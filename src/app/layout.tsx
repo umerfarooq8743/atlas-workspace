@@ -5,6 +5,7 @@ import "@/features/resume/templates/templates.css";
 import { Providers } from "@/components/providers";
 import { themeInitScript } from "@/lib/theme-init";
 import { APP_CONFIG } from "@/config/app-config";
+import { authorMetadata } from "@/config/author";
 import { SHARE_IMAGE } from "@/lib/seo";
 import { fontVariableClasses } from "@/styles/fonts";
 
@@ -22,8 +23,7 @@ export const metadata: Metadata = {
   description: APP_CONFIG.description,
   applicationName: APP_CONFIG.name,
   keywords: [...APP_CONFIG.keywords],
-  authors: [{ name: APP_CONFIG.name, url: APP_CONFIG.siteUrl }],
-  creator: APP_CONFIG.name,
+  ...authorMetadata(),
   publisher: APP_CONFIG.name,
   category: "productivity",
   alternates: { canonical: "/" },

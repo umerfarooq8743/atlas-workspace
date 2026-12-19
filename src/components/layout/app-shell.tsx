@@ -19,6 +19,7 @@ import { useHydrated } from "@/hooks/use-browser";
 import { useStorageStatus } from "@/hooks/use-repository";
 import { getStorage } from "@/lib/storage/database";
 import { cn, isMacPlatform } from "@/lib/utils";
+import { AuthorSidebarCredit } from "@/components/common/author-credit";
 
 const TOOL_COUNTS = new Map([
   ["/tools/", TOOLS.length],
@@ -72,6 +73,7 @@ function SidebarFooter({ collapsed }: { collapsed: boolean }) {
       <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-nav-active text-nav-accent"><ShieldCheck className="size-4" aria-hidden /></span>
       {!collapsed && <span className="min-w-0"><span className="block text-xs font-semibold text-nav-fg">Private by design</span><span className="mt-0.5 block text-[10px] text-nav-muted">Your work stays on this device</span></span>}
     </Link>
+    {!collapsed && <AuthorSidebarCredit />}
   </div>;
 }
 

@@ -1618,3 +1618,13 @@ Local workspace reviews at `/intelligence/`, 10 predefined command intents at `/
 Supported command examples: `Find duplicate documents`; `Check my resume`; `Show my largest documents`; `Show documents created recently`; `Find all my resumes`; `Clean duplicate records in my dataset`; `Generate a summary report for my dataset`; `Organize my workspace`; `Find incomplete documents`; `Create a chart from my dataset`.
 
 <!-- END:TOOLNEST-CATALOG -->
+
+## Author
+
+Designed and engineered by **Umer Farooq**, full-stack software engineer.
+
+- Portfolio: <https://dev-umerfarooq.vercel.app>
+- GitHub: [@umerfarooq8743](https://github.com/umerfarooq8743)
+- LinkedIn: [umerfarooq-dev](https://www.linkedin.com/in/umerfarooq-dev)
+
+The credit comes from one source, `src/config/author.ts`, and is rendered into the marketing footer, the home page, the workspace sidebar, page metadata (`author`, `creator`), JSON-LD (`Person`) and `/humans.txt`. Change it there and every mention follows.

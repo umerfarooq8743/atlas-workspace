@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import { AuthorCredit } from "@/components/common/author-credit";
 import { Logo } from "@/components/common/logo";
 import { ThemeToggle } from "@/components/common/theme-toggle";
 import { Button } from "@/components/ui/button";
@@ -88,9 +89,12 @@ export default function MarketingLayout({ children }: LayoutProps<"/">) {
           </nav>
         </div>
         <div className="border-t border-border">
-          <p className="mx-auto max-w-7xl px-4 py-5 text-xs text-muted-foreground sm:px-6 lg:px-8">
-            © {new Date().getFullYear()} {APP_CONFIG.name}. Built to run entirely in your browser.
-          </p>
+          <div className="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-5 text-xs text-muted-foreground sm:px-6 md:flex-row md:items-center md:justify-between lg:px-8">
+            <p>
+              © {new Date().getFullYear()} {APP_CONFIG.name}. Built to run entirely in your browser.
+            </p>
+            <AuthorCredit />
+          </div>
         </div>
       </footer>
     </div>

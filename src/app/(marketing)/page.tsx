@@ -48,6 +48,7 @@ import { TEMPLATE_LIST, TEMPLATES } from "@/features/resume/templates/registry";
 import type { TemplateId } from "@/features/resume/schemas/resume";
 import { ToolCard } from "@/features/tools/components/tool-directory";
 import { faqJsonLd, graph, JsonLd, organizationJsonLd, pageMetadata, webApplicationJsonLd, websiteJsonLd } from "@/lib/seo";
+import { AuthorSpotlight } from "@/components/common/author-credit";
 
 export const metadata: Metadata = pageMetadata({
   title: `${APP_CONFIG.name}: Resume builder, PDF, developer & everyday tools in one private workspace`,
@@ -519,7 +520,10 @@ export default function HomePage() {
         </Accordion>
       </section>
 
-      {/* 10. Final CTA */}
+      {/* 10. Author credit */}
+      <AuthorSpotlight />
+
+      {/* 11. Final CTA */}
       <section className="px-4 pb-24 sm:px-6 lg:px-8">
         <div className="relative mx-auto max-w-5xl overflow-hidden rounded-3xl border border-border bg-[linear-gradient(135deg,oklch(0.24_0.06_268),oklch(0.36_0.15_275)_55%,oklch(0.46_0.2_295))] px-8 py-14 text-center text-white shadow-lg sm:px-14">
           <div aria-hidden className="bg-dots pointer-events-none absolute inset-0 opacity-20" />
